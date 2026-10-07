@@ -1,0 +1,318 @@
+# 데이터베이스 전체 컬럼 사전
+
+생성 SQL과 함께 관리하는 전체 컬럼 설명이다. 정확한 NULL·CHECK·FK·인덱스 정의는 migration SQL이 기준이다.
+
+## principals
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| `id` | `UUID` | 행 식별자. 파티션 테이블에서는 기준 시각과 복합 PK |
+| `kind` | `VARCHAR(16)` | 주체 또는 계정 종류 |
+| `issuer` | `VARCHAR(300)` | 인증 정보 발급자 |
+| `subject` | `VARCHAR(200)` | 발급자 내부의 사용자 식별자 |
+| `enabled` | `BOOLEAN` | 활성 여부 |
+| `created_at` | `TIMESTAMPTZ` | 최초 생성 시각 UTC |
+
+## accounts
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| `id` | `UUID` | 행 식별자. 파티션 테이블에서는 기준 시각과 복합 PK |
+| `principal_id` | `UUID` | 인증 실행 주체 ID |
+| `kind` | `VARCHAR(20)` | 주체 또는 계정 종류 |
+| `status` | `VARCHAR(24)` | 현재 상태. 허용값은 SQL CHECK 참조 |
+| `created_at` | `TIMESTAMPTZ` | 최초 생성 시각 UTC |
+
+## assets
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| `code` | `VARCHAR(20)` | 고유 코드 |
+| `decimal_places` | `SMALLINT` | 허용 소수 자릿수 |
+| `enabled` | `BOOLEAN` | 활성 여부 |
+
+## markets
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| `id` | `UUID` | 행 식별자. 파티션 테이블에서는 기준 시각과 복합 PK |
+| `symbol` | `VARCHAR(45)` | 거래쌍 외부 심볼 |
+| `base_asset` | `VARCHAR(20)` | 매매 대상 자산 |
+| `quote_asset` | `VARCHAR(20)` | 가격 및 수수료의 결제 자산 |
+| `status` | `VARCHAR(12)` | 현재 상태. 허용값은 SQL CHECK 참조 |
+| `current_rule_version` | `INTEGER` | 현재 적용 규칙 버전 |
+| `created_at` | `TIMESTAMPTZ` | 최초 생성 시각 UTC |
+| `updated_at` | `TIMESTAMPTZ` | Java 저장 코드에서 갱신하는 최종 변경 시각 |
+
+## market_rules
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| `market_id` | `UUID` | 거래쌍 ID |
+| `version` | `INTEGER` | 변경하지 않고 보존하는 규칙 버전 |
+| `price_tick` | `decimal_amount` | 가격 최소 입력 단위 |
+| `quantity_step` | `decimal_amount` | 수량 최소 입력 단위 |
+| `min_order_amount` | `decimal_amount` | 최소 주문 대금 |
+| `max_order_amount` | `decimal_amount` | 최대 주문 대금 |
+| `max_order_quantity` | `decimal_amount` | 최대 주문 수량 |
+| `fee_rate` | `decimal_amount` | 수수료율 |
+| `created_at` | `TIMESTAMPTZ` | 최초 생성 시각 UTC |
+
+## balances
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| `account_id` | `UUID` | 자산 계정 ID |
+| `account_kind` | `VARCHAR(20)` | 계정 종류. 복합 FK로 계정 테이블과 일치 |
+| `asset_code` | `VARCHAR(20)` | 자산 코드 |
+| `available` | `decimal_amount` | 사용 가능 자산량 |
+| `reserved` | `decimal_amount` | 예약 자산량 |
+| `updated_at` | `TIMESTAMPTZ` | Java 저장 코드에서 갱신하는 최종 변경 시각 |
+
+## commands
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| `id` | `UUID` | 행 식별자. 파티션 테이블에서는 기준 시각과 복합 PK |
+| `actor_id` | `UUID` | 명령 실행 주체 ID |
+| `request_id` | `VARCHAR(128)` | 실행 주체 범위의 중복 방지 키 |
+| `command_type` | `VARCHAR(40)` | 명령 종류 |
+| `payload_hash` | `CHAR(64)` | 정규화 명령의 SHA-256 소문자 16진수 |
+| `command_sequence` | `BIGINT` | 엔진 명령 처리 순번 |
+| `status` | `VARCHAR(12)` | 현재 상태. 허용값은 SQL CHECK 참조 |
+| `result_code` | `VARCHAR(64)` | 확정 업무 결과 코드 |
+| `result_http_status` | `SMALLINT` | 재요청에 반환할 업무 HTTP 상태 |
+| `root_uuid` | `UUID` | 최초 요청 UUID |
+| `execution_uuid` | `UUID` | 명령 실행 구간 UUID |
+| `parent_uuid` | `UUID` | 상위 실행 구간 UUID. 부모가 HTTP 로그에만 존재할 수 있어 FK 없음 |
+| `received_at` | `TIMESTAMPTZ` | 최초 요청 수신 시각 |
+| `recorded_at` | `TIMESTAMPTZ` | 명령에서 고정한 UTC 기준 시각 및 파티션 키. 커밋 완료 시각은 아님 |
+
+## command_results
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| `command_id` | `UUID` | 확정 명령 ID |
+| `response_body` | `JSONB` | 확정 응답 본문. 현재 호출 추적값은 응답 조립 시 별도 주입 |
+
+## engine_state
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| `id` | `SMALLINT` | 단일 엔진 상태 행. 값은 1 |
+| `epoch` | `BIGINT` | 엔진 소유 세대 |
+| `owner_uuid` | `UUID` | 현재 엔진 소유 인스턴스 |
+| `last_command_sequence` | `BIGINT` | 마지막으로 확정 처리한 명령 순번 |
+| `updated_at` | `TIMESTAMPTZ` | Java 저장 코드에서 갱신하는 최종 변경 시각 |
+
+## orders
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| `id` | `UUID` | 행 식별자. 파티션 테이블에서는 기준 시각과 복합 PK |
+| `account_id` | `UUID` | 자산 계정 ID |
+| `market_id` | `UUID` | 거래쌍 ID |
+| `market_rule_version` | `INTEGER` | 주문에 적용한 규칙 버전 |
+| `created_command_id` | `UUID` | 주문 생성 명령 |
+| `last_command_id` | `UUID` | 주문 상태의 최종 변경 명령 |
+| `side` | `VARCHAR(4)` | BUY 또는 SELL |
+| `limit_price` | `decimal_amount` | 지정가 |
+| `original_quantity` | `decimal_amount` | 원래 주문 수량 |
+| `filled_quantity` | `decimal_amount` | 누적 체결 수량 |
+| `canceled_quantity` | `decimal_amount` | 취소 수량 |
+| `remaining_quantity` | `decimal_amount` | 미체결 잔여 수량 |
+| `reserved_asset` | `VARCHAR(20)` | 주문 예약 자산. 매수는 결제 자산, 매도는 판매 자산 |
+| `reserved_amount` | `decimal_amount` | 해당 주문의 현재 예약 자산량 |
+| `priority_sequence` | `BIGINT` | 주문 접수 우선순위. Java에서 생성 명령 순번 사용 |
+| `status` | `VARCHAR(24)` | 현재 상태. 허용값은 SQL CHECK 참조 |
+| `created_at` | `TIMESTAMPTZ` | 최초 생성 시각 UTC |
+| `updated_at` | `TIMESTAMPTZ` | Java 저장 코드에서 갱신하는 최종 변경 시각 |
+
+## trades
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| `recorded_at` | `TIMESTAMPTZ` | 명령에서 고정한 UTC 기준 시각 및 파티션 키. 커밋 완료 시각은 아님 |
+| `id` | `UUID` | 행 식별자. 파티션 테이블에서는 기준 시각과 복합 PK |
+| `command_id` | `UUID` | 확정 명령 ID |
+| `match_index` | `INTEGER` | 명령 내 체결 순번 |
+| `market_id` | `UUID` | 거래쌍 ID |
+| `buyer_order_id` | `UUID` | 매수 주문 ID. BUY 방향은 Java에서 검증 |
+| `seller_order_id` | `UUID` | 매도 주문 ID. SELL 방향은 Java에서 검증 |
+| `maker_side` | `VARCHAR(4)` | 주문장에 먼저 있던 주문의 방향 |
+| `price` | `decimal_amount` | 체결 가격 |
+| `quantity` | `decimal_amount` | 체결 수량 |
+| `quote_amount` | `decimal_amount` | 가격과 수량을 곱한 정확한 대금 |
+| `buyer_fee` | `decimal_amount` | 매수자 결제 자산 수수료 |
+| `seller_fee` | `decimal_amount` | 매도자 결제 자산 수수료 |
+
+## account_trades
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| `recorded_at` | `TIMESTAMPTZ` | 명령에서 고정한 UTC 기준 시각 및 파티션 키. 커밋 완료 시각은 아님 |
+| `trade_id` | `UUID` | 체결 ID. 외래 키에는 기준 시각을 함께 사용 |
+| `account_id` | `UUID` | 자산 계정 ID |
+| `side` | `VARCHAR(4)` | BUY 또는 SELL |
+
+## ledger_transactions
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| `recorded_at` | `TIMESTAMPTZ` | 명령에서 고정한 UTC 기준 시각 및 파티션 키. 커밋 완료 시각은 아님 |
+| `id` | `UUID` | 행 식별자. 파티션 테이블에서는 기준 시각과 복합 PK |
+| `command_id` | `UUID` | 확정 명령 ID |
+| `operation_index` | `INTEGER` | 명령 내 원장 이동 묶음 순번 |
+| `trade_id` | `UUID` | 체결 ID. 외래 키에는 기준 시각을 함께 사용 |
+| `order_id` | `UUID` | 관련 주문 ID |
+| `type` | `VARCHAR(32)` | 업무 종류. SQL CHECK 참조 |
+
+## ledger_entries
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| `recorded_at` | `TIMESTAMPTZ` | 명령에서 고정한 UTC 기준 시각 및 파티션 키. 커밋 완료 시각은 아님 |
+| `id` | `UUID` | 행 식별자. 파티션 테이블에서는 기준 시각과 복합 PK |
+| `ledger_transaction_id` | `UUID` | 원장 이동 묶음 ID |
+| `entry_index` | `INTEGER` | 원장 묶음 내 항목 순번 |
+| `account_id` | `UUID` | 자산 계정 ID |
+| `asset_code` | `VARCHAR(20)` | 자산 코드 |
+| `bucket` | `VARCHAR(12)` | AVAILABLE 또는 RESERVED |
+| `amount` | `decimal_amount` | 부호 있는 자산 증감량. 0은 저장하지 않음 |
+
+## transaction_events
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| `recorded_at` | `TIMESTAMPTZ` | 명령에서 고정한 UTC 기준 시각 및 파티션 키. 커밋 완료 시각은 아님 |
+| `id` | `UUID` | 행 식별자. 파티션 테이블에서는 기준 시각과 복합 PK |
+| `command_id` | `UUID` | 확정 명령 ID |
+| `transaction_sequence` | `INTEGER` | 명령 내 확정 업무 이력 순번. 로그 sequence와 별개 |
+| `event_type` | `VARCHAR(64)` | 업무 이벤트 이름 |
+| `root_uuid` | `UUID` | 최초 요청 UUID |
+| `uuid` | `UUID` | 현재 실행 구간 UUID |
+| `parent_uuid` | `UUID` | 상위 실행 구간 UUID. 부모가 HTTP 로그에만 존재할 수 있어 FK 없음 |
+| `details` | `JSONB` | 허용된 업무 상세. 비밀값 제외 |
+
+## outbox
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| `id` | `UUID` | 행 식별자. 파티션 테이블에서는 기준 시각과 복합 PK |
+| `event_recorded_at` | `TIMESTAMPTZ` | 원인 이벤트의 파티션 기준 시각 |
+| `event_id` | `UUID` | 원인 업무 이벤트 ID |
+| `destination` | `VARCHAR(100)` | 설정에서 해석하는 발송 대상 코드. 임의 URL 입력 금지 |
+| `delivery_key` | `UUID` | 외부 재시도 간 유지하는 중복 방지 키 |
+| `root_uuid` | `UUID` | 최초 요청 UUID |
+| `parent_uuid` | `UUID` | 상위 실행 구간 UUID. 부모가 HTTP 로그에만 존재할 수 있어 FK 없음 |
+| `status` | `VARCHAR(16)` | 현재 상태. 허용값은 SQL CHECK 참조 |
+| `attempt_count` | `INTEGER` | 확보한 발송 시도 수 |
+| `max_attempts` | `INTEGER` | 자동 시도 상한. 수동 재시도는 서비스에서 별도 검증 |
+| `next_attempt_at` | `TIMESTAMPTZ` | 다음 시도가 가능한 시각 |
+| `lease_owner` | `UUID` | 현재 발송 실행 소유 토큰 |
+| `lease_until` | `TIMESTAMPTZ` | 소유권 만료 시각 |
+| `created_at` | `TIMESTAMPTZ` | 최초 생성 시각 UTC |
+| `completed_at` | `TIMESTAMPTZ` | 종료 시각 |
+
+## outbox_payloads
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| `outbox_id` | `UUID` | 발송 작업 ID |
+| `body` | `JSONB` | 발송 본문. 인증 비밀은 별도 설정에서 제공 |
+
+## outbox_attempts
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| `id` | `UUID` | 행 식별자. 파티션 테이블에서는 기준 시각과 복합 PK |
+| `outbox_id` | `UUID` | 발송 작업 ID |
+| `attempt_number` | `INTEGER` | 작업 내 시도 순번 |
+| `uuid` | `UUID` | 현재 실행 구간 UUID |
+| `root_uuid` | `UUID` | 최초 요청 UUID |
+| `parent_uuid` | `UUID` | 상위 실행 구간 UUID. 부모가 HTTP 로그에만 존재할 수 있어 FK 없음 |
+| `started_at` | `TIMESTAMPTZ` | 실행 시작 시각 |
+| `completed_at` | `TIMESTAMPTZ` | 종료 시각 |
+| `outcome` | `VARCHAR(16)` | 실행 결과 또는 RUNNING |
+| `http_status` | `SMALLINT` | 외부 HTTP 응답 코드. 응답 없으면 NULL |
+| `error_code` | `VARCHAR(64)` | 안전한 오류 분류 코드 |
+
+## admins
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| `id` | `UUID` | 행 식별자. 파티션 테이블에서는 기준 시각과 복합 PK |
+| `principal_id` | `UUID` | 인증 실행 주체 ID |
+| `display_name` | `VARCHAR(100)` | 관리자 표시 이름 |
+| `enabled` | `BOOLEAN` | 활성 여부 |
+| `created_at` | `TIMESTAMPTZ` | 최초 생성 시각 UTC |
+
+## admin_roles
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| `id` | `UUID` | 행 식별자. 파티션 테이블에서는 기준 시각과 복합 PK |
+| `code` | `VARCHAR(40)` | 고유 코드 |
+| `name` | `VARCHAR(100)` | 이름 또는 처리기 식별자 |
+
+## admin_permissions
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| `code` | `VARCHAR(64)` | 고유 코드 |
+| `description` | `VARCHAR(200)` | 기능 권한 설명 |
+
+## admin_role_members
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| `admin_id` | `UUID` | 관리자 ID. 인증 전 실패는 NULL 허용 |
+| `role_id` | `UUID` | 역할 ID |
+
+## admin_role_permissions
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| `role_id` | `UUID` | 역할 ID |
+| `permission_code` | `VARCHAR(64)` | 기능 권한 코드 |
+
+## admin_audit_logs
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| `occurred_at` | `TIMESTAMPTZ` | 감사 발생 시각 UTC 및 파티션 키 |
+| `id` | `UUID` | 행 식별자. 파티션 테이블에서는 기준 시각과 복합 PK |
+| `admin_id` | `UUID` | 관리자 ID. 인증 전 실패는 NULL 허용 |
+| `command_id` | `UUID` | 확정 명령 ID |
+| `action` | `VARCHAR(64)` | 관리자 작업 코드 |
+| `target_type` | `VARCHAR(40)` | 작업 대상 종류 |
+| `target_id` | `VARCHAR(128)` | 작업 대상 식별자 |
+| `reason` | `VARCHAR(1000)` | 조치 사유. 변경 작업의 필수 여부는 Java에서 검사 |
+| `outcome` | `VARCHAR(16)` | 실행 결과 또는 RUNNING |
+| `before_values` | `JSONB` | 허용된 변경 전 값 |
+| `after_values` | `JSONB` | 허용된 변경 후 값 |
+| `error_code` | `VARCHAR(64)` | 안전한 오류 분류 코드 |
+| `root_uuid` | `UUID` | 최초 요청 UUID |
+| `uuid` | `UUID` | 현재 실행 구간 UUID |
+| `parent_uuid` | `UUID` | 상위 실행 구간 UUID. 부모가 HTTP 로그에만 존재할 수 있어 FK 없음 |
+| `client_ip` | `INET` | 신뢰된 프록시 정책으로 확인한 접속 IP |
+
+## market_daily_stats
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| `day_utc` | `DATE` | UTC 집계 기준 일자 |
+| `market_id` | `UUID` | 거래쌍 ID |
+| `trade_count` | `BIGINT` | 체결 건수 |
+| `base_volume` | `decimal_amount` | 기준 자산 거래량 합 |
+| `quote_volume` | `decimal_amount` | 결제 자산 거래 대금 합 |
+| `fee_total` | `decimal_amount` | 결제 자산 양측 수수료 합 |
+| `updated_at` | `TIMESTAMPTZ` | Java 저장 코드에서 갱신하는 최종 변경 시각 |
+
+## projection_checkpoints
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| `name` | `VARCHAR(100)` | 이름 또는 처리기 식별자 |
+| `last_command_sequence` | `BIGINT` | 마지막으로 확정 처리한 명령 순번 |
+| `updated_at` | `TIMESTAMPTZ` | Java 저장 코드에서 갱신하는 최종 변경 시각 |

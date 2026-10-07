@@ -1,0 +1,47 @@
+# 데이터베이스 관계도
+
+업무상 관계를 표시합니다. 최소 행 개수 등은 모두 DB 제약으로 강제되는 것은 아니며 상세 제약은 소스 migration을 확인합니다.
+
+```mermaid
+erDiagram
+    principals ||--o| accounts : owns
+    principals ||--o| admins : authenticates
+    principals ||--o{ commands : submits
+    accounts ||--o{ balances : holds
+    assets ||--o{ balances : denominates
+    assets ||--o{ markets : base_or_quote
+    markets ||--|{ market_rules : versions
+    market_rules ||--o{ orders : governs
+    accounts ||--o{ orders : places
+    commands ||--o| command_results : returns
+    commands ||--o| orders : creates
+    orders ||--o{ trades : buyer_or_seller
+    commands ||--o{ trades : executes
+    trades ||--|{ account_trades : indexes
+    accounts ||--o{ account_trades : finds
+    commands ||--o{ ledger_transactions : causes
+    trades o|--o{ ledger_transactions : settles
+    orders o|--o{ ledger_transactions : reserves_or_releases
+    ledger_transactions ||--|{ ledger_entries : contains
+    balances ||--o{ ledger_entries : changes
+    commands ||--o{ transaction_events : records
+    transaction_events ||--o{ outbox : delivers
+    outbox ||--o| outbox_payloads : body
+    outbox ||--o{ outbox_attempts : retries
+    admins ||--o{ admin_role_members : assigned
+    admin_roles ||--o{ admin_role_members : includes
+    admin_roles ||--o{ admin_role_permissions : grants
+    admin_permissions ||--o{ admin_role_permissions : permits
+    admins o|--o{ admin_audit_logs : performs
+    commands o|--o{ admin_audit_logs : tracks
+    markets ||--o{ market_daily_stats : aggregates
+    engine_state {
+        smallint id PK
+        bigint epoch
+        bigint last_command_sequence
+    }
+    projection_checkpoints {
+        string name PK
+        bigint last_command_sequence
+    }
+```

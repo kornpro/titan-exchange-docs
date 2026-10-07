@@ -1,0 +1,23 @@
+# 관리자 API 명세 초안
+
+화면 /admin, 작업 API /admin/api를 사용합니다. Spring Security 세션 인증, 변경 요청 CSRF, 서버 기능 권한을 적용합니다. 메뉴 비노출만으로 접근을 통제하지 않습니다.
+
+| 메서드 | /admin/api 하위 경로 | 기능 |
+|---|---|---|
+| GET | /dashboard | 지표 |
+| GET | /orders 및 /orders/{id} | 주문 검색·상세 |
+| POST | /orders/{id}/cancel | 관리자 취소 |
+| GET | /trades | 체결 |
+| GET | /accounts/{id}/balances | 계정 잔고 |
+| GET | /ledger | 원장 |
+| GET | /transactions/{id} | 명령·업무 이력 |
+| GET | /traces/{rootUuid} | 저장 이력 및 Kibana 링크 |
+| GET | /markets | 거래쌍 |
+| POST | /markets/{id}/pause 및 /resume | 신규 주문 제어 |
+| GET | /outbox | 발송 상태 |
+| POST | /outbox/{id}/retry | 허용된 실패 작업 재시도 |
+| GET | /audit-logs | 감사 조회 |
+
+변경 본문은 requestId와 reason을 받습니다. 주문/시장 변경은 전용 거래 명령 경로로 전달하고 성공 감사 이력을 같은 tx에 저장합니다. Outbox 재시도는 전송만 재시도하며 거래를 재실행하지 않습니다.
+
+관리자·역할 관리의 세부 CRUD API는 로그인 공급자와 권한 운영 규칙을 정한 후 확정합니다. 로그 전체는 DB 조회 API가 아니라 Kibana에서 확인합니다.
