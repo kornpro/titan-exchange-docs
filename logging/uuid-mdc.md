@@ -46,4 +46,4 @@ JSON 로그는 수집기가 Elasticsearch로 전달합니다. 애플리케이션
 
 2026-10-08: HTTP 필터, TraceContext, MdcScope, TracedTask, 로그 순번 필터, ECS JSON 출력을 구현했습니다. 비동기 래퍼는 작업마다 한 번만 실행합니다. 오류·ASYNC 디스패치는 요청에 저장한 컨텍스트를 재사용합니다. 별도 작업은 반드시 새 자식 컨텍스트로 실행해야 하며 라이브러리 내부 스레드에 자동 전파되지는 않습니다.
 
-현재 외부 추적 헤더는 내부 UUID로 사용하지 않고 새 UUID를 발급합니다. 인증 후 사용자 필드 보강, RestClient 헤더 전파, Outbox 영속 추적, 거래 단계 이벤트 및 Elasticsearch 수집은 후속 구현입니다. 순번은 로그 활성화 확인 시에도 증가할 수 있어 연속 번호가 아닙니다. 수집 매핑은 sequence를 long으로 지정합니다.
+현재 외부 추적 헤더는 내부 UUID로 사용하지 않고 새 UUID를 발급합니다. 인증 후 사용자 필드 보강, RestClient 헤더 전파, Outbox 발송 시도 추적과 Elasticsearch 수집은 후속 구현입니다. 내부 주문 트랜잭션의 root/parent/실행 UUID, command.sequence, transaction.id와 확정 결과 이벤트·Outbox 저장은 구현했습니다. 순번은 로그 활성화 확인 시에도 증가할 수 있어 연속 번호가 아닙니다. 수집 매핑은 sequence를 long으로 지정합니다.
