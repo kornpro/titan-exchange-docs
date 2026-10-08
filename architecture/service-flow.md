@@ -33,3 +33,7 @@ orders에는 A PARTIALLY_FILLED와 B FILLED가 저장됩니다. trades는 한 �
 ## 조회와 운영
 
 주문 목록은 orders, 사용자 체결은 account_trades에서 페이지를 자른 뒤 trades 조인, 원장은 ledger_entries, 대시보드는 market_daily_stats를 사용합니다. 관리자 변경은 같은 명령 처리 경로를 사용하고 성공 감사로그를 함께 저장합니다.
+
+## 계산 단계 구현 상태
+
+MatchingEngine.plan이 지정가 체결 계획을 반환합니다. 기존 주문을 직접 바꾸지 않으며 잔고 확인이나 DB 확정은 하지 않습니다. [계산 코드와 예제](../development/matching-guide.md)를 참고합니다.

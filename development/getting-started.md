@@ -36,7 +36,7 @@ ECS JSON은 표준 출력으로 나갑니다. `ops/logging/index-template.json`�
 
 ## 다음 구현 순서
 
-1. Spring·DB에 의존하지 않는 지정가 체결 계산과 업무 규칙 테스트.
+1. **완료:** Spring·DB에 의존하지 않는 지정가 체결 계산과 업무 규칙 테스트. [구현 설명](matching-guide.md)
 2. 단일 거래 큐, 명령 중복 방지, TransactionTemplate 기반 잔고·원장 확정.
 3. 커밋 후 주문장 반영, 재시작 복구와 장애 검증.
 4. 인증과 본인 주문 조회, Outbox 및 제한된 외부 호출 작업 풀.
