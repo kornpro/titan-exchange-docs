@@ -96,3 +96,5 @@ FEE 계정을 미리 만들고 `titan.trading.fee-account-id`를 설정해야 �
 Outbox의 ORDER_RESULT는 내부 논리 목적지 이름이며 실제 URL이 아닙니다. 작업과 본문만 저장하고 외부 발송·재시도는 하지 않습니다. 수집기·Kibana도 아직 연결 전입니다. 잔여 주문 취소 API, 관리자 변경, 정기 대사, 백업·복구와 성능 검증 역시 후속 작업입니다.
 
 실행: TEST_DB_URL/USER/PASSWORD를 전용 DB로 지정하고 `./gradlew databaseTest --tests '*OrderTransactionDatabaseTest'`.
+
+검증 결과: 신규 정산 DB 테스트 12개를 포함해 전체 47개가 PostgreSQL 18.1 CI에서 통과했습니다. [검증 기록](https://github.com/kornpro/titan-exchange/actions/runs/37769996200).
