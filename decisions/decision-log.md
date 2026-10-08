@@ -31,6 +31,6 @@ JdbcClient는 MyBatis로 대체했습니다. 하나의 UUID로 전체 로그를 
 
 ## 작성과 검증 상태
 
-26테이블·185컬럼 생성 SQL 및 설명서가 작성되었습니다. 2026-10-04 PostgreSQL 16.14 임시 DB에서 생성, 14개 오류 차단, 정상 경로, 파티션 재실행을 검증했습니다. 2026-10-08 Java 25/Flyway/MyBatis 실행과 실제 HTTP 조회를 PostgreSQL 16.14에서 검증했습니다. PostgreSQL 18.1 CI와 대용량 성능 결과는 별도로 확인합니다. 예시의 UUID와 시세는 설명용입니다.
+26테이블·185컬럼 생성 SQL 및 설명서가 작성되었습니다. 2026-10-04 PostgreSQL 16.14 임시 DB에서 생성, 14개 오류 차단, 정상 경로, 파티션 재실행을 검증했습니다. 2026-10-08 Java 25/Flyway/MyBatis 실행과 실제 HTTP 조회를 PostgreSQL 16.14에서 검증했습니다. PostgreSQL 18.1 GitHub Actions에서도 빌드와 테스트 11개를 통과했습니다. 대용량 성능 검증은 남아 있습니다. 예시의 UUID와 시세는 설명용입니다.
 
 기존 interface 및 agent heimdall-master를 읽고 설계 참고만 했습니다. 기존 프로젝트의 코드·인증정보·고객 데이터는 이 저장소에 옮기지 않습니다.

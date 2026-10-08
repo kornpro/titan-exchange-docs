@@ -32,7 +32,7 @@ ECS JSON은 표준 출력으로 나갑니다. `ops/logging/index-template.json`�
 
 `./gradlew build`는 DB 없이 단위 테스트와 JAR 빌드를 수행합니다. `./gradlew databaseTest`는 TEST_DB_URL/USER/PASSWORD로 지정한 전용 DB를 사용하며 Flyway, MyBatis XML, 실제 HTTP 응답과 JSON 추적 로그를 검증합니다. 테스트 데이터는 롤백하지만 스키마 마이그레이션은 남습니다.
 
-로컬 PostgreSQL 16.14 검증을 통과했습니다. GitHub Actions에는 PostgreSQL 18.1 검증을 등록했습니다. 서비스 처리량·장애 복구·자산 불변 조건 테스트는 거래 구현과 함께 추가합니다.
+로컬 PostgreSQL 16.14 및 GitHub Actions PostgreSQL 18.1에서 테스트 11개를 통과했습니다. 서비스 처리량·장애 복구·자산 불변 조건 테스트는 거래 구현과 함께 추가합니다.
 
 ## 다음 구현 순서
 
@@ -41,3 +41,5 @@ ECS JSON은 표준 출력으로 나갑니다. `ops/logging/index-template.json`�
 3. 커밋 후 주문장 반영, 재시작 복구와 장애 검증.
 4. 인증과 본인 주문 조회, Outbox 및 제한된 외부 호출 작업 풀.
 5. 관리자 화면, Elasticsearch 수집과 Kibana 검색 화면.
+
+검증 기록: [첫 PostgreSQL 18.1 CI 성공](https://github.com/kornpro/titan-exchange/actions/runs/37719167418).

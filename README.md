@@ -4,7 +4,7 @@
 
 ## 현재 상태
 
-2026년 10월 8일 기준: DB 스키마 26개 테이블·185개 컬럼에 Java/Gradle 기본 프로젝트, Flyway, 시장 목록 MyBatis 조회, UUID/MDC JSON 로깅을 추가했습니다. 주문·체결·정산, 어드민, 실제 입출금, Kibana 수집은 아직 구현하지 않았습니다. PostgreSQL 16.14에서 애플리케이션 통합 검증을 수행했습니다. PostgreSQL 18.1 CI와 성능 검증은 결과를 별도로 확인합니다.
+2026년 10월 8일 기준: DB 스키마 26개 테이블·185개 컬럼에 Java/Gradle 기본 프로젝트, Flyway, 시장 목록 MyBatis 조회, UUID/MDC JSON 로깅을 추가했습니다. 주문·체결·정산, 어드민, 실제 입출금, Kibana 수집은 아직 구현하지 않았습니다. PostgreSQL 16.14 및 GitHub Actions의 PostgreSQL 18.1에서 빌드·테스트 11개를 통과했습니다. 대용량 성능 검증은 남아 있습니다.
 
 ## 읽는 순서
 

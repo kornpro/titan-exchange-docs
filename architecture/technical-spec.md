@@ -19,7 +19,7 @@
 | 형식/상태 | Spotless 및 Google Java Format, Actuator, Micrometer |
 | 실행 | 단일 JAR, 로컬 Docker Compose, JVM Docker 이미지 |
 
-Java 25, Gradle 9.1.0, Spring Boot 4.1.1, MyBatis Starter 4.1.0 조합의 빌드와 PostgreSQL 16.14 통합 테스트를 통과했습니다. Gradle Wrapper에 배포 체크섬을 지정했고, 의존성 잠금 파일을 추가했습니다. PostgreSQL 18.1은 Compose와 CI 대상으로 지정했습니다.
+Java 25, Gradle 9.1.0, Spring Boot 4.1.1, MyBatis Starter 4.1.0 조합의 빌드와 PostgreSQL 16.14 통합 테스트를 통과했습니다. Gradle Wrapper에 배포 체크섬을 지정했고, 의존성 잠금 파일을 추가했습니다. PostgreSQL 18.1은 Compose와 CI 대상으로 지정했으며 CI에서도 동일한 검증을 통과했습니다.
 
 표는 구현과 목표가 섞인 전체 설계입니다. 현재 구현 범위는 시장 조회, Flyway, HTTP 보안 기본 차단, MDC 추적입니다. RestClient 실행기, 거래 큐, Outbox, 관리자 화면, Testcontainers, ArchUnit, Spotless 자동화 및 수집기는 아직 추가하지 않았습니다. 초기 테스트는 명시적인 전용 PostgreSQL URL을 사용하는 별도 databaseTest 작업으로 제공합니다.
 
