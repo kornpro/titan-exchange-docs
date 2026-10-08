@@ -34,3 +34,7 @@
 ProblemDetail에 code, requestId, 식별 가능한 commandId, rootUuid, uuid를 추가합니다. 400 형식, 401 인증, 403 권한, 404 접근 가능한 대상 없음, 409 중복 키 충돌, 422 업무 거절, 429 빈도 제한, 503 엔진/큐/DB 장애를 구분합니다. 결과 대기만 초과하고 실행이 계속될 수 있으면 202를 사용합니다.
 
 코드: INSUFFICIENT_BALANCE, INVALID_PRICE_INCREMENT, INVALID_QUANTITY_INCREMENT, ORDER_AMOUNT_TOO_SMALL, ORDER_LIMIT_EXCEEDED, MARKET_PAUSED, ACCOUNT_TRADING_BLOCKED, IDEMPOTENCY_KEY_CONFLICT, QUEUE_FULL, ENGINE_NOT_READY, COMMIT_RESULT_UNKNOWN.
+
+## 첫 구현 상태 — 2026-10-08
+
+`GET /v1/markets`만 공개 조회로 구현했습니다. 현재 필드는 symbol/baseAsset/quoteAsset/status이며 시장별 거래 규칙 조회는 후속 구현입니다. cursor는 마지막 시장 symbol이고 오름차순으로 정렬합니다. size 기본 50, 최대 200입니다. UUID는 X-Header-Token 응답 헤더로 확인합니다. 나머지 API와 JWT 인증, 업무 오류 확장 필드는 아직 구현하지 않았습니다.

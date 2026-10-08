@@ -4,7 +4,7 @@
 
 ## 현재 상태
 
-2026년 10월 7일 기준: DB 스키마 초안 26개 테이블·185개 컬럼과 검증 SQL이 작성되었습니다. Java 애플리케이션, MyBatis Mapper, 어드민, 실제 입출금, Kibana 연동은 아직 구현하지 않았습니다. PostgreSQL 16.14에서 스키마 검증을 수행했으며 목표 PostgreSQL 18 검증과 성능 검증은 남아 있습니다.
+2026년 10월 8일 기준: DB 스키마 26개 테이블·185개 컬럼에 Java/Gradle 기본 프로젝트, Flyway, 시장 목록 MyBatis 조회, UUID/MDC JSON 로깅을 추가했습니다. 주문·체결·정산, 어드민, 실제 입출금, Kibana 수집은 아직 구현하지 않았습니다. PostgreSQL 16.14에서 애플리케이션 통합 검증을 수행했습니다. PostgreSQL 18.1 CI와 성능 검증은 결과를 별도로 확인합니다.
 
 ## 읽는 순서
 
@@ -17,7 +17,7 @@
 7. [고객 API](api/customer-api.md), [관리자 API](api/admin-api.md)
 8. [UUID와 MDC 로그](logging/uuid-mdc.md)
 9. [어드민 기능과 권한](admin/spec.md)
-10. [코드와 MyBatis 검색 규칙](development/conventions.md)
+10. [개발 시작 안내](development/getting-started.md), [코드와 MyBatis 검색 규칙](development/conventions.md)
 11. [운영과 복구](operations/runbook.md)
 12. [결정 이력과 미확정 사항](decisions/decision-log.md)
 

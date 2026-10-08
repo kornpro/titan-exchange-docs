@@ -5,10 +5,10 @@
 | 항목 | 결정 |
 |---|---|
 | 언어/JDK | Java 25 / Eclipse Temurin |
-| 빌드 | Gradle 9.x 최소 9.1, Groovy DSL, Wrapper, Java Toolchain |
-| 서버 | Spring Boot 4.1.x, Spring MVC, 내장 Tomcat |
+| 빌드 | Gradle 9.1.0, Groovy DSL, Wrapper, Java Toolchain |
+| 서버 | Spring Boot 4.1.1, Spring MVC, 내장 Tomcat |
 | DB | PostgreSQL 18.x |
-| DB 접근 | MyBatis Mapper 인터페이스 + XML |
+| DB 접근 | MyBatis Starter 4.1.0, Mapper 인터페이스 + XML |
 | 트랜잭션 | TransactionTemplate와 동일 DataSource |
 | DB 운영 | HikariCP, Flyway SQL |
 | 외부 HTTP | RestClient |
@@ -19,11 +19,15 @@
 | 형식/상태 | Spotless 및 Google Java Format, Actuator, Micrometer |
 | 실행 | 단일 JAR, 로컬 Docker Compose, JVM Docker 이미지 |
 
-이는 목표 조합입니다. 정확한 패치 버전과 MyBatis Starter의 Boot 4.1 호환성은 프로젝트 초기화 때 빌드로 검증해 고정합니다. 현재 Java 프로젝트나 의존성 잠금 파일은 생성되지 않았습니다. latest와 동적 버전은 사용하지 않습니다.
+Java 25, Gradle 9.1.0, Spring Boot 4.1.1, MyBatis Starter 4.1.0 조합의 빌드와 PostgreSQL 16.14 통합 테스트를 통과했습니다. Gradle Wrapper에 배포 체크섬을 지정했고, 의존성 잠금 파일을 추가했습니다. PostgreSQL 18.1은 Compose와 CI 대상으로 지정했습니다.
+
+표는 구현과 목표가 섞인 전체 설계입니다. 현재 구현 범위는 시장 조회, Flyway, HTTP 보안 기본 차단, MDC 추적입니다. RestClient 실행기, 거래 큐, Outbox, 관리자 화면, Testcontainers, ArchUnit, Spotless 자동화 및 수집기는 아직 추가하지 않았습니다. 초기 테스트는 명시적인 전용 PostgreSQL URL을 사용하는 별도 databaseTest 작업으로 제공합니다.
+
+호환성 근거: [Spring Boot 요구사항](https://docs.spring.io/spring-boot/system-requirements.html), [MyBatis 릴리스](https://github.com/mybatis/spring-boot-starter/releases). 실제 검증 버전은 소스의 build.gradle 및 gradle.lockfile을 기준으로 합니다.
 
 ## 구조
 
-api / admin / trading / matching / account / storage / integration / notification / logging / config로 책임을 구분합니다. 단일 Gradle 프로젝트이며 체결·정산 계산은 HTTP·Spring·DB에 의존하지 않습니다.
+market(현재 공개 조회) / api / admin / trading / matching / account / storage / integration / notification / logging / config로 책임을 구분합니다. 단일 Gradle 프로젝트이며 체결·정산 계산은 HTTP·Spring·DB에 의존하지 않습니다.
 
 ## 처리
 
