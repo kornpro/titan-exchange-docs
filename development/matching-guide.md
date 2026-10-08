@@ -78,3 +78,5 @@ OrderBookSnapshot은 계산과 테스트를 위한 읽기 전용 모델입니다
 가격·접수 우선순위, 매수/매도 방향, 지정가 경계, 전량/부분 체결, 이전 체결량 보존, 자기 체결 방지, 수수료 내림, 잘못된 단위·한도·버전, 금액 오버플로, 입력 불변성을 검증합니다. 고정 시드의 200개 주문장 사례에서는 수량 보존과 지정가 준수도 확인합니다.
 
 실행: `./gradlew test --tests '*MatchingEngineTest'`
+
+검증 결과: 체결 계산 24개, 기존 단위 테스트 9개, DB/HTTP 통합 테스트 2개를 모두 통과했습니다. [PostgreSQL 18.1 CI 기록](https://github.com/kornpro/titan-exchange/actions/runs/37766105832).
