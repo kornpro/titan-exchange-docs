@@ -37,3 +37,7 @@ orders에는 A PARTIALLY_FILLED와 B FILLED가 저장됩니다. trades는 한 �
 ## 계산 단계 구현 상태
 
 MatchingEngine.plan이 지정가 체결 계획을 반환합니다. 계산기 자체는 기존 주문을 바꾸지 않습니다. 내부 OrderTransactionService가 잔고 확인과 명령·주문·체결·원장·결과·Outbox의 DB 확정을 연결합니다. [계산 코드와 예제](../development/matching-guide.md)를 참고합니다.
+
+## 구현 연결
+
+현재 내부 흐름은 TradingEngine.submit → 큐 → OrderTransactionService.placeOnEngine → DB 커밋 → IndexedOrderBook.apply → OrderTicket 결과입니다. API 인증·주문 접수는 후속 단계입니다. 자세한 실행과 복구는 [엔진 안내](../development/engine-guide.md)를 참고합니다.

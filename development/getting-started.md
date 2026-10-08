@@ -2,7 +2,7 @@
 
 ## 지금 실행되는 기능
 
-첫 기능은 `GET /v1/markets?size=50` 시장 목록입니다. 아직 주문을 받거나 자산을 변경하지 않습니다. 먼저 빌드·DB·로그·조회가 연결되는 작은 흐름을 검증했습니다.
+첫 기능은 `GET /v1/markets?size=50` 시장 목록입니다. HTTP로는 아직 주문을 받지 않습니다. 내부 거래 엔진과 정산 서비스는 테스트로 주문·자산 변경을 검증합니다. 먼저 빌드·DB·로그·조회가 연결되는 작은 흐름을 검증했습니다.
 
 1. `TitanExchangeApplication`: 서버 시작.
 2. `Slf4jMDCFilter`: 요청별 서버 UUID를 발급하고 응답의 X-Header-Token에 넣습니다.
@@ -30,15 +30,15 @@ ECS JSON은 표준 출력으로 나갑니다. `ops/logging/index-template.json`�
 
 소스 README의 빠른 실행을 따릅니다. JDK 25, Gradle Wrapper, PostgreSQL이 필요합니다. 초기 DB는 비어 있으므로 시장 목록도 비어 있습니다. 예제 시장 데이터를 자동 생성하지 않습니다.
 
-`./gradlew build`는 DB 없이 단위 테스트와 JAR 빌드를 수행합니다. `./gradlew databaseTest`는 TEST_DB_URL/USER/PASSWORD로 지정한 전용 DB를 사용하며 Flyway, MyBatis XML, 실제 HTTP 응답과 JSON 추적 로그를 검증합니다. 테스트 데이터는 롤백하지만 스키마 마이그레이션은 남습니다.
+`./gradlew build`는 DB 없이 단위 테스트와 JAR 빌드를 수행합니다. `./gradlew databaseTest`는 TEST_DB_URL/USER/PASSWORD로 지정한 전용 DB를 사용하며 Flyway, MyBatis XML, 실제 HTTP 응답과 JSON 추적 로그를 검증합니다. 거래 테스트는 테이블을 비우고 fixture를 다시 만드므로 반드시 전용 titan_test DB를 사용합니다. 스키마 마이그레이션은 남습니다.
 
-로컬 PostgreSQL 16.14 및 GitHub Actions PostgreSQL 18.1에서 테스트 11개를 통과했습니다. 서비스 처리량·장애 복구·자산 불변 조건 테스트는 거래 구현과 함께 추가합니다.
+첫 기본 구현은 로컬 PostgreSQL 16.14 및 GitHub Actions PostgreSQL 18.1에서 테스트 11개를 통과했습니다. 이후 정산·엔진 장애 복구 검증을 추가했습니다. 최신 검증 범위는 [엔진 안내](engine-guide.md)를 참고하세요. 서비스 처리량 검증은 남아 있습니다.
 
 ## 다음 구현 순서
 
 1. **완료:** Spring·DB에 의존하지 않는 지정가 체결 계산과 업무 규칙 테스트. [구현 설명](matching-guide.md)
-2. **일부 완료:** 명령 중복 방지와 TransactionTemplate 기반 잔고·원장 확정. [구현 설명](settlement-guide.md). 현재 DB 행 잠금으로 직렬화하며 전용 거래 큐는 후속 구현입니다.
-3. 커밋 후 주문장 반영, 재시작 복구와 장애 검증.
+2. **완료:** 명령 중복 방지와 TransactionTemplate 기반 잔고·원장 확정. [구현 설명](settlement-guide.md).
+3. **완료:** 제한된 거래 큐, 커밋 후 주문장 반영, 재시작 복구와 장애 검증. [구현 설명](engine-guide.md).
 4. 인증과 본인 주문 조회, Outbox 및 제한된 외부 호출 작업 풀.
 5. 관리자 화면, Elasticsearch 수집과 Kibana 검색 화면.
 

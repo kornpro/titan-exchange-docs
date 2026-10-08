@@ -2,9 +2,13 @@
 
 ## 배포와 시작
 
-단일 활성 거래 엔진을 사용합니다. migration 적용 → 현재/향후 파티션 준비 → 소유권 확보 → 시장 규칙·활성 주문 읽기 → 예약 잔고 정합성 확인 → 주문장 복원 → readiness 활성화 순서입니다. 자동 장애 전환은 아직 범위 밖입니다.
+단일 활성 거래 엔진을 사용합니다. migration 적용 → 현재/향후 파티션 준비 → 소유권 확보 → 시장 규칙·활성 주문 읽기 → 예약 잔고 정합성 확인 → 주문장 복원 → 내부 접수 가능 상태(RUNNING) 전환 순서입니다. 자동 장애 전환은 아직 범위 밖입니다.
 
-engine_state만 존재한다고 이중 실행이 차단되는 것은 아닙니다. 전용 DB 연결의 advisory lock과 명령 트랜잭션의 engine_state 행 잠금·epoch 검증을 서비스에서 구현해야 합니다.
+engine_state만 존재한다고 이중 실행이 차단되는 것은 아닙니다. 현재 EngineLease와 OrderTransactionService가 전용 DB 연결의 advisory lock, engine_state 행 잠금·owner/epoch/순번 검증을 구현합니다. HTTP health와 엔진 상태 연동은 아직 없으며 health 성공만으로 주문 가능 상태를 판단하면 안 됩니다.
+
+기본값은 엔진 자동 시작 비활성입니다. TRADING_ENGINE_ENABLED=true, TRADING_QUEUE_CAPACITY(기본 1000), TITAN_TRADING_FEE_ACCOUNT_ID를 설정합니다. 수수료 계정·시장 규칙·파티션을 먼저 준비합니다. 전용 소유권 연결 1개 외에 거래와 조회용 DB 연결이 필요합니다. 장애 뒤 자동 재시작하지 않으며 원인 확인 후 프로세스를 재시작합니다. 시장 추가나 규칙 변경 후에도 재시작이 필요합니다.
+
+정상 종료는 신규·대기 주문을 거절하고 진행 중인 DB 작업을 기다립니다. 20초 안에 끝나지 않으면 소유권을 강제 반환하지 않고 오류를 알립니다. 커밋 결과를 조회한 뒤 동일 요청 키로 재시도합니다. [세부 동작](../development/engine-guide.md).
 
 ## 장애
 
