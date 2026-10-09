@@ -42,7 +42,8 @@ ProblemDetail에 code, requestId, 식별 가능한 commandId, rootUuid, uuid를 
 - 공개 GET /v1/markets: symbol/baseAsset/quoteAsset/status, symbol 커서, 기본 50·최대 200건.
 - JWT 고객 POST /v1/orders, POST /v1/orders/{orderId}/cancel.
 - JWT 고객 GET /v1/orders/{orderId}, GET /v1/commands/by-request-id/{requestId}.
-- 주문·체결 목록과 잔고 조회, 시장 규칙 응답은 후속 구현입니다.
+- JWT 고객 GET /v1/orders, GET /v1/trades: 기간 필수·최대 31일, 기본 50·최대 200건, 시각+ID 내림차순 커서. [검색 조건과 응답](../development/history-guide.md).
+- 잔고 조회, 시장 규칙 응답은 후속 구현입니다.
 
 현재 명령 응답은 OrderOutcome의 commandId/code/orderId/status/filledQuantity/canceledQuantity/remainingQuantity/rootUuid/uuid 구조입니다. requestId와 중첩 trace 객체는 확정 응답에 포함하지 않습니다. 202 응답에는 code/requestId/rootUuid/uuid를 포함합니다. API 오류 형식과 정확한 상태별 동작은 [구현 안내](../development/order-api-guide.md)를 기준으로 합니다.
 

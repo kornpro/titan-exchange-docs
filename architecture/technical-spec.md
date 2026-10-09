@@ -44,3 +44,7 @@ JdbcClient 선택은 MyBatis로 대체되었습니다. JPA, Lombok, WebClient/�
 ## 고객 인증과 취소 구현
 
 Spring Security OAuth2 Resource Server로 JWT 서명·issuer·audience·시간 조건을 검증합니다. 발급 서버 주소를 고객 요청에서 받지 않습니다. 검증된 issuer/subject를 principals와 accounts에 연결한 뒤 거래 큐에 제출합니다. 고객 API는 세션 없이 Bearer 헤더만 사용하며 기본 비활성입니다. 관리자 로그인은 별도 후속 작업입니다. [설정과 코드 흐름](../development/order-api-guide.md).
+
+## 고객 목록 조회 구현
+
+주문·체결 목록은 기간을 최대 31일로 제한하고 고객별 시각+ID 인덱스를 이용하는 커서 페이징입니다. MyBatis XML에서 고객·기간·선택 필터·커서·정렬·개수 제한을 직접 확인할 수 있습니다. 추가 공통 검색 프레임워크는 도입하지 않았습니다. [코드 읽기](../development/history-guide.md).

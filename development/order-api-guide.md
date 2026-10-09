@@ -81,7 +81,7 @@ JWT 검증 구성은 [Spring Security 공식 문서](https://docs.spring.io/spri
 | GET /v1/orders/{orderId} | 본인 주문 현재 상태 |
 | GET /v1/commands/by-request-id/{requestId} | 본인 요청의 확정 결과 |
 
-주문·체결 목록과 잔고 조회, 관리자 API는 이번 범위에 포함하지 않았습니다. 목록을 추가할 때 기존 설계대로 복합 커서와 조회 조건을 함께 적용합니다.
+이후 주문·체결 목록을 추가했습니다. GET /v1/orders와 GET /v1/trades는 기간 필수·최대 31일·복합 커서를 사용합니다. [목록 안내](history-guide.md). 잔고 조회와 관리자 API는 후속 구현입니다.
 
 주문 본문:
 
