@@ -31,3 +31,9 @@ engine_state만 존재한다고 이중 실행이 차단되는 것은 아닙니�
 ## 남은 운영 결정
 
 DB 백업/PITR, RPO/RTO, 보존 기간, 실제 서버 사양, 로그 수집기/Elastic 버전, 배포 환경, 계정별 DB 최소 권한은 배포 전에 확정해야 합니다. 목표 수치를 임의로 확정하지 않습니다.
+
+## 고객 API 활성화
+
+CUSTOMER_API_ENABLED=true와 JWT_ISSUER, JWT_JWK_SET_URI, JWT_AUDIENCE를 설정합니다. issuer와 키 조회 주소는 HTTPS여야 하며 첫 구현은 RS256 서명 토큰을 사용합니다. 서명 키를 이 서비스에서 발급하거나 보관하지 않습니다. 고객의 issuer/subject와 연결된 CUSTOMER principal/account를 먼저 등록합니다. orders:write 또는 orders:read scope도 필요합니다. 토큰과 Authorization 헤더는 로그에 넣지 않습니다. 외부 서비스에는 HTTPS 역방향 프록시와 요청 제한 설정이 별도로 필요합니다.
+
+TRADING_RESPONSE_WAIT_MILLIS의 기본값은 2000ms이고 최대 10000ms입니다. 202는 결과 대기 중이며 취소가 아닙니다. 결과 조회가 404여도 과거 작업의 실패를 증명하지 않습니다. 동일 키·본문으로 재시도합니다. 실제 인증 공급자 연결, 로그인 화면, 가입·계정 발급, 호출 빈도 제한과 엔진 readiness 연동은 아직 남아 있습니다.

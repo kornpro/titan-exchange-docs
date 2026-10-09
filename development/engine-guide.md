@@ -2,7 +2,7 @@
 
 ## 전체 흐름
 
-한 거래 스레드가 모든 시장의 주문을 접수 순서로 처리합니다. HTTP 주문 API는 아직 열지 않았고 내부 진입점은 TradingEngine.submit입니다.
+한 거래 스레드가 모든 시장의 주문을 접수 순서로 처리합니다. HTTP 주문 API가 인증 주체를 확인하고 TradingEngine.submit을 호출합니다. 신규 주문과 취소가 같은 큐를 사용합니다. API는 기본 비활성입니다.
 
 ```text
 submit(주문)
@@ -94,7 +94,7 @@ DB 단독 OrderTransactionService.place는 참고·검증 경로입니다. 활�
 | TRADING_QUEUE_CAPACITY | 1000 | 대기 주문 최대 개수 |
 | TITAN_TRADING_FEE_ACCOUNT_ID | 없음 | 사전에 만든 FEE 계정 UUID |
 
-Flyway 스키마, 시장·자산·수수료 계정, 해당 월 이력 파티션을 먼저 준비합니다. 임의의 운영 계정이나 잔고를 자동 생성하지 않습니다. 주문 API와 인증 연결 전이므로 기능 실행은 통합 테스트를 기준으로 확인합니다.
+Flyway 스키마, 시장·자산·수수료 계정, 해당 월 이력 파티션을 먼저 준비합니다. 임의의 운영 계정이나 잔고를 자동 생성하지 않습니다. API와 인증 설정은 [고객 API 안내](order-api-guide.md)를 참고합니다. 실제 인증 공급자 연결은 별도로 필요합니다.
 
 ## 검증 범위
 

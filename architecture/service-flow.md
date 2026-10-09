@@ -40,4 +40,4 @@ MatchingEngine.plan이 지정가 체결 계획을 반환합니다. 계산기 자
 
 ## 구현 연결
 
-현재 내부 흐름은 TradingEngine.submit → 큐 → OrderTransactionService.placeOnEngine → DB 커밋 → IndexedOrderBook.apply → OrderTicket 결과입니다. API 인증·주문 접수는 후속 단계입니다. 자세한 실행과 복구는 [엔진 안내](../development/engine-guide.md)를 참고합니다.
+현재 내부 흐름은 TradingEngine.submit → 큐 → OrderTransactionService.placeOnEngine → DB 커밋 → IndexedOrderBook.apply → OrderTicket 결과입니다. JWT 인증 API가 이 큐에 PlaceOrder 또는 CancelOrder를 전달합니다. 취소는 cancelOnEngine → DB 커밋 → IndexedOrderBook.cancel 순서입니다. 자세한 실행과 복구는 [엔진 안내](../development/engine-guide.md)를 참고합니다.

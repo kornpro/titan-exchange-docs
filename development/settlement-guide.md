@@ -2,7 +2,7 @@
 
 ## 이번 단계의 범위
 
-내부 서비스 OrderTransactionService.place를 추가했습니다. 지정가 주문을 검증하고, 체결을 계산하고, 잔고와 원장을 같은 PostgreSQL 트랜잭션으로 확정합니다. HTTP 주문 API는 아직 열지 않았습니다. 인증 주체는 향후 인증 어댑터가 전달해야 하며 고객이 본문으로 임의 지정할 값이 아닙니다.
+내부 서비스 OrderTransactionService.place를 추가했습니다. 지정가 주문을 검증하고, 체결을 계산하고, 잔고와 원장을 같은 PostgreSQL 트랜잭션으로 확정합니다. 현재 JWT 고객 API는 인증 주체를 확인하여 거래 큐로 전달합니다. 고객이 본문으로 실행 주체를 임의 지정할 수 없습니다. [인증과 취소 흐름](order-api-guide.md).
 
 코드는 `src/main/java/com/titanexchange/trading`과 `src/main/resources/mappers/TradingMapper.xml`에 있습니다. 조회·저장 SQL과 컬럼 매핑은 XML에 명시합니다. ORM의 자동 저장 동작은 없습니다.
 
@@ -69,7 +69,7 @@ ledger_transactions는 예약, 체결 정산, 초과 예약 해제, 자기 체�
 
 잔고 부족, 시장 정지, 계정 거래 차단, 유효하지 않은 주문은 REJECTED 명령과 결과로 저장합니다. 잔고를 나중에 늘려도 같은 키의 거절 결과를 성공으로 바꾸지 않습니다. 새 의도라면 새 requestId를 사용해야 합니다. 잘못된 인증 주체와 요청 형식은 확정 명령을 만들기 전에 거절합니다.
 
-현재 내부 결과 코드는 ORDER_ACCEPTED, INSUFFICIENT_BALANCE, INVALID_ORDER, MARKET_NOT_FOUND, MARKET_PAUSED, ACCOUNT_TRADING_BLOCKED입니다. 세분화된 고객 API 오류와 HTTP 매핑은 API 연결 때 추가합니다.
+현재 내부 결과 코드는 ORDER_ACCEPTED, INSUFFICIENT_BALANCE, INVALID_ORDER, MARKET_NOT_FOUND, MARKET_PAUSED, ACCOUNT_TRADING_BLOCKED입니다. 현재 HTTP 매핑과 취소 결과 코드는 [고객 API](../api/customer-api.md)를 참고합니다.
 
 ## 실패와 로그
 
@@ -81,7 +81,7 @@ ledger_transactions는 예약, 체결 정산, 초과 예약 해제, 자기 체�
 
 ## 실행 전 준비
 
-FEE 계정을 미리 만들고 `titan.trading.fee-account-id`를 설정해야 합니다. 환경 변수로는 `TITAN_TRADING_FEE_ACCOUNT_ID`를 사용할 수 있습니다. 임의 기본 계정을 자동 생성하지 않습니다. 실제 주문 API가 없으므로 현재 기능은 통합 테스트로 실행·확인합니다.
+FEE 계정을 미리 만들고 `titan.trading.fee-account-id`를 설정해야 합니다. 환경 변수로는 `TITAN_TRADING_FEE_ACCOUNT_ID`를 사용할 수 있습니다. 임의 기본 계정을 자동 생성하지 않습니다. 실제 인증 공급자가 없다면 통합 테스트로 실행·확인합니다.
 
 이력 테이블의 해당 월 파티션도 사전에 필요합니다. 기존 db/operations/create_partitions.sql을 사용합니다. 누락된 파티션을 거래 트랜잭션에서 자동 생성하지 않습니다. 테스트는 전용 titan_test DB에만 기본 파티션을 만듭니다.
 
@@ -93,7 +93,7 @@ FEE 계정을 미리 만들고 `titan.trading.fee-account-id`를 설정해야 �
 
 OrderTransactionService.place는 DB 단독 참고·검증 경로로 남겼습니다. 엔진 소유자가 있으면 거절하므로 활성 엔진을 우회하지 않습니다. 직접 SQL 변경까지 막는 권한 정책은 배포 전에 별도로 적용해야 합니다. 모든 자산 변경 경로는 같은 직렬화·원장 규칙을 따라야 합니다.
 
-Outbox의 ORDER_RESULT는 내부 논리 목적지 이름이며 실제 URL이 아닙니다. 작업과 본문만 저장하고 외부 발송·재시도는 하지 않습니다. 수집기·Kibana도 아직 연결 전입니다. 잔여 주문 취소 API, 관리자 변경, 정기 대사, 백업·복구와 성능 검증 역시 후속 작업입니다.
+Outbox의 ORDER_RESULT는 내부 논리 목적지 이름이며 실제 URL이 아닙니다. 작업과 본문만 저장하고 외부 발송·재시도는 하지 않습니다. 수집기·Kibana도 아직 연결 전입니다. 관리자 변경, 정기 대사, 백업·복구와 성능 검증 역시 후속 작업입니다.
 
 실행: TEST_DB_URL/USER/PASSWORD를 전용 DB로 지정하고 `./gradlew databaseTest --tests '*OrderTransactionDatabaseTest'`.
 

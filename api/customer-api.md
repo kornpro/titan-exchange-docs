@@ -35,6 +35,17 @@ ProblemDetail에 code, requestId, 식별 가능한 commandId, rootUuid, uuid를 
 
 코드: INSUFFICIENT_BALANCE, INVALID_PRICE_INCREMENT, INVALID_QUANTITY_INCREMENT, ORDER_AMOUNT_TOO_SMALL, ORDER_LIMIT_EXCEEDED, MARKET_PAUSED, ACCOUNT_TRADING_BLOCKED, IDEMPOTENCY_KEY_CONFLICT, QUEUE_FULL, ENGINE_NOT_READY, COMMIT_RESULT_UNKNOWN.
 
-## 첫 구현 상태 — 2026-10-08
+## 현재 구현 상태 — 2026-10-09
 
-`GET /v1/markets`만 공개 조회로 구현했습니다. 현재 필드는 symbol/baseAsset/quoteAsset/status이며 시장별 거래 규칙 조회는 후속 구현입니다. cursor는 마지막 시장 symbol이고 오름차순으로 정렬합니다. size 기본 50, 최대 200입니다. UUID는 X-Header-Token 응답 헤더로 확인합니다. 나머지 API와 JWT 인증, 업무 오류 확장 필드는 아직 구현하지 않았습니다.
+이 문서 상단은 전체 목표 계약입니다. 실제 구현은 다음과 같습니다.
+
+- 공개 GET /v1/markets: symbol/baseAsset/quoteAsset/status, symbol 커서, 기본 50·최대 200건.
+- JWT 고객 POST /v1/orders, POST /v1/orders/{orderId}/cancel.
+- JWT 고객 GET /v1/orders/{orderId}, GET /v1/commands/by-request-id/{requestId}.
+- 주문·체결 목록과 잔고 조회, 시장 규칙 응답은 후속 구현입니다.
+
+현재 명령 응답은 OrderOutcome의 commandId/code/orderId/status/filledQuantity/canceledQuantity/remainingQuantity/rootUuid/uuid 구조입니다. requestId와 중첩 trace 객체는 확정 응답에 포함하지 않습니다. 202 응답에는 code/requestId/rootUuid/uuid를 포함합니다. API 오류 형식과 정확한 상태별 동작은 [구현 안내](../development/order-api-guide.md)를 기준으로 합니다.
+
+명령 조회는 확정 결과 200 또는 미발견 404이며, 실행 중 조회 202는 아직 구현하지 않았습니다. 제출 후 대기가 길어지면 POST 응답만 202가 됩니다. 미발견은 실패 증명이 아니므로 같은 키·본문으로 재시도합니다.
+
+JWT 발급자·공개키 주소·audience 설정과 고객 DB 등록이 필요합니다. 기본값은 고객 API와 거래 엔진 모두 비활성입니다. 인증 공급자와 실제 로그인·가입 기능은 포함하지 않았습니다. 쓰기는 orders:write, 조회는 orders:read scope를 요구합니다.

@@ -2,11 +2,11 @@
 
 ## 지금 실행되는 기능
 
-첫 기능은 `GET /v1/markets?size=50` 시장 목록입니다. HTTP로는 아직 주문을 받지 않습니다. 내부 거래 엔진과 정산 서비스는 테스트로 주문·자산 변경을 검증합니다. 먼저 빌드·DB·로그·조회가 연결되는 작은 흐름을 검증했습니다.
+첫 기능은 `GET /v1/markets?size=50` 시장 목록입니다. 기본 설정에서는 공개 조회만 허용합니다. JWT 설정과 엔진을 활성화하면 주문·취소 API도 사용할 수 있습니다. [고객 API 설정](order-api-guide.md). 먼저 빌드·DB·로그·조회가 연결되는 작은 흐름을 검증했습니다.
 
 1. `TitanExchangeApplication`: 서버 시작.
 2. `Slf4jMDCFilter`: 요청별 서버 UUID를 발급하고 응답의 X-Header-Token에 넣습니다.
-3. `SecurityConfiguration`: 공개 시장 조회와 health 외 경로를 차단합니다.
+3. `SecurityConfiguration`: 기본값은 공개 조회만 허용합니다. 고객 API 활성화 시 JWT와 작업 권한을 검증합니다.
 4. `MarketController`: cursor와 size를 받습니다.
 5. `MarketQueryService`: 입력을 검사하고 요청 수보다 한 행 더 읽습니다.
 6. `MarketMapper`와 `MarketMapper.xml`: 실제 SQL을 실행합니다.
@@ -39,7 +39,7 @@ ECS JSON은 표준 출력으로 나갑니다. `ops/logging/index-template.json`�
 1. **완료:** Spring·DB에 의존하지 않는 지정가 체결 계산과 업무 규칙 테스트. [구현 설명](matching-guide.md)
 2. **완료:** 명령 중복 방지와 TransactionTemplate 기반 잔고·원장 확정. [구현 설명](settlement-guide.md).
 3. **완료:** 제한된 거래 큐, 커밋 후 주문장 반영, 재시작 복구와 장애 검증. [구현 설명](engine-guide.md).
-4. 인증과 본인 주문 조회, Outbox 및 제한된 외부 호출 작업 풀.
+4. **완료:** JWT 인증·본인 주문 상세·요청 결과·잔여 주문 취소. [구현 설명](order-api-guide.md). 목록 검색, Outbox 및 제한된 외부 호출 작업 풀은 다음 단계입니다.
 5. 관리자 화면, Elasticsearch 수집과 Kibana 검색 화면.
 
 검증 기록: [첫 PostgreSQL 18.1 CI 성공](https://github.com/kornpro/titan-exchange/actions/runs/37719167418).

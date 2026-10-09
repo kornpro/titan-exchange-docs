@@ -40,3 +40,7 @@ market(현재 공개 조회) / api / admin / trading / matching / account / stor
 JdbcClient 선택은 MyBatis로 대체되었습니다. JPA, Lombok, WebClient/리액티브, Kafka, Redis, Rust, Disruptor, 자체 Lock-Free, Kubernetes, Preview 기능은 첫 버전에서 사용하지 않습니다. 측정된 필요가 생길 때 재검토합니다.
 
 현재 내부 TradingEngine은 큐, 메모리 주문장, advisory lock/epoch 소유권을 구현했습니다. OrderTransactionService는 DB 트랜잭션을 담당하며 엔진 소유권과 명령 순번을 대조합니다. [엔진 읽기](../development/engine-guide.md). [현재 저장 흐름](../development/settlement-guide.md).
+
+## 고객 인증과 취소 구현
+
+Spring Security OAuth2 Resource Server로 JWT 서명·issuer·audience·시간 조건을 검증합니다. 발급 서버 주소를 고객 요청에서 받지 않습니다. 검증된 issuer/subject를 principals와 accounts에 연결한 뒤 거래 큐에 제출합니다. 고객 API는 세션 없이 Bearer 헤더만 사용하며 기본 비활성입니다. 관리자 로그인은 별도 후속 작업입니다. [설정과 코드 흐름](../development/order-api-guide.md).
