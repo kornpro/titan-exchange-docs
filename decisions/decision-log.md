@@ -58,3 +58,7 @@ ArrayBlockingQueue와 단일 플랫폼 스레드, TreeMap 가격·접수 순번 
 ## 2026-10-10: 본인 잔고 조회
 
 GET /v1/balances에 balances:read 권한을 적용했습니다. 금액은 문자열로 반환하고 같은 자산의 available+reserved를 total로 제공합니다. 기존 계정·자산 기본키로 커서 페이징하며 0원 행과 비활성 자산도 잔고 행이 있으면 반환합니다. 조회는 거래 엔진 없이 주 DB에서 가능하며 페이지 전체의 고정 스냅샷은 보장하지 않습니다. [설명](../development/balance-guide.md).
+
+## 2026-10-10: Outbox 발송과 재시도
+
+기본 2개 고정 작업자가 SKIP LOCKED로 한 건씩 확보하고 DB 트랜잭션 밖에서 RestClient로 호출합니다. 소유권 60초, owner+시도 번호 조건으로 늦은 결과를 거절합니다. 재시도 키는 유지하고 실행 UUID는 새로 발급합니다. 통신 결과 미확정·소유권 만료는 UNKNOWN이며 최종 FAILED도 미전달의 증명은 아닙니다. 발송은 기본 비활성이고 고정 HTTPS 목적지 하나를 지원합니다. [설명](../development/outbox-guide.md).

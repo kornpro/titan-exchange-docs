@@ -39,7 +39,7 @@ ECS JSON은 표준 출력으로 나갑니다. `ops/logging/index-template.json`�
 1. **완료:** Spring·DB에 의존하지 않는 지정가 체결 계산과 업무 규칙 테스트. [구현 설명](matching-guide.md)
 2. **완료:** 명령 중복 방지와 TransactionTemplate 기반 잔고·원장 확정. [구현 설명](settlement-guide.md).
 3. **완료:** 제한된 거래 큐, 커밋 후 주문장 반영, 재시작 복구와 장애 검증. [구현 설명](engine-guide.md).
-4. **완료:** JWT 인증·본인 주문 상세·요청 결과·잔여 주문 취소. [구현 설명](order-api-guide.md). 주문·체결 목록 검색도 [커서 페이징](history-guide.md)으로 구현했습니다. [본인 잔고 조회](balance-guide.md)도 구현했습니다. Outbox와 제한된 외부 호출 작업 풀은 다음 단계입니다.
+4. **완료:** JWT 인증·본인 주문 상세·요청 결과·잔여 주문 취소. [구현 설명](order-api-guide.md). 주문·체결 목록 검색도 [커서 페이징](history-guide.md)으로 구현했습니다. [본인 잔고 조회](balance-guide.md)도 구현했습니다. [Outbox 발송·재시도](outbox-guide.md)도 제한된 작업자와 RestClient로 구현했습니다. 실제 수신 서버 연결은 별도입니다.
 5. 관리자 화면, Elasticsearch 수집과 Kibana 검색 화면.
 
 검증 기록: [첫 PostgreSQL 18.1 CI 성공](https://github.com/kornpro/titan-exchange/actions/runs/37719167418).

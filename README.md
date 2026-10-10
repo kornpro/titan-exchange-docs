@@ -4,7 +4,7 @@
 
 ## 현재 상태
 
-2026년 10월 10일 기준: DB 스키마 26개 테이블·185개 컬럼에 Java/Gradle 기본 프로젝트, Flyway, 시장 목록 MyBatis 조회, UUID/MDC JSON 로깅을 추가했습니다. 순수 Java 지정가 체결 계획 계산에 내부 주문 트랜잭션(잔고 예약·정산·원장·중복 방지·Outbox 저장)을 연결했습니다. 제한된 거래 큐, 메모리 주문장, 단일 엔진 소유권과 재시작 복구도 구현했습니다. JWT 고객 인증과 지정가 주문·잔여 취소·본인 상세·요청 결과 API, 주문·체결 검색과 커서 페이징, 본인 잔고 조회를 추가했습니다. 인증 공급자 연결 전에는 기본 차단합니다. 어드민, 실제 입출금, Kibana 수집은 아직 구현하지 않았습니다. 기본 구현은 PostgreSQL 16.14에서 검증했으며, 현재 테스트는 총 95개(단위 41개, DB·HTTP 통합 54개)입니다. 최신 검증 기록은 [잔고 조회 안내](development/balance-guide.md)에 정리합니다. 대용량 성능 검증은 남아 있습니다.
+2026년 10월 10일 기준: DB 스키마 26개 테이블·185개 컬럼에 Java/Gradle 기본 프로젝트, Flyway, 시장 목록 MyBatis 조회, UUID/MDC JSON 로깅을 추가했습니다. 순수 Java 지정가 체결 계획 계산에 내부 주문 트랜잭션(잔고 예약·정산·원장·중복 방지·Outbox 저장)을 연결했습니다. 제한된 거래 큐, 메모리 주문장, 단일 엔진 소유권과 재시작 복구도 구현했습니다. JWT 고객 인증과 지정가 주문·잔여 취소·본인 상세·요청 결과 API, 주문·체결 검색과 커서 페이징, 본인 잔고 조회, Outbox 발송·재시도·중단 복구를 추가했습니다. 인증 공급자 연결 전에는 기본 차단합니다. 어드민, 실제 입출금, Kibana 수집은 아직 구현하지 않았습니다. 기본 구현은 PostgreSQL 16.14에서 검증했으며, 현재 테스트는 총 107개(단위 43개, DB·HTTP 통합 64개)입니다. 최신 검증 기록은 [Outbox 안내](development/outbox-guide.md)에 정리합니다. 대용량 성능 검증은 남아 있습니다.
 
 ## 읽는 순서
 
@@ -17,7 +17,7 @@
 7. [고객 API](api/customer-api.md), [관리자 API](api/admin-api.md)
 8. [UUID와 MDC 로그](logging/uuid-mdc.md)
 9. [어드민 기능과 권한](admin/spec.md)
-10. [개발 시작 안내](development/getting-started.md), [체결 계산 읽기](development/matching-guide.md), [잔고·원장 저장 읽기](development/settlement-guide.md), [거래 큐·주문장·복구 읽기](development/engine-guide.md), [인증·취소·API 읽기](development/order-api-guide.md), [목록·페이징 읽기](development/history-guide.md), [잔고 조회 읽기](development/balance-guide.md), [코드와 MyBatis 검색 규칙](development/conventions.md)
+10. [개발 시작 안내](development/getting-started.md), [체결 계산 읽기](development/matching-guide.md), [잔고·원장 저장 읽기](development/settlement-guide.md), [거래 큐·주문장·복구 읽기](development/engine-guide.md), [인증·취소·API 읽기](development/order-api-guide.md), [목록·페이징 읽기](development/history-guide.md), [잔고 조회 읽기](development/balance-guide.md), [Outbox 발송 읽기](development/outbox-guide.md), [코드와 MyBatis 검색 규칙](development/conventions.md)
 11. [운영과 복구](operations/runbook.md)
 12. [결정 이력과 미확정 사항](decisions/decision-log.md)
 

@@ -93,7 +93,7 @@ FEE 계정을 미리 만들고 `titan.trading.fee-account-id`를 설정해야 �
 
 OrderTransactionService.place는 DB 단독 참고·검증 경로로 남겼습니다. 엔진 소유자가 있으면 거절하므로 활성 엔진을 우회하지 않습니다. 직접 SQL 변경까지 막는 권한 정책은 배포 전에 별도로 적용해야 합니다. 모든 자산 변경 경로는 같은 직렬화·원장 규칙을 따라야 합니다.
 
-Outbox의 ORDER_RESULT는 내부 논리 목적지 이름이며 실제 URL이 아닙니다. 작업과 본문만 저장하고 외부 발송·재시도는 하지 않습니다. 수집기·Kibana도 아직 연결 전입니다. 관리자 변경, 정기 대사, 백업·복구와 성능 검증 역시 후속 작업입니다.
+Outbox의 ORDER_RESULT는 내부 논리 목적지 이름이며 실제 URL이 아닙니다. 현재 별도 Outbox 작업자가 저장된 작업과 본문으로 외부 발송·재시도를 수행합니다. 기본값은 비활성이며 [수신 계약과 설정](outbox-guide.md)이 필요합니다. 수집기·Kibana도 아직 연결 전입니다. 관리자 변경, 정기 대사, 백업·복구와 성능 검증 역시 후속 작업입니다.
 
 실행: TEST_DB_URL/USER/PASSWORD를 전용 DB로 지정하고 `./gradlew databaseTest --tests '*OrderTransactionDatabaseTest'`.
 
