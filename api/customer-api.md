@@ -43,10 +43,11 @@ ProblemDetail에 code, requestId, 식별 가능한 commandId, rootUuid, uuid를 
 - JWT 고객 POST /v1/orders, POST /v1/orders/{orderId}/cancel.
 - JWT 고객 GET /v1/orders/{orderId}, GET /v1/commands/by-request-id/{requestId}.
 - JWT 고객 GET /v1/orders, GET /v1/trades: 기간 필수·최대 31일, 기본 50·최대 200건, 시각+ID 내림차순 커서. [검색 조건과 응답](../development/history-guide.md).
-- 잔고 조회, 시장 규칙 응답은 후속 구현입니다.
+- JWT 고객 GET /v1/balances: balances:read 권한, 사용 가능·예약·합계, 자산 코드 커서. [잔고 설명](../development/balance-guide.md).
+- 시장 규칙 응답은 후속 구현입니다.
 
 현재 명령 응답은 OrderOutcome의 commandId/code/orderId/status/filledQuantity/canceledQuantity/remainingQuantity/rootUuid/uuid 구조입니다. requestId와 중첩 trace 객체는 확정 응답에 포함하지 않습니다. 202 응답에는 code/requestId/rootUuid/uuid를 포함합니다. API 오류 형식과 정확한 상태별 동작은 [구현 안내](../development/order-api-guide.md)를 기준으로 합니다.
 
 명령 조회는 확정 결과 200 또는 미발견 404이며, 실행 중 조회 202는 아직 구현하지 않았습니다. 제출 후 대기가 길어지면 POST 응답만 202가 됩니다. 미발견은 실패 증명이 아니므로 같은 키·본문으로 재시도합니다.
 
-JWT 발급자·공개키 주소·audience 설정과 고객 DB 등록이 필요합니다. 기본값은 고객 API와 거래 엔진 모두 비활성입니다. 인증 공급자와 실제 로그인·가입 기능은 포함하지 않았습니다. 쓰기는 orders:write, 조회는 orders:read scope를 요구합니다.
+JWT 발급자·공개키 주소·audience 설정과 고객 DB 등록이 필요합니다. 기본값은 고객 API와 거래 엔진 모두 비활성입니다. 인증 공급자와 실제 로그인·가입 기능은 포함하지 않았습니다. 주문 쓰기는 orders:write, 주문·체결 조회는 orders:read, 잔고 조회는 balances:read scope를 요구합니다.
