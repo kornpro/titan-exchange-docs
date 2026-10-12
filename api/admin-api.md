@@ -23,3 +23,7 @@
 변경 본문은 requestId와 reason을 받습니다. 주문/시장 변경은 전용 거래 명령 경로로 전달하고 성공 감사 이력을 같은 tx에 저장합니다. Outbox 재시도는 전송만 재시도하며 거래를 재실행하지 않습니다.
 
 관리자·역할 관리의 세부 CRUD API는 로그인 공급자와 권한 운영 규칙을 정한 후 확정합니다. 로그 전체는 DB 조회 API가 아니라 Kibana에서 확인합니다.
+
+## 주문 대사 조회
+
+`GET /admin/reconciliation?orderId={UUID}`는 `RECONCILIATION_READ` 권한이 필요합니다. ID 생략 시 입력 화면, 잘못된 형식은 400, 없는 주문은 404, DB 오류·시간 초과는 503입니다. 조회 성공은 200이며 불일치 여부는 항목별 결과에 표시합니다. 거래 데이터를 수정하지 않습니다. [검사 범위와 한계](../development/reconciliation-guide.md)를 확인하세요.

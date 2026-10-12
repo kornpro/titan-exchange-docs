@@ -86,3 +86,9 @@ Thymeleaf와 로컬 Bootstrap CSS로 관리자 홈·시장 목록·주문 ID 상
 ## 2026-10-12 — 로컬 Kibana에서 실행별 순서와 부모 관계 확인
 
 별도 Compose 프로젝트로 Elasticsearch·Kibana·Filebeat 9.5.5를 사용한다. 거래 앱 JSON 파일 하나만 수집하고 root_uuid/uuid/parent_uuid를 keyword, sequence를 long으로 저장한다. 전체 흐름은 root_uuid, 실행 내 순서는 uuid+sequence, 실행 간 연결은 parent_uuid로 확인한다. 병렬 실행의 전체 선후관계를 시간순 검색으로 보장하지 않는다. 운영 Kibana에는 연결하지 않는다. [사용법과 한계](../development/kibana-guide.md).
+
+## 주문 대사는 읽기 전용 단일 주문 조회부터 시작
+
+주문별 체결 수량, 예약 자산·금액, 계정의 활성 주문 예약 합계, 정산 원장 연결과 자산별 합계를 비교한다. Controller → Service → MyBatis XML 구조를 유지하고 REPEATABLE READ 읽기 전용 트랜잭션에서 같은 스냅샷을 비교한다. 오류·시간 초과는 점검 미완료이며 불일치 데이터를 자동 수정하지 않는다.
+
+초기 실습 잔고에는 개시 원장이 없으므로 전체 잔고 대사라고 표시하지 않는다. 수취인·체결별 기대 금액 일치 역시 합계 0 검사와 구분하여 후속 작업으로 둔다. 추가 인덱스는 V6에서 제공하며 대규모 운영 적용은 별도의 온라인 마이그레이션 검토가 필요하다.

@@ -155,3 +155,7 @@ Java 구현에서는 커넥션의 기본 스키마를 exchange로 설정하거�
 ## 관리자 알림 재시도 (V5)
 
 admin_outbox_retries에 관리자별 요청 ID와 확정 결과를 보존합니다. FAILED 행 잠금 → 발송 기회 1회 추가 → 결과·감사 기록을 하나의 트랜잭션으로 처리합니다. 거래 명령과 원장은 변경하지 않습니다. 실패 목록은 상태 조건의 부분 인덱스와 생성 시각·ID 커서를 사용합니다. [구현과 운영 절차](../development/outbox-retry-guide.md)를 참고하세요.
+
+## 주문 단위 대사 조회 (V6)
+
+새 테이블·컬럼 없이 조회 인덱스 두 개와 관리자 권한을 추가합니다. `idx_orders_account_reservation`은 계정·예약 자산의 활성 주문 합계용이고, `idx_ledger_transactions_trade`는 체결과 정산 원장 연결용입니다. 대용량 운영 환경에서의 인덱스 생성은 잠금·실행 시간 검토가 필요합니다. 현재 대사 범위와 전체 잔고 대사에 필요한 개시 원장은 [주문 대사 안내](../development/reconciliation-guide.md)를 참고하세요.
