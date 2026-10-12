@@ -1,6 +1,6 @@
 # 관리자 API 명세 초안
 
-> 2026-10-12 현재: OIDC 관리자 로그인 기반·역할별 권한 검사·시장 목록·주문 ID 상세 화면을 구현했습니다. 관리자 잔여 취소 폼·확정 결과 조회·감사 로그도 추가했습니다. [취소와 감사 구현](../development/admin-cancel-guide.md). 아래의 나머지 메뉴와 JSON 변경 API는 목표 명세이며, `/admin/api`는 아직 전부 차단합니다. [현재 구현과 설정](../development/admin-guide.md).
+> 2026-10-12 현재: OIDC 관리자 로그인 기반·역할별 권한 검사·시장 목록·주문 ID 상세 화면을 구현했습니다. 관리자 잔여 취소 폼·확정 결과 조회·감사 로그도 추가했습니다. [취소와 감사 구현](../development/admin-cancel-guide.md). [시장 중지·재개](../development/market-control-guide.md)도 같은 거래 큐와 감사 기록에 연결했습니다. 아래의 나머지 메뉴와 JSON 변경 API는 목표 명세이며, `/admin/api`는 아직 전부 차단합니다. [현재 구현과 설정](../development/admin-guide.md).
 
 화면 /admin, 작업 API /admin/api를 사용합니다. Spring Security 세션 인증, 변경 요청 CSRF, 서버 기능 권한을 적용합니다. 메뉴 비노출만으로 접근을 통제하지 않습니다.
 
