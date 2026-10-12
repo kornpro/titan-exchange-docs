@@ -117,7 +117,7 @@ C의 sequence 1과 D의 sequence 1은 각기 다른 실행의 시작입니다. �
 | 증상 | 확인할 내용 |
 |---|---|
 | Kibana 연결 거부 | `./dev/observability/start.sh` 실행 여부, HTTP 주소와 포트 15601 |
-| 서버 준비 중 | 최초 시작·이미지 다운로드·Kibana 초기화가 끝날 때까지 대기 |
+| 서버 준비 중 | 최초 시작·이미지 다운로드·Kibana 초기화가 끝날 때까지 대기. 상태 API 준비 후 데이터 보기 API가 잠시 503을 반환하면 설정 스크립트가 최대 180초 동안 재시도 |
 | 검색 결과 0건 | Titan 데이터 보기, 시간 범위, root_uuid와 uuid 구분 |
 | 새 로그가 안 들어옴 | 거래 앱과 Filebeat가 모두 실행 중인지 확인 |
 | sequence가 1, 10, 2로 보임 | 이 구성의 titan-logs-* 데이터 보기인지 확인. sequence는 long 매핑이어야 함 |
@@ -150,9 +150,9 @@ C의 sequence 1과 D의 sequence 1은 각기 다른 실행의 시작입니다. �
 
 ## 검증 기록
 
-소스 `0a46014` 기준 로컬에서 실제 거래 재시도 흐름의 로그 11건을 확인했습니다. 4개 실행 UUID의 메시지·숫자 순번을 원본과 대조하고, 두 발송 실행의 parent_uuid를 확인했습니다. 새 HTTPS 요청의 시작·종료 로그 수집, Filebeat 재시작 후 동일 흐름의 건수 유지와 새 요청 수집을 검사했습니다. Kibana Discover 화면에서도 11건과 숫자 순번 열을 직접 확인했습니다.
+소스 `38d3b79` 기준 로컬에서 실제 거래 재시도 흐름의 로그 11건을 확인했습니다. 4개 실행 UUID의 메시지·숫자 순번을 원본과 대조하고, 두 발송 실행의 parent_uuid를 확인했습니다. 새 HTTPS 요청의 시작·종료 로그 수집, Filebeat 재시작 후 동일 흐름의 건수 유지와 새 요청 수집을 검사했습니다. Kibana Discover 화면에서도 11건과 숫자 순번 열을 직접 확인했습니다.
 
-- [거래·로그 수집 통합 자동 검증](https://github.com/kornpro/titan-exchange/actions/runs/38202550087)
-- [기존 Java·PostgreSQL 137개 테스트](https://github.com/kornpro/titan-exchange/actions/runs/38202550062)
+- [거래·로그 수집 통합 자동 검증](https://github.com/kornpro/titan-exchange/actions/runs/38203006738)
+- [기존 Java·PostgreSQL 137개 테스트](https://github.com/kornpro/titan-exchange/actions/runs/38203006707)
 
 현재 목표는 로컬 재현입니다. 장시간 부하·장애 중 디스크 포화·보관 정책·운영 권한 검증까지 완료했다는 의미는 아닙니다.
