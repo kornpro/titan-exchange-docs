@@ -207,7 +207,7 @@
 | `parent_uuid` | `UUID` | 상위 실행 구간 UUID. 부모가 HTTP 로그에만 존재할 수 있어 FK 없음 |
 | `status` | `VARCHAR(16)` | 현재 상태. 허용값은 SQL CHECK 참조 |
 | `attempt_count` | `INTEGER` | 확보한 발송 시도 수 |
-| `max_attempts` | `INTEGER` | 자동 시도 상한. 수동 재시도는 서비스에서 별도 검증 |
+| `max_attempts` | `INTEGER` | 누적 시도 상한. 수동 재예약 시 현재 횟수+1로 설정 |
 | `next_attempt_at` | `TIMESTAMPTZ` | 다음 시도가 가능한 시각 |
 | `lease_owner` | `UUID` | 현재 발송 실행 소유 토큰 |
 | `lease_until` | `TIMESTAMPTZ` | 소유권 만료 시각 |
@@ -316,3 +316,18 @@
 | `name` | `VARCHAR(100)` | 이름 또는 처리기 식별자 |
 | `last_command_sequence` | `BIGINT` | 마지막으로 확정 처리한 명령 순번 |
 | `updated_at` | `TIMESTAMPTZ` | Java 저장 코드에서 갱신하는 최종 변경 시각 |
+
+## admin_outbox_retries
+
+V5에서 추가한 관리자 재시도 결과입니다. PK는 `(admin_id,request_id)`입니다.
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| `admin_id` | `UUID` | 요청 관리자. admins FK |
+| `request_id` | `VARCHAR(128)` | 관리자별 중복 방지 키 |
+| `outbox_id` | `UUID` | 재예약 대상. 없는 대상의 거절도 보존하므로 FK 없음 |
+| `reason` | `VARCHAR(1000)` | 필수 변경 사유 |
+| `code` | `VARCHAR(40)` | 확정 결과. RETRY_PENDING은 트랜잭션 내부에서만 사용 |
+| `root_uuid` | `UUID` | 관리자 요청 흐름 UUID |
+| `uuid` | `UUID` | 재예약 실행 UUID |
+| `created_at` | `TIMESTAMPTZ` | 요청 기록 시각 |

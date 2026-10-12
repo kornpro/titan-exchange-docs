@@ -28,6 +28,7 @@ erDiagram
     transaction_events ||--o{ outbox : delivers
     outbox ||--o| outbox_payloads : body
     outbox ||--o{ outbox_attempts : retries
+    admins ||--o{ admin_outbox_retries : requests
     admins ||--o{ admin_role_members : assigned
     admin_roles ||--o{ admin_role_members : includes
     admin_roles ||--o{ admin_role_permissions : grants
@@ -45,3 +46,5 @@ erDiagram
         bigint last_command_sequence
     }
 ```
+
+admin_outbox_retries.outbox_id는 업무상 Outbox를 가리키지만, 없는 ID에 대한 거절 결과도 보존하므로 FK가 없습니다.

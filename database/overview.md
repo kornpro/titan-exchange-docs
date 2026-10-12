@@ -118,7 +118,7 @@ orders.created_at와 recorded_at는 갱신하지 않는다. 실시간 status 필
 
 HTTP를 포함한 모든 로그 행을 PostgreSQL에 저장하지 않는다. HTTP 부모 실행이 DB에 없을 수 있으므로 parent_uuid에는 실행 테이블 FK를 두지 않는다. 전체 진단 로그는 Kibana에서 조회한다.
 
-Outbox 생성 시 생산자의 root/parent 정보를 저장한다. 최초 발송과 재시도는 각각 outbox_attempts에 새 UUID를 저장하고, 재시도 parent는 이전 실행 UUID로 연결한다. MDC는 실행 시작 전에 설치하고 finally에서 이전 컨텍스트를 복원한다.
+Outbox 생성 시 생산자의 root/parent 정보를 저장한다. 최초 발송과 재시도는 각각 outbox_attempts에 새 UUID를 저장하고, 각 시도의 parent는 저장된 원래 생산자의 실행 UUID로 연결한다. MDC는 실행 시작 전에 설치하고 finally에서 이전 컨텍스트를 복원한다.
 
 ## 재시도와 동시 실행
 
@@ -151,3 +151,7 @@ Java 구현에서는 커넥션의 기본 스키마를 exchange로 설정하거�
 - [PostgreSQL 파티셔닝과 유일성 제약](https://www.postgresql.org/docs/18/ddl-partitioning.html)
 - [PostgreSQL 정리와 통계 관리](https://www.postgresql.org/docs/18/routine-vacuuming.html)
 - [MyBatis XML 동적 SQL](https://mybatis.org/mybatis-3/dynamic-sql.html)
+
+## 관리자 알림 재시도 (V5)
+
+admin_outbox_retries에 관리자별 요청 ID와 확정 결과를 보존합니다. FAILED 행 잠금 → 발송 기회 1회 추가 → 결과·감사 기록을 하나의 트랜잭션으로 처리합니다. 거래 명령과 원장은 변경하지 않습니다. 실패 목록은 상태 조건의 부분 인덱스와 생성 시각·ID 커서를 사용합니다. [구현과 운영 절차](../development/outbox-retry-guide.md)를 참고하세요.
