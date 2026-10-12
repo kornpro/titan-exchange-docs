@@ -331,3 +331,27 @@ V5에서 추가한 관리자 재시도 결과입니다. PK는 `(admin_id,request
 | `root_uuid` | `UUID` | 관리자 요청 흐름 UUID |
 | `uuid` | `UUID` | 재예약 실행 UUID |
 | `created_at` | `TIMESTAMPTZ` | 요청 기록 시각 |
+
+
+## balance_reconciliation_runs (V7)
+
+수동 잔고 대사의 당시 비교값을 보존합니다. 결과의 일치 여부는 저장 금액으로 계산합니다.
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| `id` | `UUID` | 보고서 PK |
+| `admin_id` | `UUID` | 실행 관리자 FK |
+| `request_id` | `UUID` | 실행자별 중복 방지 요청 ID |
+| `account_id` | `UUID` | 점검 계정 FK |
+| `asset_code` | `VARCHAR(20)` | 점검 자산 FK |
+| `checked_at` | `TIMESTAMPTZ` | 비교 스냅샷 트랜잭션 기준 시각 |
+| `recorded_at` | `TIMESTAMPTZ` | 저장 시각, DB clock_timestamp() |
+| `entry_count` | `BIGINT` | 비교에 포함된 원장 항목 수, 0 이상 |
+| `expected_available` | `NUMERIC` | 사용 가능 원장 누적액 |
+| `actual_available` | `NUMERIC` | 당시 사용 가능 잔고 |
+| `expected_reserved` | `NUMERIC` | 예약 원장 누적액 |
+| `actual_reserved` | `NUMERIC` | 당시 예약 잔고 |
+| `root_uuid` | `UUID` | 전체 로그 흐름 |
+| `uuid` | `UUID` | 저장 실행 로그 |
+
+`(admin_id,request_id)` UNIQUE와 `(account_id,asset_code,recorded_at,id)` 검색 인덱스를 사용합니다. 수정·삭제 API는 제공하지 않습니다.

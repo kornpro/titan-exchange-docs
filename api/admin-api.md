@@ -31,3 +31,12 @@
 ## 계정·자산별 잔고 대사
 
 `GET /admin/reconciliation/balance?accountId={UUID}&asset=TQUOTE`는 `RECONCILIATION_READ` 권한으로 조회합니다. 두 값 모두 생략하면 입력 화면, 하나만 입력하거나 형식 오류면 400, 없는 잔고는 404, DB 오류·시간 초과는 503입니다. 조회 성공은 200이며 불일치는 화면 결과에 표시합니다. [개시 원장·보관 전제](../development/balance-reconciliation-guide.md)를 확인하세요.
+
+
+## 잔고 대사 저장 이력
+
+- `POST /admin/reconciliation/balance/runs`: 폼 `accountId`, `asset`, `requestId`(모두 필수). OIDC 세션·CSRF와 `RECONCILIATION_RUN` 권한이 필요합니다. 서버가 다시 점검 후 저장하고 상세 화면으로 리다이렉트합니다. 동일 실행자·요청 ID는 최초 결과를 반환하며 대상이 다르면 409입니다.
+- `GET /admin/reconciliation/balance/run?id=UUID`: 저장된 과거 결과 상세. 없으면 404입니다.
+- `GET /admin/reconciliation/balance/runs?accountId=UUID&asset=TQUOTE`: 저장 이력. 선택 파라미터 `from`, `to`(UTC ISO 시각, 소수 6자리 이하), `afterTime`, `afterId`. 기본 최근 24시간, 최대 31일 `[from,to)`, 계정·자산 필수, 저장 시각·ID 오름차순 50건입니다. 커서는 두 값을 함께 전달합니다.
+
+GET은 `RECONCILIATION_READ` 권한으로 조회합니다. 잘못된 값 400, 권한 없음 403, DB 장애 503입니다. 저장 여부가 불명확하면 같은 요청 ID로 재시도하거나 이력을 조회합니다. 저장 보고서는 현재 상태를 보장하지 않습니다.

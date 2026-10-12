@@ -28,6 +28,9 @@ erDiagram
     transaction_events ||--o{ outbox : delivers
     outbox ||--o| outbox_payloads : body
     outbox ||--o{ outbox_attempts : retries
+    admins ||--o{ balance_reconciliation_runs : checks
+    accounts ||--o{ balance_reconciliation_runs : compared
+    assets ||--o{ balance_reconciliation_runs : denominates
     admins ||--o{ admin_outbox_retries : requests
     admins ||--o{ admin_role_members : assigned
     admin_roles ||--o{ admin_role_members : includes

@@ -2,9 +2,11 @@
 
 이 문서는 주문·체결·원장·비동기 발송·관리자 기능의 전체 업무 스키마를 설명한다. 생성 SQL이 컬럼과 제약의 기준이며, Java 코드는 MyBatis XML Mapper로 이 스키마에 접근한다. 목표 DB는 PostgreSQL 18이다.
 
-스키마 초안과 검증 SQL에 이어 Flyway 적용과 MyBatis 시장 목록 조회, 내부 주문 정산의 원장·잔고·Outbox 원자적 저장을 구현했다. Java 거래 엔진, 로그인 공급자, Kibana 연결, 운영 DB 권한 설정은 아직 구현하지 않았다. 실제 인증 공급자가 결정되기 전에는 비밀번호·OTP·세션 영속화 테이블을 임의로 추가하지 않는다.
+스키마 초안과 검증 SQL에 이어 Flyway 적용과 MyBatis 시장 목록 조회, 내부 주문 정산의 원장·잔고·Outbox 원자적 저장을 구현했다. Java 거래 엔진, 개발용 OIDC 로그인과 로컬 Kibana 연결을 구현했다. 운영 인증 공급자와 운영 DB 권한 분리는 별도 구성해야 한다. 실제 인증 공급자가 결정되기 전에는 비밀번호·OTP·세션 영속화 테이블을 임의로 추가하지 않는다.
 
-## 기준 소스 버전
+현재 스키마는 V1~V7 마이그레이션의 28개 테이블·207개 컬럼입니다. 수동 잔고 대사의 저장 이력은 `balance_reconciliation_runs`에서 관리합니다.
+
+## 초기 설계 기준 소스 버전
 
 이 설명은 [소스 커밋 030c3d8](https://github.com/kornpro/titan-exchange/tree/030c3d83dc724a2086eba68e1bc1d69adae6bf9b)을 기준으로 합니다. [생성 SQL](https://github.com/kornpro/titan-exchange/blob/030c3d83dc724a2086eba68e1bc1d69adae6bf9b/src/main/resources/db/migration/V1__initial_schema.sql)이 실제 제약의 기준입니다.
 
@@ -37,6 +39,8 @@ SQL과 테스트 경로는 소스 저장소 `titan-exchange` 기준이며 문서
 | 관리자 | admins, admin_roles, admin_permissions | 관리자와 권한 정의 |
 | 권한 연결 | admin_role_members, admin_role_permissions | 역할 배정과 기능 권한 |
 | 감사 | admin_audit_logs | 관리자 시도와 확정 변경 기록 |
+| 알림 재시도 | admin_outbox_retries | 실행자별 중복 요청 방지 |
+| 잔고 대사 이력 | balance_reconciliation_runs | 당시 원장·잔고 비교값과 실행자·로그 UUID 보존 |
 | 집계 | market_daily_stats, projection_checkpoints | 일별 집계와 처리 위치 |
 
 ## 한 주문의 저장 순서
