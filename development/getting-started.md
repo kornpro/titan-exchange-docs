@@ -43,3 +43,7 @@ ECS JSON은 표준 출력으로 나갑니다. `ops/logging/index-template.json`�
 5. 관리자 화면, Elasticsearch 수집과 Kibana 검색 화면.
 
 검증 기록: [첫 PostgreSQL 18.1 CI 성공](https://github.com/kornpro/titan-exchange/actions/runs/37719167418).
+
+## 실제 인증을 포함한 로컬 실습
+
+[개발 환경 통합 안내](local-integration-guide.md)에 따라 별도 DB, Keycloak, HTTPS 알림 수신기를 시작하고 주문부터 관리자 재시도까지 확인할 수 있습니다.
