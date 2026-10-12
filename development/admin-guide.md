@@ -1,6 +1,6 @@
 # 관리자 화면과 권한 읽기
 
-2026-10-12 구현 범위는 **관리자 로그인 기반, 운영 홈, 시장 목록, 주문 ID 상세 조회**입니다. 실제 인증 서버는 연결 전입니다. 주문 취소·시장 중지·Outbox 재시도·감사 로그 화면·관리자 CRUD는 아직 제공하지 않습니다. 조회 화면에 변경 버튼을 미리 만들지 않았습니다.
+초기 1차 구현 범위는 **관리자 로그인 기반, 운영 홈, 시장 목록, 주문 ID 상세 조회**입니다. 실제 인증 서버는 연결 전입니다. 후속 단계에서 [관리자 잔여 주문 취소와 감사 기록](admin-cancel-guide.md)을 추가했습니다. 시장 중지·Outbox 재시도·관리자 CRUD는 아직 제공하지 않습니다.
 
 ## 요청 하나를 따라 읽기
 
@@ -37,7 +37,7 @@
 
 ## 역할과 로그인 설정
 
-VIEWER, OPERATOR, SUPERADMIN을 만들고 현재 구현된 MARKET_READ, ORDER_READ만 명시적으로 부여합니다. SUPERADMIN이라는 이름만으로 모든 기능을 허용하지 않습니다. 사용자와 역할 연결은 자동으로 만들지 않습니다.
+V2에서 VIEWER, OPERATOR, SUPERADMIN과 MARKET_READ, ORDER_READ를 부여했습니다. V3는 OPERATOR/SUPERADMIN에 ORDER_CANCEL, AUDIT_READ를 추가합니다. SUPERADMIN이라는 이름만으로 모든 기능을 허용하지 않습니다. 사용자와 역할 연결은 자동으로 만들지 않습니다.
 
 기본은 `ADMIN_ENABLED=false`입니다. 활성화하려면:
 
