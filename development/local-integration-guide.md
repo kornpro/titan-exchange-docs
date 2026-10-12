@@ -172,7 +172,7 @@ Java 25, Docker Compose, Python 3, OpenSSL이 필요합니다. Docker를 실행�
 
 ## 가상 사용자와 업무
 
-buyer는 TQUOTE 1,000,000, seller는 TBASE 10,000으로 시작합니다. 테스트 시장은 TBASE-TQUOTE, 수수료는 0입니다. operator는 OPERATOR 권한으로 관리자를 사용합니다. 실물 자산이나 실제 고객은 없습니다. 시작 잔고 직접 등록은 실습 준비이며 입금 원장 기능이 아닙니다.
+buyer는 TQUOTE 1,000,000, seller는 TBASE 10,000으로 시작합니다. 테스트 시장은 TBASE-TQUOTE, 수수료는 0입니다. operator는 OPERATOR 권한으로 관리자를 사용합니다. 실물 자산이나 실제 고객은 없습니다. 시작 잔고를 준비한 뒤 고정된 초기 금액을 검증하여 개발 개시 원장을 기록합니다. 실제 입금 기능은 아닙니다. [개시 원장과 잔고 대사](balance-reconciliation-guide.md)를 참고하세요.
 
 비밀번호는 최초 실행 때 무작위로 생성되어 소스의 `dev/runtime/access.json`에 저장됩니다. 이 디렉터리는 Git에서 제외됩니다. 관리자 주소에서 operator로 로그인하면 인증 서버를 거쳐 세션이 생성됩니다. 운영 인증 공급자 선정과는 별도입니다.
 

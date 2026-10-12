@@ -159,3 +159,7 @@ admin_outbox_retries에 관리자별 요청 ID와 확정 결과를 보존합니�
 ## 주문 단위 대사 조회 (V6)
 
 새 테이블·컬럼 없이 조회 인덱스 두 개와 관리자 권한을 추가합니다. `idx_orders_account_reservation`은 계정·예약 자산의 활성 주문 합계용이고, `idx_ledger_transactions_trade`는 체결과 정산 원장 연결용입니다. 대용량 운영 환경에서의 인덱스 생성은 잠금·실행 시간 검토가 필요합니다. 현재 대사 범위와 전체 잔고 대사에 필요한 개시 원장은 [주문 대사 안내](../development/reconciliation-guide.md)를 참고하세요.
+
+## 개발 개시 원장과 잔고 대사
+
+새 스키마 없이 기존 SYSTEM 실행 주체, TEST_FUNDING 계정·명령·원장 유형을 사용합니다. `dev/opening-ledger.sql`은 고정 초기 자금으로 기존 잔고와 원장 차이를 설명할 수 있을 때만 원장을 보완하고, 고객 잔고는 변경하지 않습니다. 계정·자산별 전체 원장 집계는 기존 `idx_ledger_entries_account_page`를 활용하는 조건으로 조회합니다. 과거 파티션이 모두 연결·보관되어 있어야 하며, 요약 기준점이나 아카이브 연계는 아직 구현하지 않았습니다. [개시 원장과 잔고 대사 안내](../development/balance-reconciliation-guide.md)를 참고하세요.

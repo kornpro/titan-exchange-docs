@@ -27,3 +27,7 @@
 ## 주문 대사 조회
 
 `GET /admin/reconciliation?orderId={UUID}`는 `RECONCILIATION_READ` 권한이 필요합니다. ID 생략 시 입력 화면, 잘못된 형식은 400, 없는 주문은 404, DB 오류·시간 초과는 503입니다. 조회 성공은 200이며 불일치 여부는 항목별 결과에 표시합니다. 거래 데이터를 수정하지 않습니다. [검사 범위와 한계](../development/reconciliation-guide.md)를 확인하세요.
+
+## 계정·자산별 잔고 대사
+
+`GET /admin/reconciliation/balance?accountId={UUID}&asset=TQUOTE`는 `RECONCILIATION_READ` 권한으로 조회합니다. 두 값 모두 생략하면 입력 화면, 하나만 입력하거나 형식 오류면 400, 없는 잔고는 404, DB 오류·시간 초과는 503입니다. 조회 성공은 200이며 불일치는 화면 결과에 표시합니다. [개시 원장·보관 전제](../development/balance-reconciliation-guide.md)를 확인하세요.

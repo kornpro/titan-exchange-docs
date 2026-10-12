@@ -32,3 +32,5 @@
 처음 실행하거나 관리자 화면이 열리지 않으면 [친절한 실행·로그인·문제 해결 안내](development/local-integration-guide.md)의 1~6번을 따라 확인하세요. 관리자 포트 18443은 HTTPS 전용입니다.
 
 - [주문 대사: 체결·예약 잔고·원장 비교](development/reconciliation-guide.md)
+
+- [개시 원장과 계정·자산별 전체 잔고 대사](development/balance-reconciliation-guide.md)
