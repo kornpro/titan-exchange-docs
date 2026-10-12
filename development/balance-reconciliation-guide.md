@@ -131,3 +131,5 @@ Flyway V7의 `balance_reconciliation_runs` 한 테이블에 14개 컬럼을 추�
 검증 항목: 저장 후 잔고 변경에도 과거 값 유지, 권한·CSRF 차단, 같은 요청의 동시 저장 단일화, 대상 변경 충돌, 저장 오류 후 재시도, 동일 시각 51건 페이징, 실제 OIDC 폼 저장과 이력 조회.
 
 저장 이력 구현 소스 `3c3c1a7`은 로컬 PostgreSQL 16.14에서 단위 44개와 DB·HTTP·화면 통합 119개, 총 163개 테스트를 통과했습니다. PostgreSQL 18.1 개발 환경에서도 실제 OIDC 로그인·거래·대사 저장·동일 요청 재전송·이력 조회를 통과했습니다. 저장 실행 UUID로 Elasticsearch를 검색하여 `BALANCE_RECONCILIATION_FINISHED` 다음에 `BALANCE_RECONCILIATION_SAVED`가 숫자 sequence 순으로 조회됨을 확인했습니다. 기존 알림 재시도 흐름 11개 로그·4개 실행 UUID와 새 HTTPS 요청의 수집도 재검증했습니다.
+
+GitHub PostgreSQL 18.1의 [전체 자동 테스트](https://github.com/kornpro/titan-exchange/actions/runs/38236073010)도 통과했습니다. 같은 커밋의 [새 개발 환경 통합 검증](https://github.com/kornpro/titan-exchange/actions/runs/38236072963)은 실제 인증·거래·대사 결과 저장과 로그 수집기 재시작을 함께 확인합니다.
