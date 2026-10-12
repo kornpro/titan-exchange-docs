@@ -187,7 +187,7 @@ buyer는 TQUOTE 1,000,000, seller는 TBASE 10,000으로 시작합니다. 테스�
 
 실습은 가상 잔고를 실제로 변경하고 주문·체결·감사 이력을 남깁니다. 반복 실행은 매번 새 요청 ID를 사용하며 시작과 종료 잔고의 차이를 비교합니다. 성공하면 미체결 실습 주문을 취소하고 시장을 재개합니다. 도중에 비정상 종료하면 남은 주문·실패 알림을 관리자 화면에서 확인해야 합니다. 여러 실습을 동시에 실행하지 않습니다.
 
-결과의 주문 ID·알림 ID·UUID는 `dev/runtime/smoke-result.json`에 기록합니다. 아직 Kibana가 연결되지는 않았으며 `app.log`의 root_uuid, uuid, parent_uuid, sequence를 사용해 흐름을 확인합니다. Elastic 수집은 다음 단계입니다.
+결과의 주문 ID·알림 ID·UUID는 `dev/runtime/smoke-result.json`에 기록합니다. 이어서 [로컬 Kibana 안내](kibana-guide.md)에 따라 수집기를 켜면 root_uuid, uuid, parent_uuid, sequence로 흐름을 검색할 수 있습니다.
 
 ## 코드 읽는 순서
 

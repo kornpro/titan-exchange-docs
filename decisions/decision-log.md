@@ -82,3 +82,7 @@ Thymeleaf와 로컬 Bootstrap CSS로 관리자 홈·시장 목록·주문 ID 상
 ## 2026-10-12 — 운영 코드 변경 없는 로컬 통합 실습
 
 개발 주변 환경은 별도 titan_demo DB·Keycloak·HTTPS 수신기로 구성한다. 인증과 TLS 검증을 우회하지 않는다. 비밀번호·인증서·수신 데이터는 Git 제외 디렉터리에 보존한다. 개발 스크립트는 기존 잔고와 주문을 초기화하지 않는다. 운영 Java 코드에 개발 로그인 API를 추가하지 않는다. [구성 및 검증](../development/local-integration-guide.md).
+
+## 2026-10-12 — 로컬 Kibana에서 실행별 순서와 부모 관계 확인
+
+별도 Compose 프로젝트로 Elasticsearch·Kibana·Filebeat 9.5.5를 사용한다. 거래 앱 JSON 파일 하나만 수집하고 root_uuid/uuid/parent_uuid를 keyword, sequence를 long으로 저장한다. 전체 흐름은 root_uuid, 실행 내 순서는 uuid+sequence, 실행 간 연결은 parent_uuid로 확인한다. 병렬 실행의 전체 선후관계를 시간순 검색으로 보장하지 않는다. 운영 Kibana에는 연결하지 않는다. [사용법과 한계](../development/kibana-guide.md).
