@@ -4,7 +4,7 @@
 
 스키마 초안과 검증 SQL에 이어 Flyway 적용과 MyBatis 시장 목록 조회, 내부 주문 정산의 원장·잔고·Outbox 원자적 저장을 구현했다. Java 거래 엔진, 개발용 OIDC 로그인과 로컬 Kibana 연결을 구현했다. 운영 인증 공급자와 운영 DB 권한 분리는 별도 구성해야 한다. 실제 인증 공급자가 결정되기 전에는 비밀번호·OTP·세션 영속화 테이블을 임의로 추가하지 않는다.
 
-현재 스키마는 V1~V7 마이그레이션의 28개 테이블·207개 컬럼입니다. 수동 잔고 대사의 저장 이력은 `balance_reconciliation_runs`에서 관리합니다.
+현재 스키마는 V1~V8 마이그레이션의 30개 테이블·231개 컬럼입니다. 수동 잔고 대사의 저장 이력은 `balance_reconciliation_runs`에서 관리합니다.
 
 ## 초기 설계 기준 소스 버전
 
@@ -167,3 +167,5 @@ admin_outbox_retries에 관리자별 요청 ID와 확정 결과를 보존합니�
 ## 개발 개시 원장과 잔고 대사
 
 새 스키마 없이 기존 SYSTEM 실행 주체, TEST_FUNDING 계정·명령·원장 유형을 사용합니다. `dev/opening-ledger.sql`은 고정 초기 자금으로 기존 잔고와 원장 차이를 설명할 수 있을 때만 원장을 보완하고, 고객 잔고는 변경하지 않습니다. 계정·자산별 전체 원장 집계는 기존 `idx_ledger_entries_account_page`를 활용하는 조건으로 조회합니다. 과거 파티션이 모두 연결·보관되어 있어야 하며, 요약 기준점이나 아카이브 연계는 아직 구현하지 않았습니다. [개시 원장과 잔고 대사 안내](../development/balance-reconciliation-guide.md)를 참고하세요.
+
+정기 점검은 `balance_check_batches`와 `balance_check_issues`에서 회차·진행 위치·불일치·실패 증거를 보존합니다. [실행 및 실패 처리](../development/scheduled-balance-check-guide.md)를 참고합니다.

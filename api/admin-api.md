@@ -40,3 +40,13 @@
 - `GET /admin/reconciliation/balance/runs?accountId=UUID&asset=TQUOTE`: 저장 이력. 선택 파라미터 `from`, `to`(UTC ISO 시각, 소수 6자리 이하), `afterTime`, `afterId`. 기본 최근 24시간, 최대 31일 `[from,to)`, 계정·자산 필수, 저장 시각·ID 오름차순 50건입니다. 커서는 두 값을 함께 전달합니다.
 
 GET은 `RECONCILIATION_READ` 권한으로 조회합니다. 잘못된 값 400, 권한 없음 403, DB 장애 503입니다. 저장 여부가 불명확하면 같은 요청 ID로 재시도하거나 이력을 조회합니다. 저장 보고서는 현재 상태를 보장하지 않습니다.
+
+
+## 정기 잔고 점검
+
+`RECONCILIATION_READ` 권한의 OIDC 관리자만 조회합니다. 화면에서 실행 설정·금액·진행 상태를 변경하는 API는 제공하지 않습니다.
+
+- `GET /admin/reconciliation/batches`: 선택 `from`, `to`, `afterTime`, `afterId`. 기본 최근 24시간, 최대 31일 `[from,to)`. 시각 소수 6자리 이하, 커서 두 값 함께. 시작 시각·ID 순 50건.
+- `GET /admin/reconciliation/batch?id=UUID`: 회차 상세와 불일치·실패 항목. 선택 `afterAccount`, `afterAsset` 두 값 함께. 계정·자산 순 50건.
+
+잘못된 값 400, 권한 없음 403, 없는 회차 404, DB 조회 실패 503. 진행 중·실패 존재·0건 처리와 단순 빈 목록을 구분합니다.

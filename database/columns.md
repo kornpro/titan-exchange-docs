@@ -355,3 +355,40 @@ V5에서 추가한 관리자 재시도 결과입니다. PK는 `(admin_id,request
 | `uuid` | `UUID` | 저장 실행 로그 |
 
 `(admin_id,request_id)` UNIQUE와 `(account_id,asset_code,recorded_at,id)` 검색 인덱스를 사용합니다. 수정·삭제 API는 제공하지 않습니다.
+
+
+## balance_check_batches (V8)
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| `id` | `UUID` | 회차 PK |
+| `status` | `VARCHAR(20)` | RUNNING / COMPLETED / WITH_ERRORS |
+| `started_at` | `TIMESTAMPTZ` | 회차 시작 |
+| `completed_at` | `TIMESTAMPTZ` | 회차 종료, 진행 중 NULL |
+| `upper_account` | `UUID` | 시작 시 잔고 키 상한 계정 |
+| `upper_asset` | `VARCHAR(20)` | 시작 시 잔고 키 상한 자산 |
+| `after_account` | `UUID` | 마지막 커밋한 계정 |
+| `after_asset` | `VARCHAR(20)` | 마지막 커밋한 자산 |
+| `checked_count` | `BIGINT` | 처리 건수, 실패 포함 |
+| `mismatch_count` | `BIGINT` | 금액 불일치 건수 |
+| `error_count` | `BIGINT` | 비교 실패 건수 |
+| `root_uuid` | `UUID` | 회차 전체 로그 루트 |
+
+진행 중 회차는 부분 UNIQUE 인덱스로 하나만 허용합니다. 시작 시각·ID와 최근 종료 시각 검색 인덱스를 사용합니다.
+
+## balance_check_issues (V8)
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| `batch_id` | `UUID` | 회차 FK, 복합 PK |
+| `account_id` | `UUID` | 당시 계정, 복합 PK |
+| `asset_code` | `VARCHAR(20)` | 당시 자산, 복합 PK |
+| `outcome` | `VARCHAR(20)` | MISMATCH / ERROR |
+| `checked_at` | `TIMESTAMPTZ` | 점검 기준 또는 오류 기록 시각 |
+| `entry_count` | `BIGINT` | 원장 항목 수, ERROR이면 NULL |
+| `expected_available` | `NUMERIC` | 사용 가능 원장 합계, ERROR이면 NULL |
+| `actual_available` | `NUMERIC` | 당시 사용 가능 잔고, ERROR이면 NULL |
+| `expected_reserved` | `NUMERIC` | 예약 원장 합계, ERROR이면 NULL |
+| `actual_reserved` | `NUMERIC` | 당시 예약 잔고, ERROR이면 NULL |
+| `error_code` | `VARCHAR(100)` | 오류 유형, MISMATCH이면 NULL |
+| `uuid` | `UUID` | 개별 실행 로그 UUID |
