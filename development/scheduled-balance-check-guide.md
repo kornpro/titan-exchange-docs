@@ -88,3 +88,5 @@ Flyway V8에서 두 테이블을 추가합니다.
 ## 검증 기록
 
 소스 `cf90500` 기준 단위 44개와 DB·HTTP·화면 통합 127개, 총 171개 테스트가 로컬 PostgreSQL 16.14에서 통과했습니다. 개발 PostgreSQL 18.1에서는 실제 OIDC 로그인·거래·자동 정기 점검·관리자 결과 조회를 통과했습니다. Elasticsearch에서 정기 점검의 루트와 항목별 자식 UUID, 실행별 숫자 sequence, 커밋 후 완료 로그를 원본 로그와 대조했습니다. 기존 알림 재시도 11개 로그·4개 실행 UUID와 새 HTTPS 요청의 수집도 통과했습니다. 실제 스키마는 30개 테이블·231개 컬럼입니다.
+
+GitHub PostgreSQL 18.1의 [전체 자동 테스트](https://github.com/kornpro/titan-exchange/actions/runs/38366517524)도 통과했습니다. 같은 커밋의 [새 개발 환경 통합 검증](https://github.com/kornpro/titan-exchange/actions/runs/38366517556)은 실제 인증·거래·정기 점검과 로그 수집기 재시작을 함께 확인합니다.
