@@ -55,3 +55,11 @@ GET은 `RECONCILIATION_READ` 권한으로 조회합니다. 잘못된 값 400, �
 ## 운영 홈의 점검 요약
 
 GET /admin 및 /admin/에서 RECONCILIATION_READ 권한을 가진 관리자에게만 요약을 표시합니다. 같은 읽기 스냅샷의 DB 시각으로 진행 정체를 판단합니다. 조회 실패는 HTTP 503이며 정상으로 표시하지 않습니다. 이력 없음·진행 회차 없음도 정상 판정이 아닙니다. 상태나 금액을 변경하는 API는 추가하지 않습니다.
+
+
+## 점검 문제 확인·조치 이력
+
+- GET /admin/reconciliation/issue: batchId, accountId, asset 필수. afterId는 선택, 기본 0이며 음수 불가. RECONCILIATION_READ 권한. 원래 항목과 기록 50건을 조회합니다.
+- POST /admin/reconciliation/issue/notes: batchId, accountId, asset, requestId(UUID), kind(ACKNOWLEDGED/ACTION_NOTE), memo(1~2000자) 필수. RECONCILIATION_NOTE 권한과 CSRF. 성공 시 저장한 기록 위치의 상세로 리다이렉트합니다.
+
+잘못된 입력 400, 권한 없음 403, 없는 문제 404, 같은 요청 ID의 다른 내용 409, DB 조회·저장 실패 503입니다. 실행자는 로그인 정보에서 얻으며 클라이언트가 지정하지 않습니다. 같은 요청은 원래 기록을 반환합니다. 원래 점검 결과는 바뀌지 않습니다.

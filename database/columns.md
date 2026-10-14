@@ -399,3 +399,22 @@ V5에서 추가한 관리자 재시도 결과입니다. PK는 `(admin_id,request
 | 컬럼 | 타입 | 의미 |
 |---|---|---|
 | `last_progress_at` | `TIMESTAMPTZ`, NULL 가능 | 시작·진행·종료를 기록한 DB 시각. 커서와 함께 커밋하며 과거 진행 중 회차는 NULL 유지 |
+
+
+## balance_issue_notes (V10)
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| `id` | `BIGINT IDENTITY` | 기록 PK, 항목별 커서 |
+| `admin_id` | `UUID` | 로그인한 작성자 FK |
+| `request_id` | `UUID` | 작성자별 중복 방지 요청 |
+| `batch_id` | `UUID` | 원래 점검 회차 |
+| `account_id` | `UUID` | 원래 점검 계정 |
+| `asset_code` | `VARCHAR(20)` | 원래 점검 자산 |
+| `kind` | `VARCHAR(20)` | ACKNOWLEDGED 또는 ACTION_NOTE |
+| `memo` | `VARCHAR(2000)` | 일반 텍스트 확인·조치 설명 |
+| `created_at` | `TIMESTAMPTZ` | DB 저장 시각 |
+| `root_uuid` | `UUID` | 기록 요청 전체 로그 |
+| `uuid` | `UUID` | 기록 실행 로그 |
+
+문제 테이블의 (batch_id,account_id,asset_code)를 참조하는 복합 FK, (admin_id,request_id) UNIQUE와 항목·id 검색 인덱스를 사용합니다. 변경·삭제 API는 없습니다.

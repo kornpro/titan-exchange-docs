@@ -4,6 +4,8 @@
 
 ```mermaid
 erDiagram
+    balance_check_issues ||--o{ balance_issue_notes : reviewed
+    admins ||--o{ balance_issue_notes : writes
     balance_check_batches ||--o{ balance_check_issues : records
     principals ||--o| accounts : owns
     principals ||--o| admins : authenticates
