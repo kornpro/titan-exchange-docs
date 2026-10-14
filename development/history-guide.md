@@ -79,3 +79,6 @@ OFFSET이나 전체 COUNT를 사용하지 않습니다. 기존 고객별 시각�
 단위 테스트는 커서의 마이크로초·UUID 보존, 조건/고객/경로 변경, 잘못된 범위·크기·커서를 확인합니다. PostgreSQL 테스트는 같은 시각의 여러 행을 중복·누락 없이 읽는지, 기간 경계, 주문 필터, 본인 수수료, 고객 격리, 페이지 사이 신규 행 추가를 검증합니다. 실제 JWT HTTP 테스트도 목록 권한과 다음 페이지, 조건 변경 거절을 확인합니다.
 
 검증 완료: 단위 41개 + DB·HTTP 통합 50개 = 총 91개, 실패·건너뜀 0개. 로컬 PostgreSQL 16.14와 GitHub Actions PostgreSQL 18.1에서 빌드·테스트를 통과했습니다. 소스 커밋 `57d7af2`. [CI 결과](https://github.com/kornpro/titan-exchange/actions/runs/37878796015).
+
+
+실제 주문 Mapper를 임시 PostgreSQL의 10만·100만 건에서 측정하는 방법과 커서 SQL 개선은 [대용량 조회 검증](query-performance-guide.md)을 참고하세요.
