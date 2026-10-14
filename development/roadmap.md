@@ -30,4 +30,4 @@
 
 운영 이력 중 [감사 기록·실패 알림 조회 검증](operations-query-performance-guide.md)을 진행했습니다.
 
-주문 커밋 전후의 [실제 프로세스 강제 종료·재시작 검증](crash-recovery-guide.md)을 추가했습니다. [알림 수신 직후 중단과 재전달 검증](outbox-crash-recovery-guide.md)도 추가했습니다. [거래 정산 중 DB 연결 종료·복구 검증](database-disconnect-guide.md)도 추가했습니다. [커밋 성공 응답 유실 검증](commit-reply-loss-guide.md)도 추가했습니다. [격리 DB 서버 중단·재시작 검증](database-server-restart-guide.md)도 추가했습니다. [동시 주문·취소의 기본 정합성 검증](concurrent-trading-guide.md)도 추가했습니다. 다음은 큐 포화·응답 대기 초과·재요청의 결합 검증입니다.
+주문 커밋 전후의 [실제 프로세스 강제 종료·재시작 검증](crash-recovery-guide.md)을 추가했습니다. [알림 수신 직후 중단과 재전달 검증](outbox-crash-recovery-guide.md)도 추가했습니다. [거래 정산 중 DB 연결 종료·복구 검증](database-disconnect-guide.md)도 추가했습니다. [커밋 성공 응답 유실 검증](commit-reply-loss-guide.md)도 추가했습니다. [격리 DB 서버 중단·재시작 검증](database-server-restart-guide.md)도 추가했습니다. [동시 주문·취소의 기본 정합성 검증](concurrent-trading-guide.md)도 추가했습니다. [큐 포화·응답 대기 초과·재요청의 실제 HTTP 검증](../learning/01-order-response-and-retry.md)도 추가했습니다. 개발과 함께 [입문 학습 과정](../learning/README.md)을 진행하며, 다음 학습 주제는 잔고·예약·원장입니다.

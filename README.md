@@ -6,6 +6,10 @@
 
 2026년 10월 14일 기준: DB 스키마 31개 테이블·243개 컬럼에 Java/Gradle 기본 프로젝트, Flyway, 시장 목록 MyBatis 조회, UUID/MDC JSON 로깅을 추가했습니다. 순수 Java 지정가 체결 계획 계산에 내부 주문 트랜잭션(잔고 예약·정산·원장·중복 방지·Outbox 저장)을 연결했습니다. 제한된 거래 큐, 메모리 주문장, 단일 엔진 소유권과 재시작 복구도 구현했습니다. JWT 고객 인증과 지정가 주문·잔여 취소·본인 상세·요청 결과 API, 주문·체결 검색과 커서 페이징, 본인 잔고 조회, Outbox 발송·재시도·중단 복구를 추가했습니다. 인증 공급자 연결 전에는 기본 차단합니다. 관리자 OIDC 세션·DB 권한과 시장 목록·주문 상세 조회 화면을 추가했습니다. 관리자 잔여 취소·사유·원자적 감사 기록과 조회를 추가했습니다. 시장 중지·재개와 감사 기록을 연결했습니다. 실패 알림 검색·발송 이력과 관리자 수동 1회 재시도 예약을 추가했습니다. 로컬 Keycloak 인증·HTTPS 수신기를 연결한 [전체 업무 실습](development/local-integration-guide.md)을 추가했습니다. 로컬 [Kibana 로그 검색](development/kibana-guide.md)을 연결했습니다. 운영 인증 서버·파트너 연결·입출금은 남아 있습니다. 기본 구현은 PostgreSQL 16.14에서 검증했으며, 잔고 대사 결과 저장과 커서 이력 조회도 추가했습니다. 최신 검증 기록은 [잔고 대사 안내](development/balance-reconciliation-guide.md)에 정리합니다. [주문 이력 대용량 조회 측정](development/query-performance-guide.md)을 시작했으며, [체결 이력 측정](development/trade-query-performance-guide.md)도 추가했으며, [감사 기록·실패 알림 측정](development/operations-query-performance-guide.md)도 추가했습니다. 대사 이력·동시 부하·장애 검증은 남아 있습니다.
 
+## 거래소를 처음 배우는 개발자를 위한 학습
+
+[학습 순서](learning/README.md)에서 시작합니다. [첫 수업: 주문 응답과 재시도](learning/01-order-response-and-retry.md)는 주문·체결·예약 잔고와 HTTP 응답을 쉬운 예제로 연결합니다. 구현 완료와 학습 이해 확인은 별도로 기록합니다.
+
 ## 읽는 순서
 
 1. [거래소 업무 입문](business/exchange-process.md)
