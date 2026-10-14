@@ -40,3 +40,5 @@
 [강제 종료·재시작 복구 검증](development/crash-recovery-guide.md): 주문 커밋 전후에 별도 JVM을 실제 종료하고 새 JVM에서 중복 없이 복구·체결되는지 확인합니다.
 
 [알림 중단·재전달 검증](development/outbox-crash-recovery-guide.md): 상대가 저장한 직후 발송 JVM을 종료하고, 새 JVM에서 같은 키로 재전달해 업무가 한 번만 처리되는지 확인합니다.
+
+[DB 연결 중단·복구 검증](development/database-disconnect-guide.md): 부분 체결 정산 후 커밋 직전에 거래 연결을 종료하여 롤백·추가 주문 차단·복구·중복 방지를 확인합니다.
