@@ -82,3 +82,5 @@ OFFSET이나 전체 COUNT를 사용하지 않습니다. 기존 고객별 시각�
 
 
 실제 주문 Mapper를 임시 PostgreSQL의 10만·100만 건에서 측정하는 방법과 커서 SQL 개선은 [대용량 조회 검증](query-performance-guide.md)을 참고하세요.
+
+체결 목록은 [대용량 체결 조회 검증](trade-query-performance-guide.md)에서 조건에 맞는 페이지를 먼저 고르고 상세를 읽는 구조를 설명합니다.

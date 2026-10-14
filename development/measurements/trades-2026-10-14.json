@@ -1,0 +1,1227 @@
+{
+  "scope": "Warm single SQL; literal parameters; synthetic trades without financial ledger; not HTTP latency or throughput",
+  "runs": [
+    {
+      "postgres": "PostgreSQL 18.1 (Debian 18.1-1.pgdg13+2) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "docker": {
+        "ServerVersion": "26.1.4",
+        "Architecture": "aarch64",
+        "NCPU": 12,
+        "MemTotal": 8221421568
+      },
+      "container_limits": {
+        "memory_bytes": 1073741824,
+        "cpus": 2
+      },
+      "resource": "trades",
+      "rows": 100000,
+      "target_account_rows": 100000,
+      "cursor_depth": 90000,
+      "samples": 5,
+      "warmup": 1,
+      "mapper_sha256": "bfd6c909d064d71add42fc7a0d62822d07726994c8c438b01b7858294ed0d63d",
+      "seed_sha256": "19222c3bba84cb7595b4c89ea822f226ed0c4d314cf5b7965cff6031ba34e61c",
+      "base_seed_sha256": "4a6a95b0eb3faba6b9faa4a03091d04ecb6f42431a2bfbad94e57b227c846bf1",
+      "source_commit": "baf18b3a41a4486efe29e04057c4e646d4be2c7f",
+      "table_bytes": 53927936,
+      "phase": "before",
+      "cases": {
+        "first_page": {
+          "sql": "\n    SELECT t.id::text AS trade_id,\n      (CASE WHEN at.side='BUY' THEN t.buyer_order_id ELSE t.seller_order_id END)::text AS order_id,\n      m.symbol AS market,at.side,t.price::text,t.quantity::text,t.quote_amount::text,\n      (CASE WHEN at.side='BUY' THEN t.buyer_fee ELSE t.seller_fee END)::text AS fee,t.recorded_at\n    FROM exchange.account_trades at\n    JOIN exchange.accounts a ON a.id=at.account_id\n    JOIN exchange.principals p ON p.id=a.principal_id\n    JOIN exchange.trades t ON t.recorded_at=at.recorded_at AND t.id=at.trade_id\n    JOIN exchange.markets m ON m.id=t.market_id\n    WHERE p.id='fdc2135bf8f98f552f00cfd5ac1a8e2f'::uuid AND p.enabled AND p.kind='CUSTOMER' AND a.kind='CUSTOMER'\n      AND at.recorded_at >= timestamptz '2026-01-15 00:00:00+00' AND at.recorded_at < timestamptz '2026-02-15 00:00:00+00'\n      AND t.recorded_at >= timestamptz '2026-01-15 00:00:00+00' AND t.recorded_at < timestamptz '2026-02-15 00:00:00+00'\n    \n    \n    \n    ORDER BY at.recorded_at DESC,at.trade_id DESC LIMIT 51\n  ",
+          "median_ms": 207.269,
+          "execution_times_ms": [
+            220.924,
+            205.533,
+            205.841,
+            207.269,
+            217.183
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Shared Hit Blocks": 403134,
+            "Shared Read Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Sort",
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Sort Method": "top-N heapsort",
+                "Shared Hit Blocks": 403134,
+                "Shared Read Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Nested Loop",
+                    "Actual Rows": 100000.0,
+                    "Actual Loops": 1,
+                    "Shared Hit Blocks": 403128,
+                    "Shared Read Blocks": 0,
+                    "Plans": [
+                      {
+                        "Node Type": "Nested Loop",
+                        "Actual Rows": 100000.0,
+                        "Actual Loops": 1,
+                        "Shared Hit Blocks": 303128,
+                        "Shared Read Blocks": 0,
+                        "Plans": [
+                          {
+                            "Node Type": "Nested Loop",
+                            "Actual Rows": 100000.0,
+                            "Actual Loops": 1,
+                            "Shared Hit Blocks": 3128,
+                            "Shared Read Blocks": 0,
+                            "Plans": [
+                              {
+                                "Node Type": "Nested Loop",
+                                "Actual Rows": 1.0,
+                                "Actual Loops": 1,
+                                "Shared Hit Blocks": 3,
+                                "Shared Read Blocks": 0,
+                                "Plans": [
+                                  {
+                                    "Node Type": "Seq Scan",
+                                    "Relation Name": "accounts",
+                                    "Actual Rows": 1.0,
+                                    "Actual Loops": 1,
+                                    "Shared Hit Blocks": 2,
+                                    "Shared Read Blocks": 0
+                                  },
+                                  {
+                                    "Node Type": "Seq Scan",
+                                    "Relation Name": "principals",
+                                    "Actual Rows": 1.0,
+                                    "Actual Loops": 1,
+                                    "Shared Hit Blocks": 1,
+                                    "Shared Read Blocks": 0
+                                  }
+                                ]
+                              },
+                              {
+                                "Node Type": "Append",
+                                "Actual Rows": 100000.0,
+                                "Actual Loops": 1,
+                                "Shared Hit Blocks": 3125,
+                                "Shared Read Blocks": 0,
+                                "Plans": [
+                                  {
+                                    "Node Type": "Bitmap Heap Scan",
+                                    "Relation Name": "account_trades_202601",
+                                    "Actual Rows": 56670.0,
+                                    "Actual Loops": 1,
+                                    "Shared Hit Blocks": 1771,
+                                    "Shared Read Blocks": 0,
+                                    "Plans": [
+                                      {
+                                        "Node Type": "Bitmap Index Scan",
+                                        "Index Name": "account_trades_202601_account_id_recorded_at_trade_id_idx",
+                                        "Actual Rows": 56670.0,
+                                        "Actual Loops": 1,
+                                        "Index Cond": "((account_id = a.id) AND (recorded_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (recorded_at < '2026-02-15 00:00:00+00'::timestamp with time zone))",
+                                        "Shared Hit Blocks": 711,
+                                        "Shared Read Blocks": 0
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "Node Type": "Bitmap Heap Scan",
+                                    "Relation Name": "account_trades_202602",
+                                    "Actual Rows": 43330.0,
+                                    "Actual Loops": 1,
+                                    "Shared Hit Blocks": 1354,
+                                    "Shared Read Blocks": 0,
+                                    "Plans": [
+                                      {
+                                        "Node Type": "Bitmap Index Scan",
+                                        "Index Name": "account_trades_202602_account_id_recorded_at_trade_id_idx",
+                                        "Actual Rows": 43330.0,
+                                        "Actual Loops": 1,
+                                        "Index Cond": "((account_id = a.id) AND (recorded_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (recorded_at < '2026-02-15 00:00:00+00'::timestamp with time zone))",
+                                        "Shared Hit Blocks": 544,
+                                        "Shared Read Blocks": 0
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "Node Type": "Append",
+                            "Actual Rows": 1.0,
+                            "Actual Loops": 100000,
+                            "Shared Hit Blocks": 300000,
+                            "Shared Read Blocks": 0,
+                            "Plans": [
+                              {
+                                "Node Type": "Index Scan",
+                                "Relation Name": "trades_202601",
+                                "Index Name": "trades_202601_pkey",
+                                "Actual Rows": 1.0,
+                                "Actual Loops": 56670,
+                                "Index Cond": "((recorded_at = at.recorded_at) AND (recorded_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (recorded_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (id = at.trade_id))",
+                                "Shared Hit Blocks": 170010,
+                                "Shared Read Blocks": 0
+                              },
+                              {
+                                "Node Type": "Index Scan",
+                                "Relation Name": "trades_202602",
+                                "Index Name": "trades_202602_pkey",
+                                "Actual Rows": 1.0,
+                                "Actual Loops": 43330,
+                                "Index Cond": "((recorded_at = at.recorded_at) AND (recorded_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (recorded_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (id = at.trade_id))",
+                                "Shared Hit Blocks": 129990,
+                                "Shared Read Blocks": 0
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "Node Type": "Seq Scan",
+                        "Relation Name": "markets",
+                        "Actual Rows": 1.0,
+                        "Actual Loops": 100000,
+                        "Shared Hit Blocks": 100000,
+                        "Shared Read Blocks": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "after_90_percent": {
+          "sql": "\n    SELECT t.id::text AS trade_id,\n      (CASE WHEN at.side='BUY' THEN t.buyer_order_id ELSE t.seller_order_id END)::text AS order_id,\n      m.symbol AS market,at.side,t.price::text,t.quantity::text,t.quote_amount::text,\n      (CASE WHEN at.side='BUY' THEN t.buyer_fee ELSE t.seller_fee END)::text AS fee,t.recorded_at\n    FROM exchange.account_trades at\n    JOIN exchange.accounts a ON a.id=at.account_id\n    JOIN exchange.principals p ON p.id=a.principal_id\n    JOIN exchange.trades t ON t.recorded_at=at.recorded_at AND t.id=at.trade_id\n    JOIN exchange.markets m ON m.id=t.market_id\n    WHERE p.id='fdc2135bf8f98f552f00cfd5ac1a8e2f'::uuid AND p.enabled AND p.kind='CUSTOMER' AND a.kind='CUSTOMER'\n      AND at.recorded_at >= timestamptz '2026-01-15 00:00:00+00' AND at.recorded_at < timestamptz '2026-02-15 00:00:00+00'\n      AND t.recorded_at >= timestamptz '2026-01-15 00:00:00+00' AND t.recorded_at < timestamptz '2026-02-15 00:00:00+00'\n    \n    \n    \n      AND (at.recorded_at,at.trade_id) < (timestamptz '2026-01-18T00:00:00+00:00','06702582-8f3c-9c62-c836-28f87896ed2d'::uuid)\n    \n    ORDER BY at.recorded_at DESC,at.trade_id DESC LIMIT 51\n  ",
+          "median_ms": 23.969,
+          "execution_times_ms": [
+            23.633,
+            24.561,
+            23.847,
+            24.685,
+            23.969
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Shared Hit Blocks": 41422,
+            "Shared Read Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Sort",
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Sort Method": "top-N heapsort",
+                "Shared Hit Blocks": 41422,
+                "Shared Read Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Nested Loop",
+                    "Actual Rows": 10000.0,
+                    "Actual Loops": 1,
+                    "Shared Hit Blocks": 41416,
+                    "Shared Read Blocks": 0,
+                    "Plans": [
+                      {
+                        "Node Type": "Nested Loop",
+                        "Actual Rows": 10000.0,
+                        "Actual Loops": 1,
+                        "Shared Hit Blocks": 31416,
+                        "Shared Read Blocks": 0,
+                        "Plans": [
+                          {
+                            "Node Type": "Nested Loop",
+                            "Actual Rows": 10000.0,
+                            "Actual Loops": 1,
+                            "Shared Hit Blocks": 1416,
+                            "Shared Read Blocks": 0,
+                            "Plans": [
+                              {
+                                "Node Type": "Nested Loop",
+                                "Actual Rows": 1.0,
+                                "Actual Loops": 1,
+                                "Shared Hit Blocks": 3,
+                                "Shared Read Blocks": 0,
+                                "Plans": [
+                                  {
+                                    "Node Type": "Seq Scan",
+                                    "Relation Name": "accounts",
+                                    "Actual Rows": 1.0,
+                                    "Actual Loops": 1,
+                                    "Shared Hit Blocks": 2,
+                                    "Shared Read Blocks": 0
+                                  },
+                                  {
+                                    "Node Type": "Seq Scan",
+                                    "Relation Name": "principals",
+                                    "Actual Rows": 1.0,
+                                    "Actual Loops": 1,
+                                    "Shared Hit Blocks": 1,
+                                    "Shared Read Blocks": 0
+                                  }
+                                ]
+                              },
+                              {
+                                "Node Type": "Append",
+                                "Actual Rows": 10000.0,
+                                "Actual Loops": 1,
+                                "Shared Hit Blocks": 1413,
+                                "Shared Read Blocks": 0,
+                                "Plans": [
+                                  {
+                                    "Node Type": "Bitmap Heap Scan",
+                                    "Relation Name": "account_trades_202601",
+                                    "Actual Rows": 10000.0,
+                                    "Actual Loops": 1,
+                                    "Shared Hit Blocks": 900,
+                                    "Shared Read Blocks": 0,
+                                    "Plans": [
+                                      {
+                                        "Node Type": "Bitmap Index Scan",
+                                        "Index Name": "account_trades_202601_account_id_recorded_at_trade_id_idx",
+                                        "Actual Rows": 10000.0,
+                                        "Actual Loops": 1,
+                                        "Index Cond": "((account_id = a.id) AND (recorded_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (recorded_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (ROW(recorded_at, trade_id) < ROW('2026-01-18 00:00:00+00'::timestamp with time zone, '06702582-8f3c-9c62-c836-28f87896ed2d'::uuid)))",
+                                        "Shared Hit Blocks": 711,
+                                        "Shared Read Blocks": 0
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "Node Type": "Index Scan",
+                                    "Relation Name": "account_trades_202602",
+                                    "Index Name": "account_trades_202602_pkey",
+                                    "Actual Rows": 0.0,
+                                    "Actual Loops": 1,
+                                    "Index Cond": "((recorded_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (recorded_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (ROW(recorded_at, trade_id) < ROW('2026-01-18 00:00:00+00'::timestamp with time zone, '06702582-8f3c-9c62-c836-28f87896ed2d'::uuid)))",
+                                    "Shared Hit Blocks": 513,
+                                    "Shared Read Blocks": 0
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "Node Type": "Append",
+                            "Actual Rows": 1.0,
+                            "Actual Loops": 10000,
+                            "Shared Hit Blocks": 30000,
+                            "Shared Read Blocks": 0,
+                            "Plans": [
+                              {
+                                "Node Type": "Index Scan",
+                                "Relation Name": "trades_202601",
+                                "Index Name": "trades_202601_pkey",
+                                "Actual Rows": 1.0,
+                                "Actual Loops": 10000,
+                                "Index Cond": "((recorded_at = at.recorded_at) AND (recorded_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (recorded_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (id = at.trade_id))",
+                                "Shared Hit Blocks": 30000,
+                                "Shared Read Blocks": 0
+                              },
+                              {
+                                "Node Type": "Index Scan",
+                                "Relation Name": "trades_202602",
+                                "Index Name": "trades_202602_pkey",
+                                "Actual Rows": 0,
+                                "Actual Loops": 0,
+                                "Index Cond": "((recorded_at = at.recorded_at) AND (recorded_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (recorded_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (id = at.trade_id))",
+                                "Shared Hit Blocks": 0,
+                                "Shared Read Blocks": 0
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "Node Type": "Seq Scan",
+                        "Relation Name": "markets",
+                        "Actual Rows": 1.0,
+                        "Actual Loops": 10000,
+                        "Shared Hit Blocks": 10000,
+                        "Shared Read Blocks": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "postgres": "PostgreSQL 18.1 (Debian 18.1-1.pgdg13+2) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "docker": {
+        "ServerVersion": "26.1.4",
+        "Architecture": "aarch64",
+        "NCPU": 12,
+        "MemTotal": 8221421568
+      },
+      "container_limits": {
+        "memory_bytes": 1073741824,
+        "cpus": 2
+      },
+      "resource": "trades",
+      "rows": 1000000,
+      "target_account_rows": 1000000,
+      "cursor_depth": 900000,
+      "samples": 5,
+      "warmup": 1,
+      "mapper_sha256": "bfd6c909d064d71add42fc7a0d62822d07726994c8c438b01b7858294ed0d63d",
+      "seed_sha256": "19222c3bba84cb7595b4c89ea822f226ed0c4d314cf5b7965cff6031ba34e61c",
+      "base_seed_sha256": "4a6a95b0eb3faba6b9faa4a03091d04ecb6f42431a2bfbad94e57b227c846bf1",
+      "source_commit": "baf18b3a41a4486efe29e04057c4e646d4be2c7f",
+      "table_bytes": 537247744,
+      "phase": "before",
+      "cases": {
+        "first_page": {
+          "sql": "\n    SELECT t.id::text AS trade_id,\n      (CASE WHEN at.side='BUY' THEN t.buyer_order_id ELSE t.seller_order_id END)::text AS order_id,\n      m.symbol AS market,at.side,t.price::text,t.quantity::text,t.quote_amount::text,\n      (CASE WHEN at.side='BUY' THEN t.buyer_fee ELSE t.seller_fee END)::text AS fee,t.recorded_at\n    FROM exchange.account_trades at\n    JOIN exchange.accounts a ON a.id=at.account_id\n    JOIN exchange.principals p ON p.id=a.principal_id\n    JOIN exchange.trades t ON t.recorded_at=at.recorded_at AND t.id=at.trade_id\n    JOIN exchange.markets m ON m.id=t.market_id\n    WHERE p.id='fdc2135bf8f98f552f00cfd5ac1a8e2f'::uuid AND p.enabled AND p.kind='CUSTOMER' AND a.kind='CUSTOMER'\n      AND at.recorded_at >= timestamptz '2026-01-15 00:00:00+00' AND at.recorded_at < timestamptz '2026-02-15 00:00:00+00'\n      AND t.recorded_at >= timestamptz '2026-01-15 00:00:00+00' AND t.recorded_at < timestamptz '2026-02-15 00:00:00+00'\n    \n    \n    \n    ORDER BY at.recorded_at DESC,at.trade_id DESC LIMIT 51\n  ",
+          "median_ms": 2914.352,
+          "execution_times_ms": [
+            2914.352,
+            2916.682,
+            2865.707,
+            2907.693,
+            2919.731
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Shared Hit Blocks": 4975756,
+            "Shared Read Blocks": 55450,
+            "Plans": [
+              {
+                "Node Type": "Sort",
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Sort Method": "top-N heapsort",
+                "Shared Hit Blocks": 4975756,
+                "Shared Read Blocks": 55450,
+                "Plans": [
+                  {
+                    "Node Type": "Nested Loop",
+                    "Actual Rows": 1000000.0,
+                    "Actual Loops": 1,
+                    "Shared Hit Blocks": 4975750,
+                    "Shared Read Blocks": 55450,
+                    "Plans": [
+                      {
+                        "Node Type": "Nested Loop",
+                        "Actual Rows": 1000000.0,
+                        "Actual Loops": 1,
+                        "Shared Hit Blocks": 3975750,
+                        "Shared Read Blocks": 55450,
+                        "Plans": [
+                          {
+                            "Node Type": "Nested Loop",
+                            "Actual Rows": 1000000.0,
+                            "Actual Loops": 1,
+                            "Shared Hit Blocks": 3,
+                            "Shared Read Blocks": 31197,
+                            "Plans": [
+                              {
+                                "Node Type": "Nested Loop",
+                                "Actual Rows": 1.0,
+                                "Actual Loops": 1,
+                                "Shared Hit Blocks": 3,
+                                "Shared Read Blocks": 0,
+                                "Plans": [
+                                  {
+                                    "Node Type": "Seq Scan",
+                                    "Relation Name": "accounts",
+                                    "Actual Rows": 1.0,
+                                    "Actual Loops": 1,
+                                    "Shared Hit Blocks": 2,
+                                    "Shared Read Blocks": 0
+                                  },
+                                  {
+                                    "Node Type": "Seq Scan",
+                                    "Relation Name": "principals",
+                                    "Actual Rows": 1.0,
+                                    "Actual Loops": 1,
+                                    "Shared Hit Blocks": 1,
+                                    "Shared Read Blocks": 0
+                                  }
+                                ]
+                              },
+                              {
+                                "Node Type": "Append",
+                                "Actual Rows": 1000000.0,
+                                "Actual Loops": 1,
+                                "Shared Hit Blocks": 0,
+                                "Shared Read Blocks": 31197,
+                                "Plans": [
+                                  {
+                                    "Node Type": "Bitmap Heap Scan",
+                                    "Relation Name": "account_trades_202601",
+                                    "Actual Rows": 566670.0,
+                                    "Actual Loops": 1,
+                                    "Shared Hit Blocks": 0,
+                                    "Shared Read Blocks": 17678,
+                                    "Plans": [
+                                      {
+                                        "Node Type": "Bitmap Index Scan",
+                                        "Index Name": "account_trades_202601_account_id_recorded_at_trade_id_idx",
+                                        "Actual Rows": 566670.0,
+                                        "Actual Loops": 1,
+                                        "Index Cond": "((account_id = a.id) AND (recorded_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (recorded_at < '2026-02-15 00:00:00+00'::timestamp with time zone))",
+                                        "Shared Hit Blocks": 0,
+                                        "Shared Read Blocks": 7086
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "Node Type": "Bitmap Heap Scan",
+                                    "Relation Name": "account_trades_202602",
+                                    "Actual Rows": 433330.0,
+                                    "Actual Loops": 1,
+                                    "Shared Hit Blocks": 0,
+                                    "Shared Read Blocks": 13519,
+                                    "Plans": [
+                                      {
+                                        "Node Type": "Bitmap Index Scan",
+                                        "Index Name": "account_trades_202602_account_id_recorded_at_trade_id_idx",
+                                        "Actual Rows": 433330.0,
+                                        "Actual Loops": 1,
+                                        "Index Cond": "((account_id = a.id) AND (recorded_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (recorded_at < '2026-02-15 00:00:00+00'::timestamp with time zone))",
+                                        "Shared Hit Blocks": 0,
+                                        "Shared Read Blocks": 5419
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "Node Type": "Append",
+                            "Actual Rows": 1.0,
+                            "Actual Loops": 1000000,
+                            "Shared Hit Blocks": 3975747,
+                            "Shared Read Blocks": 24253,
+                            "Plans": [
+                              {
+                                "Node Type": "Index Scan",
+                                "Relation Name": "trades_202601",
+                                "Index Name": "trades_202601_pkey",
+                                "Actual Rows": 1.0,
+                                "Actual Loops": 566670,
+                                "Index Cond": "((recorded_at = at.recorded_at) AND (recorded_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (recorded_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (id = at.trade_id))",
+                                "Shared Hit Blocks": 2252937,
+                                "Shared Read Blocks": 13743
+                              },
+                              {
+                                "Node Type": "Index Scan",
+                                "Relation Name": "trades_202602",
+                                "Index Name": "trades_202602_pkey",
+                                "Actual Rows": 1.0,
+                                "Actual Loops": 433330,
+                                "Index Cond": "((recorded_at = at.recorded_at) AND (recorded_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (recorded_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (id = at.trade_id))",
+                                "Shared Hit Blocks": 1722810,
+                                "Shared Read Blocks": 10510
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "Node Type": "Seq Scan",
+                        "Relation Name": "markets",
+                        "Actual Rows": 1.0,
+                        "Actual Loops": 1000000,
+                        "Shared Hit Blocks": 1000000,
+                        "Shared Read Blocks": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "after_90_percent": {
+          "sql": "\n    SELECT t.id::text AS trade_id,\n      (CASE WHEN at.side='BUY' THEN t.buyer_order_id ELSE t.seller_order_id END)::text AS order_id,\n      m.symbol AS market,at.side,t.price::text,t.quantity::text,t.quote_amount::text,\n      (CASE WHEN at.side='BUY' THEN t.buyer_fee ELSE t.seller_fee END)::text AS fee,t.recorded_at\n    FROM exchange.account_trades at\n    JOIN exchange.accounts a ON a.id=at.account_id\n    JOIN exchange.principals p ON p.id=a.principal_id\n    JOIN exchange.trades t ON t.recorded_at=at.recorded_at AND t.id=at.trade_id\n    JOIN exchange.markets m ON m.id=t.market_id\n    WHERE p.id='fdc2135bf8f98f552f00cfd5ac1a8e2f'::uuid AND p.enabled AND p.kind='CUSTOMER' AND a.kind='CUSTOMER'\n      AND at.recorded_at >= timestamptz '2026-01-15 00:00:00+00' AND at.recorded_at < timestamptz '2026-02-15 00:00:00+00'\n      AND t.recorded_at >= timestamptz '2026-01-15 00:00:00+00' AND t.recorded_at < timestamptz '2026-02-15 00:00:00+00'\n    \n    \n    \n      AND (at.recorded_at,at.trade_id) < (timestamptz '2026-01-18T00:00:00+00:00','04cc078f-3422-d0e3-8515-49fd346aab14'::uuid)\n    \n    ORDER BY at.recorded_at DESC,at.trade_id DESC LIMIT 51\n  ",
+          "median_ms": 525.854,
+          "execution_times_ms": [
+            525.854,
+            592.336,
+            386.904,
+            653.075,
+            426.681
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Shared Hit Blocks": 507032,
+            "Shared Read Blocks": 7035,
+            "Plans": [
+              {
+                "Node Type": "Sort",
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Sort Method": "top-N heapsort",
+                "Shared Hit Blocks": 507032,
+                "Shared Read Blocks": 7035,
+                "Plans": [
+                  {
+                    "Node Type": "Nested Loop",
+                    "Actual Rows": 100000.0,
+                    "Actual Loops": 1,
+                    "Shared Hit Blocks": 507026,
+                    "Shared Read Blocks": 7035,
+                    "Plans": [
+                      {
+                        "Node Type": "Nested Loop",
+                        "Actual Rows": 100000.0,
+                        "Actual Loops": 1,
+                        "Shared Hit Blocks": 407026,
+                        "Shared Read Blocks": 7035,
+                        "Plans": [
+                          {
+                            "Node Type": "Nested Loop",
+                            "Actual Rows": 100000.0,
+                            "Actual Loops": 1,
+                            "Shared Hit Blocks": 7026,
+                            "Shared Read Blocks": 7035,
+                            "Plans": [
+                              {
+                                "Node Type": "Nested Loop",
+                                "Actual Rows": 1.0,
+                                "Actual Loops": 1,
+                                "Shared Hit Blocks": 3,
+                                "Shared Read Blocks": 0,
+                                "Plans": [
+                                  {
+                                    "Node Type": "Seq Scan",
+                                    "Relation Name": "accounts",
+                                    "Actual Rows": 1.0,
+                                    "Actual Loops": 1,
+                                    "Shared Hit Blocks": 2,
+                                    "Shared Read Blocks": 0
+                                  },
+                                  {
+                                    "Node Type": "Seq Scan",
+                                    "Relation Name": "principals",
+                                    "Actual Rows": 1.0,
+                                    "Actual Loops": 1,
+                                    "Shared Hit Blocks": 1,
+                                    "Shared Read Blocks": 0
+                                  }
+                                ]
+                              },
+                              {
+                                "Node Type": "Append",
+                                "Actual Rows": 100000.0,
+                                "Actual Loops": 1,
+                                "Shared Hit Blocks": 7023,
+                                "Shared Read Blocks": 7035,
+                                "Plans": [
+                                  {
+                                    "Node Type": "Bitmap Heap Scan",
+                                    "Relation Name": "account_trades_202601",
+                                    "Actual Rows": 100000.0,
+                                    "Actual Loops": 1,
+                                    "Shared Hit Blocks": 6630,
+                                    "Shared Read Blocks": 2327,
+                                    "Plans": [
+                                      {
+                                        "Node Type": "Bitmap Index Scan",
+                                        "Index Name": "account_trades_202601_account_id_recorded_at_trade_id_idx",
+                                        "Actual Rows": 100000.0,
+                                        "Actual Loops": 1,
+                                        "Index Cond": "((account_id = a.id) AND (recorded_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (recorded_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (ROW(recorded_at, trade_id) < ROW('2026-01-18 00:00:00+00'::timestamp with time zone, '04cc078f-3422-d0e3-8515-49fd346aab14'::uuid)))",
+                                        "Shared Hit Blocks": 4759,
+                                        "Shared Read Blocks": 2327
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "Node Type": "Index Scan",
+                                    "Relation Name": "account_trades_202602",
+                                    "Index Name": "account_trades_202602_pkey",
+                                    "Actual Rows": 0.0,
+                                    "Actual Loops": 1,
+                                    "Index Cond": "((recorded_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (recorded_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (ROW(recorded_at, trade_id) < ROW('2026-01-18 00:00:00+00'::timestamp with time zone, '04cc078f-3422-d0e3-8515-49fd346aab14'::uuid)))",
+                                    "Shared Hit Blocks": 393,
+                                    "Shared Read Blocks": 4708
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "Node Type": "Append",
+                            "Actual Rows": 1.0,
+                            "Actual Loops": 100000,
+                            "Shared Hit Blocks": 400000,
+                            "Shared Read Blocks": 0,
+                            "Plans": [
+                              {
+                                "Node Type": "Index Scan",
+                                "Relation Name": "trades_202601",
+                                "Index Name": "trades_202601_pkey",
+                                "Actual Rows": 1.0,
+                                "Actual Loops": 100000,
+                                "Index Cond": "((recorded_at = at.recorded_at) AND (recorded_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (recorded_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (id = at.trade_id))",
+                                "Shared Hit Blocks": 400000,
+                                "Shared Read Blocks": 0
+                              },
+                              {
+                                "Node Type": "Index Scan",
+                                "Relation Name": "trades_202602",
+                                "Index Name": "trades_202602_pkey",
+                                "Actual Rows": 0,
+                                "Actual Loops": 0,
+                                "Index Cond": "((recorded_at = at.recorded_at) AND (recorded_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (recorded_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (id = at.trade_id))",
+                                "Shared Hit Blocks": 0,
+                                "Shared Read Blocks": 0
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "Node Type": "Seq Scan",
+                        "Relation Name": "markets",
+                        "Actual Rows": 1.0,
+                        "Actual Loops": 100000,
+                        "Shared Hit Blocks": 100000,
+                        "Shared Read Blocks": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "postgres": "PostgreSQL 18.1 (Debian 18.1-1.pgdg13+2) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "docker": {
+        "ServerVersion": "26.1.4",
+        "Architecture": "aarch64",
+        "NCPU": 12,
+        "MemTotal": 8221421568
+      },
+      "container_limits": {
+        "memory_bytes": 1073741824,
+        "cpus": 2
+      },
+      "resource": "trades",
+      "rows": 100000,
+      "target_account_rows": 100000,
+      "cursor_depth": 90000,
+      "samples": 5,
+      "warmup": 1,
+      "mapper_sha256": "e88fe7c0bd9876fc89ac8234aaf15898d9cab926e19eca9b1aa44cce93ed5a21",
+      "seed_sha256": "19222c3bba84cb7595b4c89ea822f226ed0c4d314cf5b7965cff6031ba34e61c",
+      "base_seed_sha256": "4a6a95b0eb3faba6b9faa4a03091d04ecb6f42431a2bfbad94e57b227c846bf1",
+      "source_commit": "baf18b3a41a4486efe29e04057c4e646d4be2c7f",
+      "table_bytes": 53927936,
+      "phase": "after",
+      "cases": {
+        "first_page": {
+          "sql": "\n    \n    WITH page AS MATERIALIZED (\n      SELECT at.recorded_at,at.trade_id,at.side\n      FROM exchange.account_trades at\n      WHERE at.account_id = (\n        SELECT a.id FROM exchange.accounts a\n        JOIN exchange.principals p ON p.id=a.principal_id\n        WHERE p.id='fdc2135bf8f98f552f00cfd5ac1a8e2f'::uuid\n          AND p.enabled AND p.kind='CUSTOMER' AND a.kind='CUSTOMER'\n      )\n        AND at.recorded_at >= timestamptz '2026-01-15 00:00:00+00'\n      AND at.recorded_at < timestamptz '2026-02-15 00:00:00+00'\n      \n      \n      \n      \n      ORDER BY at.recorded_at DESC,at.trade_id DESC LIMIT 51\n    )\n    \n    SELECT t.id::text AS trade_id,\n      (CASE WHEN at.side='BUY' THEN t.buyer_order_id ELSE t.seller_order_id END)::text AS order_id,\n      m.symbol AS market,at.side,t.price::text,t.quantity::text,t.quote_amount::text,\n      (CASE WHEN at.side='BUY' THEN t.buyer_fee ELSE t.seller_fee END)::text AS fee,t.recorded_at\n    FROM page at\n    JOIN exchange.trades t ON t.recorded_at=at.recorded_at AND t.id=at.trade_id\n    JOIN exchange.markets m ON m.id=t.market_id\n    WHERE t.recorded_at >= timestamptz '2026-01-15 00:00:00+00'\n    AND t.recorded_at < timestamptz '2026-02-15 00:00:00+00'\n    \n    ORDER BY at.recorded_at DESC,at.trade_id DESC\n  ",
+          "median_ms": 0.222,
+          "execution_times_ms": [
+            0.234,
+            0.205,
+            0.222,
+            0.245,
+            0.198
+          ],
+          "representative_plan": {
+            "Node Type": "Nested Loop",
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Shared Hit Blocks": 245,
+            "Shared Read Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Limit",
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Shared Hit Blocks": 41,
+                "Shared Read Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Nested Loop",
+                    "Actual Rows": 1.0,
+                    "Actual Loops": 1,
+                    "Shared Hit Blocks": 3,
+                    "Shared Read Blocks": 0,
+                    "Plans": [
+                      {
+                        "Node Type": "Seq Scan",
+                        "Relation Name": "accounts",
+                        "Actual Rows": 1.0,
+                        "Actual Loops": 1,
+                        "Shared Hit Blocks": 2,
+                        "Shared Read Blocks": 0
+                      },
+                      {
+                        "Node Type": "Seq Scan",
+                        "Relation Name": "principals",
+                        "Actual Rows": 1.0,
+                        "Actual Loops": 1,
+                        "Shared Hit Blocks": 1,
+                        "Shared Read Blocks": 0
+                      }
+                    ]
+                  },
+                  {
+                    "Node Type": "Append",
+                    "Actual Rows": 51.0,
+                    "Actual Loops": 1,
+                    "Shared Hit Blocks": 41,
+                    "Shared Read Blocks": 0,
+                    "Plans": [
+                      {
+                        "Node Type": "Index Scan",
+                        "Relation Name": "account_trades_202602",
+                        "Index Name": "account_trades_202602_account_id_recorded_at_trade_id_idx",
+                        "Actual Rows": 51.0,
+                        "Actual Loops": 1,
+                        "Index Cond": "((account_id = (InitPlan 1).col1) AND (recorded_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (recorded_at < '2026-02-15 00:00:00+00'::timestamp with time zone))",
+                        "Shared Hit Blocks": 41,
+                        "Shared Read Blocks": 0
+                      },
+                      {
+                        "Node Type": "Index Scan",
+                        "Relation Name": "account_trades_202601",
+                        "Index Name": "account_trades_202601_account_id_recorded_at_trade_id_idx",
+                        "Actual Rows": 0,
+                        "Actual Loops": 0,
+                        "Index Cond": "((account_id = (InitPlan 1).col1) AND (recorded_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (recorded_at < '2026-02-15 00:00:00+00'::timestamp with time zone))",
+                        "Shared Hit Blocks": 0,
+                        "Shared Read Blocks": 0
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "Node Type": "Nested Loop",
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Shared Hit Blocks": 194,
+                "Shared Read Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "CTE Scan",
+                    "Actual Rows": 51.0,
+                    "Actual Loops": 1,
+                    "Shared Hit Blocks": 41,
+                    "Shared Read Blocks": 0
+                  },
+                  {
+                    "Node Type": "Append",
+                    "Actual Rows": 1.0,
+                    "Actual Loops": 51,
+                    "Shared Hit Blocks": 153,
+                    "Shared Read Blocks": 0,
+                    "Plans": [
+                      {
+                        "Node Type": "Index Scan",
+                        "Relation Name": "trades_202601",
+                        "Index Name": "trades_202601_pkey",
+                        "Actual Rows": 0,
+                        "Actual Loops": 0,
+                        "Index Cond": "((recorded_at = at.recorded_at) AND (recorded_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (recorded_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (id = at.trade_id))",
+                        "Shared Hit Blocks": 0,
+                        "Shared Read Blocks": 0
+                      },
+                      {
+                        "Node Type": "Index Scan",
+                        "Relation Name": "trades_202602",
+                        "Index Name": "trades_202602_pkey",
+                        "Actual Rows": 1.0,
+                        "Actual Loops": 51,
+                        "Index Cond": "((recorded_at = at.recorded_at) AND (recorded_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (recorded_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (id = at.trade_id))",
+                        "Shared Hit Blocks": 153,
+                        "Shared Read Blocks": 0
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "Node Type": "Seq Scan",
+                "Relation Name": "markets",
+                "Actual Rows": 1.0,
+                "Actual Loops": 51,
+                "Shared Hit Blocks": 51,
+                "Shared Read Blocks": 0
+              }
+            ]
+          }
+        },
+        "after_90_percent": {
+          "sql": "\n    \n    WITH page AS MATERIALIZED (\n      SELECT at.recorded_at,at.trade_id,at.side\n      FROM exchange.account_trades at\n      WHERE at.account_id = (\n        SELECT a.id FROM exchange.accounts a\n        JOIN exchange.principals p ON p.id=a.principal_id\n        WHERE p.id='fdc2135bf8f98f552f00cfd5ac1a8e2f'::uuid\n          AND p.enabled AND p.kind='CUSTOMER' AND a.kind='CUSTOMER'\n      )\n        AND at.recorded_at >= timestamptz '2026-01-15 00:00:00+00'\n      \n      \n        AND timestamptz '2026-01-18T00:00:00+00:00' < timestamptz '2026-02-15 00:00:00+00'\n        AND at.recorded_at <= timestamptz '2026-01-18T00:00:00+00:00'\n        AND (at.recorded_at,at.trade_id) < (timestamptz '2026-01-18T00:00:00+00:00','06702582-8f3c-9c62-c836-28f87896ed2d'::uuid)\n      \n      \n      \n      \n      ORDER BY at.recorded_at DESC,at.trade_id DESC LIMIT 51\n    )\n    \n    SELECT t.id::text AS trade_id,\n      (CASE WHEN at.side='BUY' THEN t.buyer_order_id ELSE t.seller_order_id END)::text AS order_id,\n      m.symbol AS market,at.side,t.price::text,t.quantity::text,t.quote_amount::text,\n      (CASE WHEN at.side='BUY' THEN t.buyer_fee ELSE t.seller_fee END)::text AS fee,t.recorded_at\n    FROM page at\n    JOIN exchange.trades t ON t.recorded_at=at.recorded_at AND t.id=at.trade_id\n    JOIN exchange.markets m ON m.id=t.market_id\n    WHERE t.recorded_at >= timestamptz '2026-01-15 00:00:00+00'\n    \n    AND t.recorded_at <= timestamptz '2026-01-18T00:00:00+00:00'\n    ORDER BY at.recorded_at DESC,at.trade_id DESC\n  ",
+          "median_ms": 0.221,
+          "execution_times_ms": [
+            0.202,
+            0.221,
+            0.193,
+            0.434,
+            0.226
+          ],
+          "representative_plan": {
+            "Node Type": "Nested Loop",
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Shared Hit Blocks": 245,
+            "Shared Read Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Limit",
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Shared Hit Blocks": 41,
+                "Shared Read Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Nested Loop",
+                    "Actual Rows": 1.0,
+                    "Actual Loops": 1,
+                    "Shared Hit Blocks": 3,
+                    "Shared Read Blocks": 0,
+                    "Plans": [
+                      {
+                        "Node Type": "Seq Scan",
+                        "Relation Name": "accounts",
+                        "Actual Rows": 1.0,
+                        "Actual Loops": 1,
+                        "Shared Hit Blocks": 2,
+                        "Shared Read Blocks": 0
+                      },
+                      {
+                        "Node Type": "Seq Scan",
+                        "Relation Name": "principals",
+                        "Actual Rows": 1.0,
+                        "Actual Loops": 1,
+                        "Shared Hit Blocks": 1,
+                        "Shared Read Blocks": 0
+                      }
+                    ]
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "account_trades_202601",
+                    "Index Name": "account_trades_202601_account_id_recorded_at_trade_id_idx",
+                    "Actual Rows": 51.0,
+                    "Actual Loops": 1,
+                    "Index Cond": "((account_id = (InitPlan 1).col1) AND (recorded_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (recorded_at <= '2026-01-18 00:00:00+00'::timestamp with time zone) AND (ROW(recorded_at, trade_id) < ROW('2026-01-18 00:00:00+00'::timestamp with time zone, '06702582-8f3c-9c62-c836-28f87896ed2d'::uuid)))",
+                    "Shared Hit Blocks": 41,
+                    "Shared Read Blocks": 0
+                  }
+                ]
+              },
+              {
+                "Node Type": "Nested Loop",
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Shared Hit Blocks": 194,
+                "Shared Read Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "CTE Scan",
+                    "Actual Rows": 51.0,
+                    "Actual Loops": 1,
+                    "Shared Hit Blocks": 41,
+                    "Shared Read Blocks": 0
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "trades_202601",
+                    "Index Name": "trades_202601_pkey",
+                    "Actual Rows": 1.0,
+                    "Actual Loops": 51,
+                    "Index Cond": "((recorded_at = at.recorded_at) AND (recorded_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (recorded_at <= '2026-01-18 00:00:00+00'::timestamp with time zone) AND (id = at.trade_id))",
+                    "Shared Hit Blocks": 153,
+                    "Shared Read Blocks": 0
+                  }
+                ]
+              },
+              {
+                "Node Type": "Seq Scan",
+                "Relation Name": "markets",
+                "Actual Rows": 1.0,
+                "Actual Loops": 51,
+                "Shared Hit Blocks": 51,
+                "Shared Read Blocks": 0
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "postgres": "PostgreSQL 18.1 (Debian 18.1-1.pgdg13+2) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "docker": {
+        "ServerVersion": "26.1.4",
+        "Architecture": "aarch64",
+        "NCPU": 12,
+        "MemTotal": 8221421568
+      },
+      "container_limits": {
+        "memory_bytes": 1073741824,
+        "cpus": 2
+      },
+      "resource": "trades",
+      "rows": 1000000,
+      "target_account_rows": 1000000,
+      "cursor_depth": 900000,
+      "samples": 5,
+      "warmup": 1,
+      "mapper_sha256": "e88fe7c0bd9876fc89ac8234aaf15898d9cab926e19eca9b1aa44cce93ed5a21",
+      "seed_sha256": "19222c3bba84cb7595b4c89ea822f226ed0c4d314cf5b7965cff6031ba34e61c",
+      "base_seed_sha256": "4a6a95b0eb3faba6b9faa4a03091d04ecb6f42431a2bfbad94e57b227c846bf1",
+      "source_commit": "baf18b3a41a4486efe29e04057c4e646d4be2c7f",
+      "table_bytes": 537247744,
+      "phase": "after",
+      "cases": {
+        "first_page": {
+          "sql": "\n    \n    WITH page AS MATERIALIZED (\n      SELECT at.recorded_at,at.trade_id,at.side\n      FROM exchange.account_trades at\n      WHERE at.account_id = (\n        SELECT a.id FROM exchange.accounts a\n        JOIN exchange.principals p ON p.id=a.principal_id\n        WHERE p.id='fdc2135bf8f98f552f00cfd5ac1a8e2f'::uuid\n          AND p.enabled AND p.kind='CUSTOMER' AND a.kind='CUSTOMER'\n      )\n        AND at.recorded_at >= timestamptz '2026-01-15 00:00:00+00'\n      AND at.recorded_at < timestamptz '2026-02-15 00:00:00+00'\n      \n      \n      \n      \n      ORDER BY at.recorded_at DESC,at.trade_id DESC LIMIT 51\n    )\n    \n    SELECT t.id::text AS trade_id,\n      (CASE WHEN at.side='BUY' THEN t.buyer_order_id ELSE t.seller_order_id END)::text AS order_id,\n      m.symbol AS market,at.side,t.price::text,t.quantity::text,t.quote_amount::text,\n      (CASE WHEN at.side='BUY' THEN t.buyer_fee ELSE t.seller_fee END)::text AS fee,t.recorded_at\n    FROM page at\n    JOIN exchange.trades t ON t.recorded_at=at.recorded_at AND t.id=at.trade_id\n    JOIN exchange.markets m ON m.id=t.market_id\n    WHERE t.recorded_at >= timestamptz '2026-01-15 00:00:00+00'\n    AND t.recorded_at < timestamptz '2026-02-15 00:00:00+00'\n    \n    ORDER BY at.recorded_at DESC,at.trade_id DESC\n  ",
+          "median_ms": 0.222,
+          "execution_times_ms": [
+            0.195,
+            0.248,
+            0.222,
+            0.22,
+            0.247
+          ],
+          "representative_plan": {
+            "Node Type": "Nested Loop",
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Shared Hit Blocks": 293,
+            "Shared Read Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Limit",
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Shared Hit Blocks": 38,
+                "Shared Read Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Nested Loop",
+                    "Actual Rows": 1.0,
+                    "Actual Loops": 1,
+                    "Shared Hit Blocks": 3,
+                    "Shared Read Blocks": 0,
+                    "Plans": [
+                      {
+                        "Node Type": "Seq Scan",
+                        "Relation Name": "accounts",
+                        "Actual Rows": 1.0,
+                        "Actual Loops": 1,
+                        "Shared Hit Blocks": 2,
+                        "Shared Read Blocks": 0
+                      },
+                      {
+                        "Node Type": "Seq Scan",
+                        "Relation Name": "principals",
+                        "Actual Rows": 1.0,
+                        "Actual Loops": 1,
+                        "Shared Hit Blocks": 1,
+                        "Shared Read Blocks": 0
+                      }
+                    ]
+                  },
+                  {
+                    "Node Type": "Append",
+                    "Actual Rows": 51.0,
+                    "Actual Loops": 1,
+                    "Shared Hit Blocks": 38,
+                    "Shared Read Blocks": 0,
+                    "Plans": [
+                      {
+                        "Node Type": "Index Scan",
+                        "Relation Name": "account_trades_202602",
+                        "Index Name": "account_trades_202602_account_id_recorded_at_trade_id_idx",
+                        "Actual Rows": 51.0,
+                        "Actual Loops": 1,
+                        "Index Cond": "((account_id = (InitPlan 1).col1) AND (recorded_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (recorded_at < '2026-02-15 00:00:00+00'::timestamp with time zone))",
+                        "Shared Hit Blocks": 38,
+                        "Shared Read Blocks": 0
+                      },
+                      {
+                        "Node Type": "Index Scan",
+                        "Relation Name": "account_trades_202601",
+                        "Index Name": "account_trades_202601_account_id_recorded_at_trade_id_idx",
+                        "Actual Rows": 0,
+                        "Actual Loops": 0,
+                        "Index Cond": "((account_id = (InitPlan 1).col1) AND (recorded_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (recorded_at < '2026-02-15 00:00:00+00'::timestamp with time zone))",
+                        "Shared Hit Blocks": 0,
+                        "Shared Read Blocks": 0
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "Node Type": "Nested Loop",
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Shared Hit Blocks": 242,
+                "Shared Read Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "CTE Scan",
+                    "Actual Rows": 51.0,
+                    "Actual Loops": 1,
+                    "Shared Hit Blocks": 38,
+                    "Shared Read Blocks": 0
+                  },
+                  {
+                    "Node Type": "Append",
+                    "Actual Rows": 1.0,
+                    "Actual Loops": 51,
+                    "Shared Hit Blocks": 204,
+                    "Shared Read Blocks": 0,
+                    "Plans": [
+                      {
+                        "Node Type": "Index Scan",
+                        "Relation Name": "trades_202601",
+                        "Index Name": "trades_202601_pkey",
+                        "Actual Rows": 0,
+                        "Actual Loops": 0,
+                        "Index Cond": "((recorded_at = at.recorded_at) AND (recorded_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (recorded_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (id = at.trade_id))",
+                        "Shared Hit Blocks": 0,
+                        "Shared Read Blocks": 0
+                      },
+                      {
+                        "Node Type": "Index Scan",
+                        "Relation Name": "trades_202602",
+                        "Index Name": "trades_202602_pkey",
+                        "Actual Rows": 1.0,
+                        "Actual Loops": 51,
+                        "Index Cond": "((recorded_at = at.recorded_at) AND (recorded_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (recorded_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (id = at.trade_id))",
+                        "Shared Hit Blocks": 204,
+                        "Shared Read Blocks": 0
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "Node Type": "Seq Scan",
+                "Relation Name": "markets",
+                "Actual Rows": 1.0,
+                "Actual Loops": 51,
+                "Shared Hit Blocks": 51,
+                "Shared Read Blocks": 0
+              }
+            ]
+          }
+        },
+        "after_90_percent": {
+          "sql": "\n    \n    WITH page AS MATERIALIZED (\n      SELECT at.recorded_at,at.trade_id,at.side\n      FROM exchange.account_trades at\n      WHERE at.account_id = (\n        SELECT a.id FROM exchange.accounts a\n        JOIN exchange.principals p ON p.id=a.principal_id\n        WHERE p.id='fdc2135bf8f98f552f00cfd5ac1a8e2f'::uuid\n          AND p.enabled AND p.kind='CUSTOMER' AND a.kind='CUSTOMER'\n      )\n        AND at.recorded_at >= timestamptz '2026-01-15 00:00:00+00'\n      \n      \n        AND timestamptz '2026-01-18T00:00:00+00:00' < timestamptz '2026-02-15 00:00:00+00'\n        AND at.recorded_at <= timestamptz '2026-01-18T00:00:00+00:00'\n        AND (at.recorded_at,at.trade_id) < (timestamptz '2026-01-18T00:00:00+00:00','04cc078f-3422-d0e3-8515-49fd346aab14'::uuid)\n      \n      \n      \n      \n      ORDER BY at.recorded_at DESC,at.trade_id DESC LIMIT 51\n    )\n    \n    SELECT t.id::text AS trade_id,\n      (CASE WHEN at.side='BUY' THEN t.buyer_order_id ELSE t.seller_order_id END)::text AS order_id,\n      m.symbol AS market,at.side,t.price::text,t.quantity::text,t.quote_amount::text,\n      (CASE WHEN at.side='BUY' THEN t.buyer_fee ELSE t.seller_fee END)::text AS fee,t.recorded_at\n    FROM page at\n    JOIN exchange.trades t ON t.recorded_at=at.recorded_at AND t.id=at.trade_id\n    JOIN exchange.markets m ON m.id=t.market_id\n    WHERE t.recorded_at >= timestamptz '2026-01-15 00:00:00+00'\n    \n    AND t.recorded_at <= timestamptz '2026-01-18T00:00:00+00:00'\n    ORDER BY at.recorded_at DESC,at.trade_id DESC\n  ",
+          "median_ms": 0.193,
+          "execution_times_ms": [
+            0.187,
+            0.193,
+            0.178,
+            0.329,
+            0.215
+          ],
+          "representative_plan": {
+            "Node Type": "Nested Loop",
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Shared Hit Blocks": 297,
+            "Shared Read Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Limit",
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Shared Hit Blocks": 42,
+                "Shared Read Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Nested Loop",
+                    "Actual Rows": 1.0,
+                    "Actual Loops": 1,
+                    "Shared Hit Blocks": 3,
+                    "Shared Read Blocks": 0,
+                    "Plans": [
+                      {
+                        "Node Type": "Seq Scan",
+                        "Relation Name": "accounts",
+                        "Actual Rows": 1.0,
+                        "Actual Loops": 1,
+                        "Shared Hit Blocks": 2,
+                        "Shared Read Blocks": 0
+                      },
+                      {
+                        "Node Type": "Seq Scan",
+                        "Relation Name": "principals",
+                        "Actual Rows": 1.0,
+                        "Actual Loops": 1,
+                        "Shared Hit Blocks": 1,
+                        "Shared Read Blocks": 0
+                      }
+                    ]
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "account_trades_202601",
+                    "Index Name": "account_trades_202601_account_id_recorded_at_trade_id_idx",
+                    "Actual Rows": 51.0,
+                    "Actual Loops": 1,
+                    "Index Cond": "((account_id = (InitPlan 1).col1) AND (recorded_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (recorded_at <= '2026-01-18 00:00:00+00'::timestamp with time zone) AND (ROW(recorded_at, trade_id) < ROW('2026-01-18 00:00:00+00'::timestamp with time zone, '04cc078f-3422-d0e3-8515-49fd346aab14'::uuid)))",
+                    "Shared Hit Blocks": 42,
+                    "Shared Read Blocks": 0
+                  }
+                ]
+              },
+              {
+                "Node Type": "Nested Loop",
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Shared Hit Blocks": 246,
+                "Shared Read Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "CTE Scan",
+                    "Actual Rows": 51.0,
+                    "Actual Loops": 1,
+                    "Shared Hit Blocks": 42,
+                    "Shared Read Blocks": 0
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "trades_202601",
+                    "Index Name": "trades_202601_pkey",
+                    "Actual Rows": 1.0,
+                    "Actual Loops": 51,
+                    "Index Cond": "((recorded_at = at.recorded_at) AND (recorded_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (recorded_at <= '2026-01-18 00:00:00+00'::timestamp with time zone) AND (id = at.trade_id))",
+                    "Shared Hit Blocks": 204,
+                    "Shared Read Blocks": 0
+                  }
+                ]
+              },
+              {
+                "Node Type": "Seq Scan",
+                "Relation Name": "markets",
+                "Actual Rows": 1.0,
+                "Actual Loops": 51,
+                "Shared Hit Blocks": 51,
+                "Shared Read Blocks": 0
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
