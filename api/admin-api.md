@@ -50,3 +50,8 @@ GET은 `RECONCILIATION_READ` 권한으로 조회합니다. 잘못된 값 400, �
 - `GET /admin/reconciliation/batch?id=UUID`: 회차 상세와 불일치·실패 항목. 선택 `afterAccount`, `afterAsset` 두 값 함께. 계정·자산 순 50건.
 
 잘못된 값 400, 권한 없음 403, 없는 회차 404, DB 조회 실패 503. 진행 중·실패 존재·0건 처리와 단순 빈 목록을 구분합니다.
+
+
+## 운영 홈의 점검 요약
+
+GET /admin 및 /admin/에서 RECONCILIATION_READ 권한을 가진 관리자에게만 요약을 표시합니다. 같은 읽기 스냅샷의 DB 시각으로 진행 정체를 판단합니다. 조회 실패는 HTTP 503이며 정상으로 표시하지 않습니다. 이력 없음·진행 회차 없음도 정상 판정이 아닙니다. 상태나 금액을 변경하는 API는 추가하지 않습니다.

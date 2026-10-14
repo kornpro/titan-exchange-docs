@@ -392,3 +392,10 @@ V5에서 추가한 관리자 재시도 결과입니다. PK는 `(admin_id,request
 | `actual_reserved` | `NUMERIC` | 당시 예약 잔고, ERROR이면 NULL |
 | `error_code` | `VARCHAR(100)` | 오류 유형, MISMATCH이면 NULL |
 | `uuid` | `UUID` | 개별 실행 로그 UUID |
+
+
+### balance_check_batches 추가 컬럼 (V9)
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| `last_progress_at` | `TIMESTAMPTZ`, NULL 가능 | 시작·진행·종료를 기록한 DB 시각. 커서와 함께 커밋하며 과거 진행 중 회차는 NULL 유지 |
