@@ -42,3 +42,5 @@
 [알림 중단·재전달 검증](development/outbox-crash-recovery-guide.md): 상대가 저장한 직후 발송 JVM을 종료하고, 새 JVM에서 같은 키로 재전달해 업무가 한 번만 처리되는지 확인합니다.
 
 [DB 연결 중단·복구 검증](development/database-disconnect-guide.md): 부분 체결 정산 후 커밋 직전에 거래 연결을 종료하여 롤백·추가 주문 차단·복구·중복 방지를 확인합니다.
+
+[커밋 응답 유실 검증](development/commit-reply-loss-guide.md): DB가 보낸 성공 응답을 실제 차단하고 새 JVM에서 같은 요청의 중복 방지와 잔여 주문 체결을 확인합니다.
