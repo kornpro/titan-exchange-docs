@@ -131,3 +131,6 @@ Flyway V10의 balance_issue_notes 한 테이블에 보존합니다. 항목과 �
 
 
 확인·조치 이력 구현 소스 `5c95e6f`는 로컬 PostgreSQL 16.14에서 단위 45개와 DB·HTTP·화면 통합 133개, 총 178개 테스트를 통과했습니다. 신규 HTTP 화면 테스트는 권한·CSRF, HTML 텍스트 이스케이프, 중복 요청·대상 변경 충돌, 원래 점검 증거 보존, 51건 커서 조회, 동시 요청 단일화, 저장 실패 후 재시도를 포함합니다. 실제 V10 스키마는 31개 테이블·243개 컬럼입니다.
+
+
+같은 커밋의 [PostgreSQL 18.1 전체 테스트](https://github.com/kornpro/titan-exchange/actions/runs/38495177497)와 [새 환경 연동 검증](https://github.com/kornpro/titan-exchange/actions/runs/38495177468)에서 결과를 확인할 수 있습니다. 로컬 실제 로그인·거래·운영 화면 회귀 검증과 기존 UUID 로그 수집도 통과했습니다. 확인·조치 메모의 저장 성공·실패 및 권한 시나리오는 전용 테스트 DB의 HTTP 화면 통합 테스트에서 검증했습니다.
