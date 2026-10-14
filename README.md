@@ -38,3 +38,5 @@
 [정기 점검과 불일치 목록 안내](development/scheduled-balance-check-guide.md): 자동 실행, 재시작 복구, 오류 처리, 대용량 커서 조회와 Kibana 추적.
 
 [강제 종료·재시작 복구 검증](development/crash-recovery-guide.md): 주문 커밋 전후에 별도 JVM을 실제 종료하고 새 JVM에서 중복 없이 복구·체결되는지 확인합니다.
+
+[알림 중단·재전달 검증](development/outbox-crash-recovery-guide.md): 상대가 저장한 직후 발송 JVM을 종료하고, 새 JVM에서 같은 키로 재전달해 업무가 한 번만 처리되는지 확인합니다.
