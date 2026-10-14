@@ -46,3 +46,5 @@
 [커밋 응답 유실 검증](development/commit-reply-loss-guide.md): DB가 보낸 성공 응답을 실제 차단하고 새 JVM에서 같은 요청의 중복 방지와 잔여 주문 체결을 확인합니다.
 
 [DB 서버 중단·재시작 검증](development/database-server-restart-guide.md): 새 임시 PostgreSQL을 정산 중 SIGKILL로 종료하고 같은 저장소로 재시작하여 확정 주문 보존·미확정 정산 롤백·재요청을 확인합니다.
+
+[동시 주문·취소 검증](development/concurrent-trading-guide.md): 잔고 초과, 중복 재요청, 고객별 가격·접수 순서, 취소와 체결 경합을 확인합니다.
