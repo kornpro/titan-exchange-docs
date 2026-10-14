@@ -1,0 +1,786 @@
+{
+  "scope": "Warm literal single SQL; synthetic audit and outbox rows; excludes authorization, HTTP, dispatch and concurrency",
+  "runs": [
+    {
+      "postgres": "PostgreSQL 18.1 (Debian 18.1-1.pgdg13+2) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "docker": {
+        "ServerVersion": "26.1.4",
+        "Architecture": "aarch64",
+        "NCPU": 12,
+        "MemTotal": 8221421568
+      },
+      "container_limits": {
+        "memory_bytes": 1073741824,
+        "cpus": 2
+      },
+      "resource": "audit",
+      "rows": 100000,
+      "target_account_rows": 50000,
+      "cursor_depth": 45000,
+      "samples": 5,
+      "warmup": 1,
+      "mapper_sha256": "7b1f3e369dd56d448796718f3efeb6a880c881868609c0fc03af224f0b67399b",
+      "seed_sha256": "8b10a6c3758ef9fa956913b081eab4af0520ac8ffd0c55fded919bd4230a8b7b",
+      "source_commit": "8f78ad03d6f0231c59e647b551e27367e331e800",
+      "table_bytes": 52805632,
+      "phase": "existing",
+      "same_time": false,
+      "cases": {
+        "first_page": {
+          "sql": "\n    SELECT occurred_at,id,admin_id,command_id,target_id,reason,outcome,before_values::text,\n      after_values::text,error_code,root_uuid,uuid,parent_uuid,client_ip::text,action,target_type\n    FROM exchange.admin_audit_logs WHERE root_uuid='3996f7141a9d89ab9aa481885cba1ff0'::uuid\n      AND occurred_at >= timestamptz '2026-01-15 00:00:00+00' AND occurred_at < timestamptz '2026-02-15 00:00:00+00'\n      \n    ORDER BY occurred_at,id LIMIT 51\n  ",
+          "median_ms": 0.063,
+          "execution_times_ms": [
+            0.063,
+            0.073,
+            0.057,
+            0.096,
+            0.06
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Shared Hit Blocks": 14,
+            "Shared Read Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Append",
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Shared Hit Blocks": 14,
+                "Shared Read Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "admin_audit_logs_202601",
+                    "Index Name": "admin_audit_logs_202601_pkey",
+                    "Actual Rows": 51.0,
+                    "Actual Loops": 1,
+                    "Rows Removed by Filter": 50,
+                    "Index Cond": "((occurred_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (occurred_at < '2026-02-15 00:00:00+00'::timestamp with time zone))",
+                    "Shared Hit Blocks": 14,
+                    "Shared Read Blocks": 0
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "admin_audit_logs_202602",
+                    "Index Name": "admin_audit_logs_202602_pkey",
+                    "Actual Rows": 0,
+                    "Actual Loops": 0,
+                    "Rows Removed by Filter": 0,
+                    "Index Cond": "((occurred_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (occurred_at < '2026-02-15 00:00:00+00'::timestamp with time zone))",
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "after_90_percent": {
+          "sql": "\n    SELECT occurred_at,id,admin_id,command_id,target_id,reason,outcome,before_values::text,\n      after_values::text,error_code,root_uuid,uuid,parent_uuid,client_ip::text,action,target_type\n    FROM exchange.admin_audit_logs WHERE root_uuid='3996f7141a9d89ab9aa481885cba1ff0'::uuid\n      AND occurred_at >= timestamptz '2026-01-15 00:00:00+00' AND occurred_at < timestamptz '2026-02-15 00:00:00+00'\n      AND (occurred_at,id) > (timestamptz '2026-02-10T23:55:40.8+00:00','d9368411-27f9-94a8-758c-877d7e8fe72f'::uuid)\n    ORDER BY occurred_at,id LIMIT 51\n  ",
+          "median_ms": 0.092,
+          "execution_times_ms": [
+            0.083,
+            0.092,
+            0.107,
+            0.084,
+            0.092
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Shared Hit Blocks": 24,
+            "Shared Read Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Append",
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Shared Hit Blocks": 24,
+                "Shared Read Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "admin_audit_logs_202601",
+                    "Index Name": "admin_audit_logs_202601_pkey",
+                    "Actual Rows": 0.0,
+                    "Actual Loops": 1,
+                    "Rows Removed by Filter": 0,
+                    "Index Cond": "((occurred_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (occurred_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (ROW(occurred_at, id) > ROW('2026-02-10 23:55:40.8+00'::timestamp with time zone, 'd9368411-27f9-94a8-758c-877d7e8fe72f'::uuid)))",
+                    "Shared Hit Blocks": 2,
+                    "Shared Read Blocks": 0
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "admin_audit_logs_202602",
+                    "Index Name": "admin_audit_logs_202602_pkey",
+                    "Actual Rows": 51.0,
+                    "Actual Loops": 1,
+                    "Rows Removed by Filter": 50,
+                    "Index Cond": "((occurred_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (occurred_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (ROW(occurred_at, id) > ROW('2026-02-10 23:55:40.8+00'::timestamp with time zone, 'd9368411-27f9-94a8-758c-877d7e8fe72f'::uuid)))",
+                    "Shared Hit Blocks": 22,
+                    "Shared Read Blocks": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "postgres": "PostgreSQL 18.1 (Debian 18.1-1.pgdg13+2) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "docker": {
+        "ServerVersion": "26.1.4",
+        "Architecture": "aarch64",
+        "NCPU": 12,
+        "MemTotal": 8221421568
+      },
+      "container_limits": {
+        "memory_bytes": 1073741824,
+        "cpus": 2
+      },
+      "resource": "audit",
+      "rows": 1000000,
+      "target_account_rows": 500000,
+      "cursor_depth": 450000,
+      "samples": 5,
+      "warmup": 1,
+      "mapper_sha256": "7b1f3e369dd56d448796718f3efeb6a880c881868609c0fc03af224f0b67399b",
+      "seed_sha256": "8b10a6c3758ef9fa956913b081eab4af0520ac8ffd0c55fded919bd4230a8b7b",
+      "source_commit": "8f78ad03d6f0231c59e647b551e27367e331e800",
+      "table_bytes": 526368768,
+      "phase": "existing",
+      "same_time": false,
+      "cases": {
+        "first_page": {
+          "sql": "\n    SELECT occurred_at,id,admin_id,command_id,target_id,reason,outcome,before_values::text,\n      after_values::text,error_code,root_uuid,uuid,parent_uuid,client_ip::text,action,target_type\n    FROM exchange.admin_audit_logs WHERE root_uuid='3996f7141a9d89ab9aa481885cba1ff0'::uuid\n      AND occurred_at >= timestamptz '2026-01-15 00:00:00+00' AND occurred_at < timestamptz '2026-02-15 00:00:00+00'\n      \n    ORDER BY occurred_at,id LIMIT 51\n  ",
+          "median_ms": 0.076,
+          "execution_times_ms": [
+            0.066,
+            0.121,
+            0.076,
+            0.067,
+            0.155
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Shared Hit Blocks": 15,
+            "Shared Read Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Append",
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Shared Hit Blocks": 15,
+                "Shared Read Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "admin_audit_logs_202601",
+                    "Index Name": "admin_audit_logs_202601_pkey",
+                    "Actual Rows": 51.0,
+                    "Actual Loops": 1,
+                    "Rows Removed by Filter": 50,
+                    "Index Cond": "((occurred_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (occurred_at < '2026-02-15 00:00:00+00'::timestamp with time zone))",
+                    "Shared Hit Blocks": 15,
+                    "Shared Read Blocks": 0
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "admin_audit_logs_202602",
+                    "Index Name": "admin_audit_logs_202602_pkey",
+                    "Actual Rows": 0,
+                    "Actual Loops": 0,
+                    "Rows Removed by Filter": 0,
+                    "Index Cond": "((occurred_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (occurred_at < '2026-02-15 00:00:00+00'::timestamp with time zone))",
+                    "Shared Hit Blocks": 0,
+                    "Shared Read Blocks": 0
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "after_90_percent": {
+          "sql": "\n    SELECT occurred_at,id,admin_id,command_id,target_id,reason,outcome,before_values::text,\n      after_values::text,error_code,root_uuid,uuid,parent_uuid,client_ip::text,action,target_type\n    FROM exchange.admin_audit_logs WHERE root_uuid='3996f7141a9d89ab9aa481885cba1ff0'::uuid\n      AND occurred_at >= timestamptz '2026-01-15 00:00:00+00' AND occurred_at < timestamptz '2026-02-15 00:00:00+00'\n      AND (occurred_at,id) > (timestamptz '2026-02-10T23:59:34.08+00:00','ecce570e-7b1a-6ade-53fa-5e3aca2075ef'::uuid)\n    ORDER BY occurred_at,id LIMIT 51\n  ",
+          "median_ms": 0.097,
+          "execution_times_ms": [
+            0.097,
+            0.089,
+            0.1,
+            0.088,
+            0.102
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Shared Hit Blocks": 26,
+            "Shared Read Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Append",
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Shared Hit Blocks": 26,
+                "Shared Read Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "admin_audit_logs_202601",
+                    "Index Name": "admin_audit_logs_202601_pkey",
+                    "Actual Rows": 0.0,
+                    "Actual Loops": 1,
+                    "Rows Removed by Filter": 0,
+                    "Index Cond": "((occurred_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (occurred_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (ROW(occurred_at, id) > ROW('2026-02-10 23:59:34.08+00'::timestamp with time zone, 'ecce570e-7b1a-6ade-53fa-5e3aca2075ef'::uuid)))",
+                    "Shared Hit Blocks": 3,
+                    "Shared Read Blocks": 0
+                  },
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "admin_audit_logs_202602",
+                    "Index Name": "admin_audit_logs_202602_pkey",
+                    "Actual Rows": 51.0,
+                    "Actual Loops": 1,
+                    "Rows Removed by Filter": 50,
+                    "Index Cond": "((occurred_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (occurred_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (ROW(occurred_at, id) > ROW('2026-02-10 23:59:34.08+00'::timestamp with time zone, 'ecce570e-7b1a-6ade-53fa-5e3aca2075ef'::uuid)))",
+                    "Shared Hit Blocks": 23,
+                    "Shared Read Blocks": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "postgres": "PostgreSQL 18.1 (Debian 18.1-1.pgdg13+2) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "docker": {
+        "ServerVersion": "26.1.4",
+        "Architecture": "aarch64",
+        "NCPU": 12,
+        "MemTotal": 8221421568
+      },
+      "container_limits": {
+        "memory_bytes": 1073741824,
+        "cpus": 2
+      },
+      "resource": "outbox",
+      "rows": 100000,
+      "target_account_rows": 10000,
+      "cursor_depth": 9000,
+      "samples": 5,
+      "warmup": 1,
+      "mapper_sha256": "cdf70de929f134954e2ca066921f1bd1a5228a5175df67b88c83a5cdd70e3a1c",
+      "seed_sha256": "93c919a50b554401240b6d58b50e7a1c694098d25a13092ac3c6c07f867e710f",
+      "source_commit": "8f78ad03d6f0231c59e647b551e27367e331e800",
+      "table_bytes": 35102720,
+      "phase": "before",
+      "same_time": false,
+      "cases": {
+        "first_page": {
+          "sql": "\n    SELECT id::text,status,attempt_count,max_attempts,delivery_key::text,root_uuid::text,destination,created_at FROM exchange.outbox\n    WHERE status='FAILED' AND created_at >= timestamptz '2026-01-15 00:00:00+00' AND created_at < timestamptz '2026-02-15 00:00:00+00'\n    \n    ORDER BY created_at,id LIMIT 51\n  ",
+          "median_ms": 0.099,
+          "execution_times_ms": [
+            0.1,
+            0.099,
+            0.11,
+            0.085,
+            0.091
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Shared Hit Blocks": 50,
+            "Shared Read Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Incremental Sort",
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Sort Key": [
+                  "created_at",
+                  "((id)::text)"
+                ],
+                "Shared Hit Blocks": 50,
+                "Shared Read Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "outbox",
+                    "Index Name": "idx_outbox_failed_page",
+                    "Actual Rows": 61.0,
+                    "Actual Loops": 1,
+                    "Index Cond": "((created_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (created_at < '2026-02-15 00:00:00+00'::timestamp with time zone))",
+                    "Shared Hit Blocks": 41,
+                    "Shared Read Blocks": 0
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "after_90_percent": {
+          "sql": "\n    SELECT id::text,status,attempt_count,max_attempts,delivery_key::text,root_uuid::text,destination,created_at FROM exchange.outbox\n    WHERE status='FAILED' AND created_at >= timestamptz '2026-01-15 00:00:00+00' AND created_at < timestamptz '2026-02-15 00:00:00+00'\n    AND (created_at,id) > (timestamptz '2026-02-10T23:16:48+00:00','fb5947a5-46d6-8f81-efae-b110205bdcbf'::uuid)\n    ORDER BY created_at,id LIMIT 51\n  ",
+          "median_ms": 0.115,
+          "execution_times_ms": [
+            0.139,
+            0.121,
+            0.103,
+            0.115,
+            0.115
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Shared Hit Blocks": 56,
+            "Shared Read Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Incremental Sort",
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Sort Key": [
+                  "created_at",
+                  "((id)::text)"
+                ],
+                "Shared Hit Blocks": 56,
+                "Shared Read Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "outbox",
+                    "Index Name": "idx_outbox_failed_page",
+                    "Actual Rows": 61.0,
+                    "Actual Loops": 1,
+                    "Index Cond": "((created_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (created_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (ROW(created_at, id) > ROW('2026-02-10 23:16:48+00'::timestamp with time zone, 'fb5947a5-46d6-8f81-efae-b110205bdcbf'::uuid)))",
+                    "Shared Hit Blocks": 47,
+                    "Shared Read Blocks": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "postgres": "PostgreSQL 18.1 (Debian 18.1-1.pgdg13+2) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "docker": {
+        "ServerVersion": "26.1.4",
+        "Architecture": "aarch64",
+        "NCPU": 12,
+        "MemTotal": 8221421568
+      },
+      "container_limits": {
+        "memory_bytes": 1073741824,
+        "cpus": 2
+      },
+      "resource": "outbox",
+      "rows": 1000000,
+      "target_account_rows": 100000,
+      "cursor_depth": 90000,
+      "samples": 5,
+      "warmup": 1,
+      "mapper_sha256": "cdf70de929f134954e2ca066921f1bd1a5228a5175df67b88c83a5cdd70e3a1c",
+      "seed_sha256": "93c919a50b554401240b6d58b50e7a1c694098d25a13092ac3c6c07f867e710f",
+      "source_commit": "8f78ad03d6f0231c59e647b551e27367e331e800",
+      "table_bytes": 341966848,
+      "phase": "before",
+      "same_time": false,
+      "cases": {
+        "first_page": {
+          "sql": "\n    SELECT id::text,status,attempt_count,max_attempts,delivery_key::text,root_uuid::text,destination,created_at FROM exchange.outbox\n    WHERE status='FAILED' AND created_at >= timestamptz '2026-01-15 00:00:00+00' AND created_at < timestamptz '2026-02-15 00:00:00+00'\n    \n    ORDER BY created_at,id LIMIT 51\n  ",
+          "median_ms": 0.122,
+          "execution_times_ms": [
+            0.122,
+            0.13,
+            0.118,
+            0.126,
+            0.115
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Shared Hit Blocks": 51,
+            "Shared Read Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Incremental Sort",
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Sort Key": [
+                  "created_at",
+                  "((id)::text)"
+                ],
+                "Shared Hit Blocks": 51,
+                "Shared Read Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "outbox",
+                    "Index Name": "idx_outbox_failed_page",
+                    "Actual Rows": 61.0,
+                    "Actual Loops": 1,
+                    "Index Cond": "((created_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (created_at < '2026-02-15 00:00:00+00'::timestamp with time zone))",
+                    "Shared Hit Blocks": 42,
+                    "Shared Read Blocks": 0
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "after_90_percent": {
+          "sql": "\n    SELECT id::text,status,attempt_count,max_attempts,delivery_key::text,root_uuid::text,destination,created_at FROM exchange.outbox\n    WHERE status='FAILED' AND created_at >= timestamptz '2026-01-15 00:00:00+00' AND created_at < timestamptz '2026-02-15 00:00:00+00'\n    AND (created_at,id) > (timestamptz '2026-02-10T23:55:40.8+00:00','df775c6e-47f8-36c1-6b8c-ce4d37c6d686'::uuid)\n    ORDER BY created_at,id LIMIT 51\n  ",
+          "median_ms": 0.118,
+          "execution_times_ms": [
+            0.114,
+            0.118,
+            0.11,
+            0.119,
+            0.134
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Shared Hit Blocks": 57,
+            "Shared Read Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Incremental Sort",
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Sort Key": [
+                  "created_at",
+                  "((id)::text)"
+                ],
+                "Shared Hit Blocks": 57,
+                "Shared Read Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "outbox",
+                    "Index Name": "idx_outbox_failed_page",
+                    "Actual Rows": 61.0,
+                    "Actual Loops": 1,
+                    "Index Cond": "((created_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (created_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (ROW(created_at, id) > ROW('2026-02-10 23:55:40.8+00'::timestamp with time zone, 'df775c6e-47f8-36c1-6b8c-ce4d37c6d686'::uuid)))",
+                    "Shared Hit Blocks": 48,
+                    "Shared Read Blocks": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "postgres": "PostgreSQL 18.1 (Debian 18.1-1.pgdg13+2) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "docker": {
+        "ServerVersion": "26.1.4",
+        "Architecture": "aarch64",
+        "NCPU": 12,
+        "MemTotal": 8221421568
+      },
+      "container_limits": {
+        "memory_bytes": 1073741824,
+        "cpus": 2
+      },
+      "resource": "outbox",
+      "rows": 100000,
+      "target_account_rows": 10000,
+      "cursor_depth": 9000,
+      "samples": 5,
+      "warmup": 1,
+      "mapper_sha256": "cdf70de929f134954e2ca066921f1bd1a5228a5175df67b88c83a5cdd70e3a1c",
+      "seed_sha256": "12e0e05d8f2b787b05129d72577fc093621d96f3e264fd55b24cf26be4b423b0",
+      "source_commit": "8f78ad03d6f0231c59e647b551e27367e331e800",
+      "table_bytes": 35258368,
+      "phase": "before",
+      "same_time": true,
+      "cases": {
+        "first_page": {
+          "sql": "\n    SELECT id::text,status,attempt_count,max_attempts,delivery_key::text,root_uuid::text,destination,created_at FROM exchange.outbox\n    WHERE status='FAILED' AND created_at >= timestamptz '2026-01-15 00:00:00+00' AND created_at < timestamptz '2026-02-15 00:00:00+00'\n    \n    ORDER BY created_at,id LIMIT 51\n  ",
+          "median_ms": 6.591,
+          "execution_times_ms": [
+            6.155,
+            6.591,
+            7.316,
+            7.183,
+            6.149
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Shared Hit Blocks": 2299,
+            "Shared Read Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Sort",
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Sort Key": [
+                  "created_at",
+                  "((id)::text)"
+                ],
+                "Sort Method": "top-N heapsort",
+                "Shared Hit Blocks": 2299,
+                "Shared Read Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Bitmap Heap Scan",
+                    "Relation Name": "outbox",
+                    "Actual Rows": 10000.0,
+                    "Actual Loops": 1,
+                    "Shared Hit Blocks": 2293,
+                    "Shared Read Blocks": 0,
+                    "Plans": [
+                      {
+                        "Node Type": "Bitmap Index Scan",
+                        "Index Name": "idx_outbox_failed_page",
+                        "Actual Rows": 10000.0,
+                        "Actual Loops": 1,
+                        "Index Cond": "((created_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (created_at < '2026-02-15 00:00:00+00'::timestamp with time zone))",
+                        "Shared Hit Blocks": 70,
+                        "Shared Read Blocks": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "after_90_percent": {
+          "sql": "\n    SELECT id::text,status,attempt_count,max_attempts,delivery_key::text,root_uuid::text,destination,created_at FROM exchange.outbox\n    WHERE status='FAILED' AND created_at >= timestamptz '2026-01-15 00:00:00+00' AND created_at < timestamptz '2026-02-15 00:00:00+00'\n    AND (created_at,id) > (timestamptz '2026-01-16T00:00:00+00:00','e7d7e865-e527-f404-5b33-f91274430192'::uuid)\n    ORDER BY created_at,id LIMIT 51\n  ",
+          "median_ms": 1.757,
+          "execution_times_ms": [
+            1.738,
+            1.757,
+            1.778,
+            2.546,
+            1.342
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Shared Hit Blocks": 1016,
+            "Shared Read Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Incremental Sort",
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Sort Key": [
+                  "created_at",
+                  "((id)::text)"
+                ],
+                "Shared Hit Blocks": 1016,
+                "Shared Read Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Index Scan",
+                    "Relation Name": "outbox",
+                    "Index Name": "idx_outbox_failed_page",
+                    "Actual Rows": 1000.0,
+                    "Actual Loops": 1,
+                    "Index Cond": "((created_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (created_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (ROW(created_at, id) > ROW('2026-01-16 00:00:00+00'::timestamp with time zone, 'e7d7e865-e527-f404-5b33-f91274430192'::uuid)))",
+                    "Shared Hit Blocks": 1007,
+                    "Shared Read Blocks": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "postgres": "PostgreSQL 18.1 (Debian 18.1-1.pgdg13+2) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "docker": {
+        "ServerVersion": "26.1.4",
+        "Architecture": "aarch64",
+        "NCPU": 12,
+        "MemTotal": 8221421568
+      },
+      "container_limits": {
+        "memory_bytes": 1073741824,
+        "cpus": 2
+      },
+      "resource": "outbox",
+      "rows": 100000,
+      "target_account_rows": 10000,
+      "cursor_depth": 9000,
+      "samples": 5,
+      "warmup": 1,
+      "mapper_sha256": "0cf7d403b914340b580f820d7e68181983d49bc01285d99bc2fa58e3e789dd5e",
+      "seed_sha256": "12e0e05d8f2b787b05129d72577fc093621d96f3e264fd55b24cf26be4b423b0",
+      "source_commit": "8f78ad03d6f0231c59e647b551e27367e331e800",
+      "table_bytes": 35258368,
+      "phase": "after",
+      "same_time": true,
+      "cases": {
+        "first_page": {
+          "sql": "\n    SELECT id::text,status,attempt_count,max_attempts,delivery_key::text,root_uuid::text,destination,created_at FROM exchange.outbox\n    WHERE status='FAILED' AND created_at >= timestamptz '2026-01-15 00:00:00+00' AND created_at < timestamptz '2026-02-15 00:00:00+00'\n    \n    \n    ORDER BY outbox.created_at,outbox.id LIMIT 51\n  ",
+          "median_ms": 0.234,
+          "execution_times_ms": [
+            0.311,
+            0.234,
+            0.328,
+            0.169,
+            0.196
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Shared Hit Blocks": 53,
+            "Shared Read Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Index Scan",
+                "Relation Name": "outbox",
+                "Index Name": "idx_outbox_failed_page",
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Index Cond": "((created_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (created_at < '2026-02-15 00:00:00+00'::timestamp with time zone))",
+                "Shared Hit Blocks": 53,
+                "Shared Read Blocks": 0
+              }
+            ]
+          }
+        },
+        "after_90_percent": {
+          "sql": "\n    SELECT id::text,status,attempt_count,max_attempts,delivery_key::text,root_uuid::text,destination,created_at FROM exchange.outbox\n    WHERE status='FAILED' AND created_at >= timestamptz '2026-01-15 00:00:00+00' AND created_at < timestamptz '2026-02-15 00:00:00+00'\n    AND (created_at,id) > (timestamptz '2026-01-16T00:00:00+00:00','e7d7e865-e527-f404-5b33-f91274430192'::uuid)\n    \n    ORDER BY outbox.created_at,outbox.id LIMIT 51\n  ",
+          "median_ms": 0.194,
+          "execution_times_ms": [
+            0.281,
+            0.194,
+            0.194,
+            0.174,
+            0.205
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Shared Hit Blocks": 53,
+            "Shared Read Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Index Scan",
+                "Relation Name": "outbox",
+                "Index Name": "idx_outbox_failed_page",
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Index Cond": "((created_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (created_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (ROW(created_at, id) > ROW('2026-01-16 00:00:00+00'::timestamp with time zone, 'e7d7e865-e527-f404-5b33-f91274430192'::uuid)))",
+                "Shared Hit Blocks": 53,
+                "Shared Read Blocks": 0
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "postgres": "PostgreSQL 18.1 (Debian 18.1-1.pgdg13+2) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "docker": {
+        "ServerVersion": "26.1.4",
+        "Architecture": "aarch64",
+        "NCPU": 12,
+        "MemTotal": 8221421568
+      },
+      "container_limits": {
+        "memory_bytes": 1073741824,
+        "cpus": 2
+      },
+      "resource": "outbox",
+      "rows": 1000000,
+      "target_account_rows": 100000,
+      "cursor_depth": 90000,
+      "samples": 5,
+      "warmup": 1,
+      "mapper_sha256": "0cf7d403b914340b580f820d7e68181983d49bc01285d99bc2fa58e3e789dd5e",
+      "seed_sha256": "12e0e05d8f2b787b05129d72577fc093621d96f3e264fd55b24cf26be4b423b0",
+      "source_commit": "8f78ad03d6f0231c59e647b551e27367e331e800",
+      "table_bytes": 341966848,
+      "phase": "after",
+      "same_time": false,
+      "cases": {
+        "first_page": {
+          "sql": "\n    SELECT id::text,status,attempt_count,max_attempts,delivery_key::text,root_uuid::text,destination,created_at FROM exchange.outbox\n    WHERE status='FAILED' AND created_at >= timestamptz '2026-01-15 00:00:00+00' AND created_at < timestamptz '2026-02-15 00:00:00+00'\n    \n    \n    ORDER BY outbox.created_at,outbox.id LIMIT 51\n  ",
+          "median_ms": 0.078,
+          "execution_times_ms": [
+            0.075,
+            0.074,
+            0.078,
+            0.094,
+            0.083
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Shared Hit Blocks": 35,
+            "Shared Read Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Index Scan",
+                "Relation Name": "outbox",
+                "Index Name": "idx_outbox_failed_page",
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Index Cond": "((created_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (created_at < '2026-02-15 00:00:00+00'::timestamp with time zone))",
+                "Shared Hit Blocks": 35,
+                "Shared Read Blocks": 0
+              }
+            ]
+          }
+        },
+        "after_90_percent": {
+          "sql": "\n    SELECT id::text,status,attempt_count,max_attempts,delivery_key::text,root_uuid::text,destination,created_at FROM exchange.outbox\n    WHERE status='FAILED' AND created_at >= timestamptz '2026-01-15 00:00:00+00' AND created_at < timestamptz '2026-02-15 00:00:00+00'\n    AND (created_at,id) > (timestamptz '2026-02-10T23:55:40.8+00:00','df775c6e-47f8-36c1-6b8c-ce4d37c6d686'::uuid)\n    \n    ORDER BY outbox.created_at,outbox.id LIMIT 51\n  ",
+          "median_ms": 0.086,
+          "execution_times_ms": [
+            0.107,
+            0.086,
+            0.075,
+            0.109,
+            0.074
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Shared Hit Blocks": 40,
+            "Shared Read Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Index Scan",
+                "Relation Name": "outbox",
+                "Index Name": "idx_outbox_failed_page",
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Index Cond": "((created_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (created_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (ROW(created_at, id) > ROW('2026-02-10 23:55:40.8+00'::timestamp with time zone, 'df775c6e-47f8-36c1-6b8c-ce4d37c6d686'::uuid)))",
+                "Shared Hit Blocks": 40,
+                "Shared Read Blocks": 0
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
