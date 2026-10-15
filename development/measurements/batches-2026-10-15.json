@@ -1,0 +1,2457 @@
+{
+  "scope": "Warm literal SQL, synthetic saved batch and issue rows. Excludes actual reconciliation computation, HTTP and concurrent writes. Mapper hashes identify measured working-tree versions.",
+  "runs": [
+    {
+      "postgres": "PostgreSQL 18.1 (Debian 18.1-1.pgdg13+2) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "docker": {
+        "ServerVersion": "26.1.4",
+        "Architecture": "aarch64",
+        "NCPU": 12,
+        "MemTotal": 8221421568
+      },
+      "container_limits": {
+        "memory_bytes": 1073741824,
+        "cpus": 2
+      },
+      "resource": "batches",
+      "rows": 1000000,
+      "same_time": true,
+      "cursor_depth": 450000,
+      "samples": 5,
+      "warmup": 1,
+      "mapper_sha256": "60c4b1905ffca7877f8f619fc0f2727465fce13ea5665fafbf5559da2530267b",
+      "seed_sha256": "4bba30b848e48cb38de1c44d02557d65c29880bce966b1c6146c47059070bbd6",
+      "migrations": {
+        "V1__initial_schema.sql": "dc348b6edff3446a487a68ea00851b206768952d84b703e9fa007761f5d753c3",
+        "V2__admin_read_permissions.sql": "40037b3bbe02578c1a6a6317faafa968245f2cfcbd8e0223d3e6567569315e0d",
+        "V3__admin_cancel_permissions.sql": "bbde66ae7b17ac0d1c63e47e3dceb690d121ddfb6e027793d3435d6943038759",
+        "V4__admin_market_permissions.sql": "6fc599c4f0fd73c78d9e6b9ff2bb185369d1ed8fe400529608908e5be41a6bd0",
+        "V5__admin_outbox_retry.sql": "054e4b727209f0900b25793a28d6eddc95310a019f6ab9d231ca6fa770af7921",
+        "V6__order_reconciliation.sql": "6317720e2dcabebf99b7202aff75093b69eefd23b4b387195c2fae803a9ccc24",
+        "V7__balance_reconciliation_runs.sql": "8eefbdcab2663c2d742a8a085d2edff27cd82e356e1907be488dfe299cba0f8e",
+        "V8__scheduled_balance_checks.sql": "38e883b44c129cf7e9dbe698cb07da8005b1bbf09df06eff62f8b87847394911",
+        "V9__balance_check_progress.sql": "2483dc21460c14f5a91bf403a74b2a1b7314446e2ea299e4b37771e44bf601c9",
+        "V10__balance_issue_notes.sql": "19c4b760756d581581475818f49cc0008735f0f08c80c1a3b70e460df4eb0e99"
+      },
+      "source_commit": "d275b6f7de4700a0650056a38189834ad7b0a46f",
+      "working_tree_changes": " M dev/performance/history.py\n?? dev/performance/batches.py\n?? dev/performance/issues.py\n?? dev/performance/seed-batches.sql\n?? dev/performance/seed-issues.sql\n",
+      "table_bytes": 234569728,
+      "target_rows": 500000,
+      "phase": "before_same_time",
+      "cases": {
+        "first_page": {
+          "sql": "\n    SELECT \n    id::text,status,started_at,completed_at,upper_account::text,upper_asset,\n    after_account::text,after_asset,checked_count,mismatch_count,error_count,root_uuid::text\n   FROM exchange.balance_check_batches\n    WHERE started_at >= timestamptz '2026-01-15 00:00:00+00' AND started_at < timestamptz '2026-02-15 00:00:00+00'\n    \n    ORDER BY started_at,id LIMIT 51\n  ",
+          "median_ms": 135.684,
+          "execution_times_ms": [
+            159.901,
+            135.684,
+            130.175,
+            141.977,
+            135.082
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 31786.74,
+            "Total Cost": 31799.1,
+            "Plan Rows": 51,
+            "Plan Width": 294,
+            "Actual Startup Time": 157.024,
+            "Actual Total Time": 159.873,
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Disabled": false,
+            "Shared Hit Blocks": 489705,
+            "Shared Read Blocks": 13645,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 31,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Gather Merge",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 31786.74,
+                "Total Cost": 154371.52,
+                "Plan Rows": 505766,
+                "Plan Width": 294,
+                "Actual Startup Time": 157.023,
+                "Actual Total Time": 159.869,
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Disabled": false,
+                "Workers Planned": 2,
+                "Workers Launched": 2,
+                "Shared Hit Blocks": 489705,
+                "Shared Read Blocks": 13645,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 31,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Incremental Sort",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Startup Cost": 30786.71,
+                    "Total Cost": 94993.55,
+                    "Plan Rows": 210736,
+                    "Plan Width": 294,
+                    "Actual Startup Time": 155.899,
+                    "Actual Total Time": 155.901,
+                    "Actual Rows": 51.0,
+                    "Actual Loops": 3,
+                    "Disabled": false,
+                    "Sort Key": [
+                      "started_at",
+                      "((id)::text)"
+                    ],
+                    "Presorted Key": [
+                      "started_at"
+                    ],
+                    "Full-sort Groups": {
+                      "Group Count": 1,
+                      "Sort Methods Used": [
+                        "quicksort"
+                      ],
+                      "Sort Space Memory": {
+                        "Average Sort Space Used": 41,
+                        "Peak Sort Space Used": 41
+                      }
+                    },
+                    "Pre-sorted Groups": {
+                      "Group Count": 1,
+                      "Sort Methods Used": [
+                        "top-N heapsort"
+                      ],
+                      "Sort Space Memory": {
+                        "Average Sort Space Used": 38,
+                        "Peak Sort Space Used": 38
+                      }
+                    },
+                    "Shared Hit Blocks": 489705,
+                    "Shared Read Blocks": 13645,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 31,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Workers": [
+                      {
+                        "Worker Number": 0,
+                        "Full-sort Groups": {
+                          "Group Count": 1,
+                          "Sort Methods Used": [
+                            "quicksort"
+                          ],
+                          "Sort Space Memory": {
+                            "Average Sort Space Used": 41,
+                            "Peak Sort Space Used": 41
+                          }
+                        },
+                        "Pre-sorted Groups": {
+                          "Group Count": 1,
+                          "Sort Methods Used": [
+                            "top-N heapsort"
+                          ],
+                          "Sort Space Memory": {
+                            "Average Sort Space Used": 38,
+                            "Peak Sort Space Used": 38
+                          }
+                        }
+                      },
+                      {
+                        "Worker Number": 1,
+                        "Full-sort Groups": {
+                          "Group Count": 1,
+                          "Sort Methods Used": [
+                            "quicksort"
+                          ],
+                          "Sort Space Memory": {
+                            "Average Sort Space Used": 41,
+                            "Peak Sort Space Used": 41
+                          }
+                        },
+                        "Pre-sorted Groups": {
+                          "Group Count": 1,
+                          "Sort Methods Used": [
+                            "top-N heapsort"
+                          ],
+                          "Sort Space Memory": {
+                            "Average Sort Space Used": 38,
+                            "Peak Sort Space Used": 38
+                          }
+                        }
+                      }
+                    ],
+                    "Plans": [
+                      {
+                        "Node Type": "Index Scan",
+                        "Parent Relationship": "Outer",
+                        "Parallel Aware": true,
+                        "Async Capable": false,
+                        "Scan Direction": "Forward",
+                        "Index Name": "idx_balance_batch_time",
+                        "Relation Name": "balance_check_batches",
+                        "Alias": "balance_check_batches",
+                        "Startup Cost": 0.42,
+                        "Total Cost": 85328.69,
+                        "Plan Rows": 210736,
+                        "Plan Width": 294,
+                        "Actual Startup Time": 0.031,
+                        "Actual Total Time": 122.184,
+                        "Actual Rows": 166666.67,
+                        "Actual Loops": 3,
+                        "Disabled": false,
+                        "Index Cond": "((started_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (started_at < '2026-02-15 00:00:00+00'::timestamp with time zone))",
+                        "Rows Removed by Index Recheck": 0,
+                        "Index Searches": 1,
+                        "Shared Hit Blocks": 489538,
+                        "Shared Read Blocks": 13645,
+                        "Shared Dirtied Blocks": 0,
+                        "Shared Written Blocks": 31,
+                        "Local Hit Blocks": 0,
+                        "Local Read Blocks": 0,
+                        "Local Dirtied Blocks": 0,
+                        "Local Written Blocks": 0,
+                        "Temp Read Blocks": 0,
+                        "Temp Written Blocks": 0,
+                        "Workers": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "after_90_percent": {
+          "sql": "\n    SELECT \n    id::text,status,started_at,completed_at,upper_account::text,upper_asset,\n    after_account::text,after_asset,checked_count,mismatch_count,error_count,root_uuid::text\n   FROM exchange.balance_check_batches\n    WHERE started_at >= timestamptz '2026-01-15 00:00:00+00' AND started_at < timestamptz '2026-02-15 00:00:00+00'\n    AND (started_at,id) > (timestamptz '2026-01-15T00:00:00+00:00',CAST('e63aea79-1297-9b72-e28b-b396be225a1e'::uuid AS uuid))\n    ORDER BY started_at,id LIMIT 51\n  ",
+          "median_ms": 16.07,
+          "execution_times_ms": [
+            16.202,
+            16.153,
+            16.029,
+            16.07,
+            16.008
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 23770.17,
+            "Total Cost": 23795.07,
+            "Plan Rows": 51,
+            "Plan Width": 294,
+            "Actual Startup Time": 14.15,
+            "Actual Total Time": 16.171,
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Disabled": false,
+            "Shared Hit Blocks": 50512,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Gather Merge",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 23770.17,
+                "Total Cost": 84257.58,
+                "Plan Rows": 123912,
+                "Plan Width": 294,
+                "Actual Startup Time": 14.149,
+                "Actual Total Time": 16.163,
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Disabled": false,
+                "Workers Planned": 2,
+                "Workers Launched": 2,
+                "Shared Hit Blocks": 50512,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Incremental Sort",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Startup Cost": 22770.15,
+                    "Total Cost": 68955.03,
+                    "Plan Rows": 51630,
+                    "Plan Width": 294,
+                    "Actual Startup Time": 13.164,
+                    "Actual Total Time": 13.166,
+                    "Actual Rows": 51.0,
+                    "Actual Loops": 3,
+                    "Disabled": false,
+                    "Sort Key": [
+                      "started_at",
+                      "((id)::text)"
+                    ],
+                    "Presorted Key": [
+                      "started_at"
+                    ],
+                    "Full-sort Groups": {
+                      "Group Count": 1,
+                      "Sort Methods Used": [
+                        "quicksort"
+                      ],
+                      "Sort Space Memory": {
+                        "Average Sort Space Used": 41,
+                        "Peak Sort Space Used": 41
+                      }
+                    },
+                    "Pre-sorted Groups": {
+                      "Group Count": 1,
+                      "Sort Methods Used": [
+                        "top-N heapsort"
+                      ],
+                      "Sort Space Memory": {
+                        "Average Sort Space Used": 38,
+                        "Peak Sort Space Used": 38
+                      }
+                    },
+                    "Shared Hit Blocks": 50512,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Workers": [
+                      {
+                        "Worker Number": 0,
+                        "Full-sort Groups": {
+                          "Group Count": 1,
+                          "Sort Methods Used": [
+                            "quicksort"
+                          ],
+                          "Sort Space Memory": {
+                            "Average Sort Space Used": 41,
+                            "Peak Sort Space Used": 41
+                          }
+                        },
+                        "Pre-sorted Groups": {
+                          "Group Count": 1,
+                          "Sort Methods Used": [
+                            "top-N heapsort"
+                          ],
+                          "Sort Space Memory": {
+                            "Average Sort Space Used": 38,
+                            "Peak Sort Space Used": 38
+                          }
+                        }
+                      },
+                      {
+                        "Worker Number": 1,
+                        "Full-sort Groups": {
+                          "Group Count": 1,
+                          "Sort Methods Used": [
+                            "quicksort"
+                          ],
+                          "Sort Space Memory": {
+                            "Average Sort Space Used": 41,
+                            "Peak Sort Space Used": 41
+                          }
+                        },
+                        "Pre-sorted Groups": {
+                          "Group Count": 1,
+                          "Sort Methods Used": [
+                            "top-N heapsort"
+                          ],
+                          "Sort Space Memory": {
+                            "Average Sort Space Used": 38,
+                            "Peak Sort Space Used": 38
+                          }
+                        }
+                      }
+                    ],
+                    "Plans": [
+                      {
+                        "Node Type": "Index Scan",
+                        "Parent Relationship": "Outer",
+                        "Parallel Aware": true,
+                        "Async Capable": false,
+                        "Scan Direction": "Forward",
+                        "Index Name": "idx_balance_batch_time",
+                        "Relation Name": "balance_check_batches",
+                        "Alias": "balance_check_batches",
+                        "Startup Cost": 0.42,
+                        "Total Cost": 66587.11,
+                        "Plan Rows": 51630,
+                        "Plan Width": 294,
+                        "Actual Startup Time": 0.012,
+                        "Actual Total Time": 10.717,
+                        "Actual Rows": 16666.67,
+                        "Actual Loops": 3,
+                        "Disabled": false,
+                        "Index Cond": "((started_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (started_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (ROW(started_at, id) > ROW('2026-01-15 00:00:00+00'::timestamp with time zone, 'e63aea79-1297-9b72-e28b-b396be225a1e'::uuid)))",
+                        "Rows Removed by Index Recheck": 0,
+                        "Index Searches": 1,
+                        "Shared Hit Blocks": 50345,
+                        "Shared Read Blocks": 0,
+                        "Shared Dirtied Blocks": 0,
+                        "Shared Written Blocks": 0,
+                        "Local Hit Blocks": 0,
+                        "Local Read Blocks": 0,
+                        "Local Dirtied Blocks": 0,
+                        "Local Written Blocks": 0,
+                        "Temp Read Blocks": 0,
+                        "Temp Written Blocks": 0,
+                        "Workers": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "second_page": {
+          "sql": "\n    SELECT \n    id::text,status,started_at,completed_at,upper_account::text,upper_asset,\n    after_account::text,after_asset,checked_count,mismatch_count,error_count,root_uuid::text\n   FROM exchange.balance_check_batches\n    WHERE started_at >= timestamptz '2026-01-15 00:00:00+00' AND started_at < timestamptz '2026-02-15 00:00:00+00'\n    AND (started_at,id) > (timestamptz '2026-01-15T00:00:00+00:00',CAST('00052f14-0f25-f5d1-45f8-2170b5ed9b71'::uuid AS uuid))\n    ORDER BY started_at,id LIMIT 51\n  ",
+          "median_ms": 163.46,
+          "execution_times_ms": [
+            165.241,
+            163.46,
+            162.734,
+            141.967,
+            170.868
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 23770.17,
+            "Total Cost": 23795.07,
+            "Plan Rows": 51,
+            "Plan Width": 294,
+            "Actual Startup Time": 162.415,
+            "Actual Total Time": 165.204,
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Disabled": false,
+            "Shared Hit Blocks": 489488,
+            "Shared Read Blocks": 13812,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Gather Merge",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 23770.17,
+                "Total Cost": 84257.58,
+                "Plan Rows": 123912,
+                "Plan Width": 294,
+                "Actual Startup Time": 162.414,
+                "Actual Total Time": 165.194,
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Disabled": false,
+                "Workers Planned": 2,
+                "Workers Launched": 2,
+                "Shared Hit Blocks": 489488,
+                "Shared Read Blocks": 13812,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Incremental Sort",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Startup Cost": 22770.15,
+                    "Total Cost": 68955.03,
+                    "Plan Rows": 51630,
+                    "Plan Width": 294,
+                    "Actual Startup Time": 161.154,
+                    "Actual Total Time": 161.156,
+                    "Actual Rows": 51.0,
+                    "Actual Loops": 3,
+                    "Disabled": false,
+                    "Sort Key": [
+                      "started_at",
+                      "((id)::text)"
+                    ],
+                    "Presorted Key": [
+                      "started_at"
+                    ],
+                    "Full-sort Groups": {
+                      "Group Count": 1,
+                      "Sort Methods Used": [
+                        "quicksort"
+                      ],
+                      "Sort Space Memory": {
+                        "Average Sort Space Used": 41,
+                        "Peak Sort Space Used": 41
+                      }
+                    },
+                    "Pre-sorted Groups": {
+                      "Group Count": 1,
+                      "Sort Methods Used": [
+                        "top-N heapsort"
+                      ],
+                      "Sort Space Memory": {
+                        "Average Sort Space Used": 38,
+                        "Peak Sort Space Used": 38
+                      }
+                    },
+                    "Shared Hit Blocks": 489488,
+                    "Shared Read Blocks": 13812,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Workers": [
+                      {
+                        "Worker Number": 0,
+                        "Full-sort Groups": {
+                          "Group Count": 1,
+                          "Sort Methods Used": [
+                            "quicksort"
+                          ],
+                          "Sort Space Memory": {
+                            "Average Sort Space Used": 41,
+                            "Peak Sort Space Used": 41
+                          }
+                        },
+                        "Pre-sorted Groups": {
+                          "Group Count": 1,
+                          "Sort Methods Used": [
+                            "top-N heapsort"
+                          ],
+                          "Sort Space Memory": {
+                            "Average Sort Space Used": 38,
+                            "Peak Sort Space Used": 38
+                          }
+                        }
+                      },
+                      {
+                        "Worker Number": 1,
+                        "Full-sort Groups": {
+                          "Group Count": 1,
+                          "Sort Methods Used": [
+                            "quicksort"
+                          ],
+                          "Sort Space Memory": {
+                            "Average Sort Space Used": 41,
+                            "Peak Sort Space Used": 41
+                          }
+                        },
+                        "Pre-sorted Groups": {
+                          "Group Count": 1,
+                          "Sort Methods Used": [
+                            "top-N heapsort"
+                          ],
+                          "Sort Space Memory": {
+                            "Average Sort Space Used": 38,
+                            "Peak Sort Space Used": 38
+                          }
+                        }
+                      }
+                    ],
+                    "Plans": [
+                      {
+                        "Node Type": "Index Scan",
+                        "Parent Relationship": "Outer",
+                        "Parallel Aware": true,
+                        "Async Capable": false,
+                        "Scan Direction": "Forward",
+                        "Index Name": "idx_balance_batch_time",
+                        "Relation Name": "balance_check_batches",
+                        "Alias": "balance_check_batches",
+                        "Startup Cost": 0.42,
+                        "Total Cost": 66587.11,
+                        "Plan Rows": 51630,
+                        "Plan Width": 294,
+                        "Actual Startup Time": 0.038,
+                        "Actual Total Time": 127.433,
+                        "Actual Rows": 166650.0,
+                        "Actual Loops": 3,
+                        "Disabled": false,
+                        "Index Cond": "((started_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (started_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (ROW(started_at, id) > ROW('2026-01-15 00:00:00+00'::timestamp with time zone, '00052f14-0f25-f5d1-45f8-2170b5ed9b71'::uuid)))",
+                        "Rows Removed by Index Recheck": 0,
+                        "Index Searches": 1,
+                        "Shared Hit Blocks": 489321,
+                        "Shared Read Blocks": 13812,
+                        "Shared Dirtied Blocks": 0,
+                        "Shared Written Blocks": 0,
+                        "Local Hit Blocks": 0,
+                        "Local Read Blocks": 0,
+                        "Local Dirtied Blocks": 0,
+                        "Local Written Blocks": 0,
+                        "Temp Read Blocks": 0,
+                        "Temp Written Blocks": 0,
+                        "Workers": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "after_first_row": {
+          "sql": "\n    SELECT \n    id::text,status,started_at,completed_at,upper_account::text,upper_asset,\n    after_account::text,after_asset,checked_count,mismatch_count,error_count,root_uuid::text\n   FROM exchange.balance_check_batches\n    WHERE started_at >= timestamptz '2026-01-15 00:00:00+00' AND started_at < timestamptz '2026-02-15 00:00:00+00'\n    AND (started_at,id) > (timestamptz '2026-01-15T00:00:00+00:00',CAST('00000ecd-eaf3-cd90-886b-7367592dc935'::uuid AS uuid))\n    ORDER BY started_at,id LIMIT 51\n  ",
+          "median_ms": 167.321,
+          "execution_times_ms": [
+            187.848,
+            166.833,
+            167.321,
+            168.691,
+            165.389
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 23770.17,
+            "Total Cost": 23795.07,
+            "Plan Rows": 51,
+            "Plan Width": 294,
+            "Actual Startup Time": 152.472,
+            "Actual Total Time": 187.817,
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Disabled": false,
+            "Shared Hit Blocks": 489654,
+            "Shared Read Blocks": 13695,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Gather Merge",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 23770.17,
+                "Total Cost": 84257.58,
+                "Plan Rows": 123912,
+                "Plan Width": 294,
+                "Actual Startup Time": 152.471,
+                "Actual Total Time": 187.813,
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Disabled": false,
+                "Workers Planned": 2,
+                "Workers Launched": 2,
+                "Shared Hit Blocks": 489654,
+                "Shared Read Blocks": 13695,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Incremental Sort",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Startup Cost": 22770.15,
+                    "Total Cost": 68955.03,
+                    "Plan Rows": 51630,
+                    "Plan Width": 294,
+                    "Actual Startup Time": 151.138,
+                    "Actual Total Time": 151.14,
+                    "Actual Rows": 51.0,
+                    "Actual Loops": 3,
+                    "Disabled": false,
+                    "Sort Key": [
+                      "started_at",
+                      "((id)::text)"
+                    ],
+                    "Presorted Key": [
+                      "started_at"
+                    ],
+                    "Full-sort Groups": {
+                      "Group Count": 1,
+                      "Sort Methods Used": [
+                        "quicksort"
+                      ],
+                      "Sort Space Memory": {
+                        "Average Sort Space Used": 41,
+                        "Peak Sort Space Used": 41
+                      }
+                    },
+                    "Pre-sorted Groups": {
+                      "Group Count": 1,
+                      "Sort Methods Used": [
+                        "top-N heapsort"
+                      ],
+                      "Sort Space Memory": {
+                        "Average Sort Space Used": 38,
+                        "Peak Sort Space Used": 38
+                      }
+                    },
+                    "Shared Hit Blocks": 489654,
+                    "Shared Read Blocks": 13695,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Workers": [
+                      {
+                        "Worker Number": 0,
+                        "Full-sort Groups": {
+                          "Group Count": 1,
+                          "Sort Methods Used": [
+                            "quicksort"
+                          ],
+                          "Sort Space Memory": {
+                            "Average Sort Space Used": 41,
+                            "Peak Sort Space Used": 41
+                          }
+                        },
+                        "Pre-sorted Groups": {
+                          "Group Count": 1,
+                          "Sort Methods Used": [
+                            "top-N heapsort"
+                          ],
+                          "Sort Space Memory": {
+                            "Average Sort Space Used": 38,
+                            "Peak Sort Space Used": 38
+                          }
+                        }
+                      },
+                      {
+                        "Worker Number": 1,
+                        "Full-sort Groups": {
+                          "Group Count": 1,
+                          "Sort Methods Used": [
+                            "quicksort"
+                          ],
+                          "Sort Space Memory": {
+                            "Average Sort Space Used": 41,
+                            "Peak Sort Space Used": 41
+                          }
+                        },
+                        "Pre-sorted Groups": {
+                          "Group Count": 1,
+                          "Sort Methods Used": [
+                            "top-N heapsort"
+                          ],
+                          "Sort Space Memory": {
+                            "Average Sort Space Used": 38,
+                            "Peak Sort Space Used": 38
+                          }
+                        }
+                      }
+                    ],
+                    "Plans": [
+                      {
+                        "Node Type": "Index Scan",
+                        "Parent Relationship": "Outer",
+                        "Parallel Aware": true,
+                        "Async Capable": false,
+                        "Scan Direction": "Forward",
+                        "Index Name": "idx_balance_batch_time",
+                        "Relation Name": "balance_check_batches",
+                        "Alias": "balance_check_batches",
+                        "Startup Cost": 0.42,
+                        "Total Cost": 66587.11,
+                        "Plan Rows": 51630,
+                        "Plan Width": 294,
+                        "Actual Startup Time": 0.022,
+                        "Actual Total Time": 128.058,
+                        "Actual Rows": 166666.33,
+                        "Actual Loops": 3,
+                        "Disabled": false,
+                        "Index Cond": "((started_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (started_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (ROW(started_at, id) > ROW('2026-01-15 00:00:00+00'::timestamp with time zone, '00000ecd-eaf3-cd90-886b-7367592dc935'::uuid)))",
+                        "Rows Removed by Index Recheck": 0,
+                        "Index Searches": 1,
+                        "Shared Hit Blocks": 489487,
+                        "Shared Read Blocks": 13695,
+                        "Shared Dirtied Blocks": 0,
+                        "Shared Written Blocks": 0,
+                        "Local Hit Blocks": 0,
+                        "Local Read Blocks": 0,
+                        "Local Dirtied Blocks": 0,
+                        "Local Written Blocks": 0,
+                        "Temp Read Blocks": 0,
+                        "Temp Written Blocks": 0,
+                        "Workers": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "postgres": "PostgreSQL 18.1 (Debian 18.1-1.pgdg13+2) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "docker": {
+        "ServerVersion": "26.1.4",
+        "Architecture": "aarch64",
+        "NCPU": 12,
+        "MemTotal": 8221421568
+      },
+      "container_limits": {
+        "memory_bytes": 1073741824,
+        "cpus": 2
+      },
+      "resource": "issues",
+      "rows": 1000000,
+      "same_time": false,
+      "cursor_depth": 450000,
+      "samples": 5,
+      "warmup": 1,
+      "mapper_sha256": "60c4b1905ffca7877f8f619fc0f2727465fce13ea5665fafbf5559da2530267b",
+      "seed_sha256": "67cbebd648108585c6d152eef6c62849507e47caf6da938031b75bb279df9008",
+      "migrations": {
+        "V1__initial_schema.sql": "dc348b6edff3446a487a68ea00851b206768952d84b703e9fa007761f5d753c3",
+        "V2__admin_read_permissions.sql": "40037b3bbe02578c1a6a6317faafa968245f2cfcbd8e0223d3e6567569315e0d",
+        "V3__admin_cancel_permissions.sql": "bbde66ae7b17ac0d1c63e47e3dceb690d121ddfb6e027793d3435d6943038759",
+        "V4__admin_market_permissions.sql": "6fc599c4f0fd73c78d9e6b9ff2bb185369d1ed8fe400529608908e5be41a6bd0",
+        "V5__admin_outbox_retry.sql": "054e4b727209f0900b25793a28d6eddc95310a019f6ab9d231ca6fa770af7921",
+        "V6__order_reconciliation.sql": "6317720e2dcabebf99b7202aff75093b69eefd23b4b387195c2fae803a9ccc24",
+        "V7__balance_reconciliation_runs.sql": "8eefbdcab2663c2d742a8a085d2edff27cd82e356e1907be488dfe299cba0f8e",
+        "V8__scheduled_balance_checks.sql": "38e883b44c129cf7e9dbe698cb07da8005b1bbf09df06eff62f8b87847394911",
+        "V9__balance_check_progress.sql": "2483dc21460c14f5a91bf403a74b2a1b7314446e2ea299e4b37771e44bf601c9",
+        "V10__balance_issue_notes.sql": "19c4b760756d581581475818f49cc0008735f0f08c80c1a3b70e460df4eb0e99"
+      },
+      "source_commit": "d275b6f7de4700a0650056a38189834ad7b0a46f",
+      "working_tree_changes": " M dev/performance/history.py\n M src/test/java/com/titanexchange/trading/BalanceBatchDatabaseTest.java\n?? dev/performance/batches.py\n?? dev/performance/issues.py\n?? dev/performance/seed-batches.sql\n?? dev/performance/seed-issues.sql\n",
+      "table_bytes": 211935232,
+      "target_rows": 500000,
+      "phase": "before",
+      "cases": {
+        "first_page": {
+          "sql": "\n    SELECT batch_id::text,account_id::text,asset_code,outcome,checked_at,entry_count,\n      expected_available,actual_available,expected_reserved,actual_reserved,error_code,uuid::text\n    FROM exchange.balance_check_issues WHERE batch_id=CAST('429d7ba4a19eb1dc28054332e3b07522'::uuid AS uuid)\n    \n    ORDER BY account_id,asset_code LIMIT 51\n  ",
+          "median_ms": 60.937,
+          "execution_times_ms": [
+            60.235,
+            60.948,
+            84.496,
+            60.937,
+            60.564
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 32736.25,
+            "Total Cost": 32742.19,
+            "Plan Rows": 51,
+            "Plan Width": 154,
+            "Actual Startup Time": 58.831,
+            "Actual Total Time": 60.2,
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Disabled": false,
+            "Shared Hit Blocks": 11626,
+            "Shared Read Blocks": 4844,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Gather Merge",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 32736.25,
+                "Total Cost": 91307.36,
+                "Plan Rows": 502901,
+                "Plan Width": 154,
+                "Actual Startup Time": 58.829,
+                "Actual Total Time": 60.196,
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Disabled": false,
+                "Workers Planned": 2,
+                "Workers Launched": 2,
+                "Shared Hit Blocks": 11626,
+                "Shared Read Blocks": 4844,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Sort",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Startup Cost": 31736.23,
+                    "Total Cost": 32260.09,
+                    "Plan Rows": 209542,
+                    "Plan Width": 154,
+                    "Actual Startup Time": 57.977,
+                    "Actual Total Time": 57.98,
+                    "Actual Rows": 39.67,
+                    "Actual Loops": 3,
+                    "Disabled": false,
+                    "Sort Key": [
+                      "((account_id)::text)",
+                      "asset_code"
+                    ],
+                    "Sort Method": "top-N heapsort",
+                    "Sort Space Used": 48,
+                    "Sort Space Type": "Memory",
+                    "Shared Hit Blocks": 11626,
+                    "Shared Read Blocks": 4844,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Workers": [
+                      {
+                        "Worker Number": 0,
+                        "Sort Method": "top-N heapsort",
+                        "Sort Space Used": 48,
+                        "Sort Space Type": "Memory"
+                      },
+                      {
+                        "Worker Number": 1,
+                        "Sort Method": "top-N heapsort",
+                        "Sort Space Used": 46,
+                        "Sort Space Type": "Memory"
+                      }
+                    ],
+                    "Plans": [
+                      {
+                        "Node Type": "Seq Scan",
+                        "Parent Relationship": "Outer",
+                        "Parallel Aware": true,
+                        "Async Capable": false,
+                        "Relation Name": "balance_check_issues",
+                        "Alias": "balance_check_issues",
+                        "Startup Cost": 0.0,
+                        "Total Cost": 24745.46,
+                        "Plan Rows": 209542,
+                        "Plan Width": 154,
+                        "Actual Startup Time": 0.11,
+                        "Actual Total Time": 32.747,
+                        "Actual Rows": 166666.67,
+                        "Actual Loops": 3,
+                        "Disabled": false,
+                        "Filter": "(batch_id = '429d7ba4-a19e-b1dc-2805-4332e3b07522'::uuid)",
+                        "Rows Removed by Filter": 166667,
+                        "Shared Hit Blocks": 11550,
+                        "Shared Read Blocks": 4844,
+                        "Shared Dirtied Blocks": 0,
+                        "Shared Written Blocks": 0,
+                        "Local Hit Blocks": 0,
+                        "Local Read Blocks": 0,
+                        "Local Dirtied Blocks": 0,
+                        "Local Written Blocks": 0,
+                        "Temp Read Blocks": 0,
+                        "Temp Written Blocks": 0,
+                        "Workers": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "after_90_percent": {
+          "sql": "\n    SELECT batch_id::text,account_id::text,asset_code,outcome,checked_at,entry_count,\n      expected_available,actual_available,expected_reserved,actual_reserved,error_code,uuid::text\n    FROM exchange.balance_check_issues WHERE batch_id=CAST('429d7ba4a19eb1dc28054332e3b07522'::uuid AS uuid)\n    \n      AND (account_id,asset_code) > (CAST('e68d96fc-e6f5-16a6-a777-b354dfce8cdd'::uuid AS uuid),'QUOTE')\n    \n    ORDER BY account_id,asset_code LIMIT 51\n  ",
+          "median_ms": 15.034,
+          "execution_times_ms": [
+            15.312,
+            15.034,
+            14.767,
+            14.765,
+            15.271
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 21384.8,
+            "Total Cost": 21390.74,
+            "Plan Rows": 51,
+            "Plan Width": 154,
+            "Actual Startup Time": 13.691,
+            "Actual Total Time": 15.281,
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Disabled": false,
+            "Shared Hit Blocks": 13747,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Gather Merge",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 21384.8,
+                "Total Cost": 27534.81,
+                "Plan Rows": 52805,
+                "Plan Width": 154,
+                "Actual Startup Time": 13.69,
+                "Actual Total Time": 15.278,
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Disabled": false,
+                "Workers Planned": 2,
+                "Workers Launched": 2,
+                "Shared Hit Blocks": 13747,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Sort",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Startup Cost": 20384.78,
+                    "Total Cost": 20439.78,
+                    "Plan Rows": 22002,
+                    "Plan Width": 154,
+                    "Actual Startup Time": 12.724,
+                    "Actual Total Time": 12.726,
+                    "Actual Rows": 40.33,
+                    "Actual Loops": 3,
+                    "Disabled": false,
+                    "Sort Key": [
+                      "((account_id)::text)",
+                      "asset_code"
+                    ],
+                    "Sort Method": "top-N heapsort",
+                    "Sort Space Used": 45,
+                    "Sort Space Type": "Memory",
+                    "Shared Hit Blocks": 13747,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Workers": [
+                      {
+                        "Worker Number": 0,
+                        "Sort Method": "top-N heapsort",
+                        "Sort Space Used": 46,
+                        "Sort Space Type": "Memory"
+                      },
+                      {
+                        "Worker Number": 1,
+                        "Sort Method": "top-N heapsort",
+                        "Sort Space Used": 46,
+                        "Sort Space Type": "Memory"
+                      }
+                    ],
+                    "Plans": [
+                      {
+                        "Node Type": "Bitmap Heap Scan",
+                        "Parent Relationship": "Outer",
+                        "Parallel Aware": true,
+                        "Async Capable": false,
+                        "Relation Name": "balance_check_issues",
+                        "Alias": "balance_check_issues",
+                        "Startup Cost": 2541.68,
+                        "Total Cost": 19650.74,
+                        "Plan Rows": 22002,
+                        "Plan Width": 154,
+                        "Actual Startup Time": 2.698,
+                        "Actual Total Time": 9.869,
+                        "Actual Rows": 16666.67,
+                        "Actual Loops": 3,
+                        "Disabled": false,
+                        "Recheck Cond": "((batch_id = '429d7ba4-a19e-b1dc-2805-4332e3b07522'::uuid) AND (ROW(account_id, (asset_code)::text) > ROW('e68d96fc-e6f5-16a6-a777-b354dfce8cdd'::uuid, 'QUOTE'::text)))",
+                        "Rows Removed by Index Recheck": 0,
+                        "Exact Heap Blocks": 4441,
+                        "Lossy Heap Blocks": 0,
+                        "Shared Hit Blocks": 13731,
+                        "Shared Read Blocks": 0,
+                        "Shared Dirtied Blocks": 0,
+                        "Shared Written Blocks": 0,
+                        "Local Hit Blocks": 0,
+                        "Local Read Blocks": 0,
+                        "Local Dirtied Blocks": 0,
+                        "Local Written Blocks": 0,
+                        "Temp Read Blocks": 0,
+                        "Temp Written Blocks": 0,
+                        "Workers": [
+                          {
+                            "Worker Number": 0,
+                            "Exact Heap Blocks": 4382,
+                            "Lossy Heap Blocks": 0
+                          },
+                          {
+                            "Worker Number": 1,
+                            "Exact Heap Blocks": 4402,
+                            "Lossy Heap Blocks": 0
+                          }
+                        ],
+                        "Plans": [
+                          {
+                            "Node Type": "Bitmap Index Scan",
+                            "Parent Relationship": "Outer",
+                            "Parallel Aware": false,
+                            "Async Capable": false,
+                            "Index Name": "balance_check_issues_pkey",
+                            "Startup Cost": 0.0,
+                            "Total Cost": 2528.48,
+                            "Plan Rows": 52805,
+                            "Plan Width": 0,
+                            "Actual Startup Time": 2.459,
+                            "Actual Total Time": 2.459,
+                            "Actual Rows": 50000.0,
+                            "Actual Loops": 1,
+                            "Disabled": false,
+                            "Index Cond": "((batch_id = '429d7ba4-a19e-b1dc-2805-4332e3b07522'::uuid) AND (ROW(account_id, (asset_code)::text) > ROW('e68d96fc-e6f5-16a6-a777-b354dfce8cdd'::uuid, 'QUOTE'::text)))",
+                            "Index Searches": 1,
+                            "Shared Hit Blocks": 466,
+                            "Shared Read Blocks": 0,
+                            "Shared Dirtied Blocks": 0,
+                            "Shared Written Blocks": 0,
+                            "Local Hit Blocks": 0,
+                            "Local Read Blocks": 0,
+                            "Local Dirtied Blocks": 0,
+                            "Local Written Blocks": 0,
+                            "Temp Read Blocks": 0,
+                            "Temp Written Blocks": 0,
+                            "Workers": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "second_page": {
+          "sql": "\n    SELECT batch_id::text,account_id::text,asset_code,outcome,checked_at,entry_count,\n      expected_available,actual_available,expected_reserved,actual_reserved,error_code,uuid::text\n    FROM exchange.balance_check_issues WHERE batch_id=CAST('429d7ba4a19eb1dc28054332e3b07522'::uuid AS uuid)\n    \n      AND (account_id,asset_code) > (CAST('00052ce1-9a4e-4ced-a3d2-bf83d36593d1'::uuid AS uuid),'QUOTE')\n    \n    ORDER BY account_id,asset_code LIMIT 51\n  ",
+          "median_ms": 69.027,
+          "execution_times_ms": [
+            69.027,
+            67.853,
+            92.752,
+            68.069,
+            92.148
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 34768.9,
+            "Total Cost": 34774.84,
+            "Plan Rows": 51,
+            "Plan Width": 154,
+            "Actual Startup Time": 67.412,
+            "Actual Total Time": 68.982,
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Disabled": false,
+            "Shared Hit Blocks": 13805,
+            "Shared Read Blocks": 2605,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Gather Merge",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 34768.9,
+                "Total Cost": 93047.1,
+                "Plan Rows": 500386,
+                "Plan Width": 154,
+                "Actual Startup Time": 67.411,
+                "Actual Total Time": 68.974,
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Disabled": false,
+                "Workers Planned": 2,
+                "Workers Launched": 2,
+                "Shared Hit Blocks": 13805,
+                "Shared Read Blocks": 2605,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Sort",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Startup Cost": 33768.88,
+                    "Total Cost": 34290.11,
+                    "Plan Rows": 208494,
+                    "Plan Width": 154,
+                    "Actual Startup Time": 66.482,
+                    "Actual Total Time": 66.483,
+                    "Actual Rows": 39.67,
+                    "Actual Loops": 3,
+                    "Disabled": false,
+                    "Sort Key": [
+                      "((account_id)::text)",
+                      "asset_code"
+                    ],
+                    "Sort Method": "top-N heapsort",
+                    "Sort Space Used": 48,
+                    "Sort Space Type": "Memory",
+                    "Shared Hit Blocks": 13805,
+                    "Shared Read Blocks": 2605,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Workers": [
+                      {
+                        "Worker Number": 0,
+                        "Sort Method": "top-N heapsort",
+                        "Sort Space Used": 49,
+                        "Sort Space Type": "Memory"
+                      },
+                      {
+                        "Worker Number": 1,
+                        "Sort Method": "top-N heapsort",
+                        "Sort Space Used": 46,
+                        "Sort Space Type": "Memory"
+                      }
+                    ],
+                    "Plans": [
+                      {
+                        "Node Type": "Seq Scan",
+                        "Parent Relationship": "Outer",
+                        "Parallel Aware": true,
+                        "Async Capable": false,
+                        "Relation Name": "balance_check_issues",
+                        "Alias": "balance_check_issues",
+                        "Startup Cost": 0.0,
+                        "Total Cost": 26813.08,
+                        "Plan Rows": 208494,
+                        "Plan Width": 154,
+                        "Actual Startup Time": 0.008,
+                        "Actual Total Time": 39.926,
+                        "Actual Rows": 166650.0,
+                        "Actual Loops": 3,
+                        "Disabled": false,
+                        "Filter": "((batch_id = '429d7ba4-a19e-b1dc-2805-4332e3b07522'::uuid) AND (ROW(account_id, (asset_code)::text) > ROW('00052ce1-9a4e-4ced-a3d2-bf83d36593d1'::uuid, 'QUOTE'::text)))",
+                        "Rows Removed by Filter": 166683,
+                        "Shared Hit Blocks": 13789,
+                        "Shared Read Blocks": 2605,
+                        "Shared Dirtied Blocks": 0,
+                        "Shared Written Blocks": 0,
+                        "Local Hit Blocks": 0,
+                        "Local Read Blocks": 0,
+                        "Local Dirtied Blocks": 0,
+                        "Local Written Blocks": 0,
+                        "Temp Read Blocks": 0,
+                        "Temp Written Blocks": 0,
+                        "Workers": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "after_first_row": {
+          "sql": "\n    SELECT batch_id::text,account_id::text,asset_code,outcome,checked_at,entry_count,\n      expected_available,actual_available,expected_reserved,actual_reserved,error_code,uuid::text\n    FROM exchange.balance_check_issues WHERE batch_id=CAST('429d7ba4a19eb1dc28054332e3b07522'::uuid AS uuid)\n    \n      AND (account_id,asset_code) > (CAST('00000519-d89a-b32f-ac83-f8644a492ec7'::uuid AS uuid),'BASE')\n    \n    ORDER BY account_id,asset_code LIMIT 51\n  ",
+          "median_ms": 66.44,
+          "execution_times_ms": [
+            67.572,
+            66.44,
+            76.465,
+            66.434,
+            64.182
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 34818.57,
+            "Total Cost": 34824.51,
+            "Plan Rows": 51,
+            "Plan Width": 154,
+            "Actual Startup Time": 65.821,
+            "Actual Total Time": 67.546,
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Disabled": false,
+            "Shared Hit Blocks": 15482,
+            "Shared Read Blocks": 928,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Gather Merge",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 34818.57,
+                "Total Cost": 93383.74,
+                "Plan Rows": 502850,
+                "Plan Width": 154,
+                "Actual Startup Time": 65.82,
+                "Actual Total Time": 67.531,
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Disabled": false,
+                "Workers Planned": 2,
+                "Workers Launched": 2,
+                "Shared Hit Blocks": 15482,
+                "Shared Read Blocks": 928,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Sort",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Startup Cost": 33818.55,
+                    "Total Cost": 34342.35,
+                    "Plan Rows": 209521,
+                    "Plan Width": 154,
+                    "Actual Startup Time": 64.925,
+                    "Actual Total Time": 64.926,
+                    "Actual Rows": 40.67,
+                    "Actual Loops": 3,
+                    "Disabled": false,
+                    "Sort Key": [
+                      "((account_id)::text)",
+                      "asset_code"
+                    ],
+                    "Sort Method": "top-N heapsort",
+                    "Sort Space Used": 48,
+                    "Sort Space Type": "Memory",
+                    "Shared Hit Blocks": 15482,
+                    "Shared Read Blocks": 928,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Workers": [
+                      {
+                        "Worker Number": 0,
+                        "Sort Method": "top-N heapsort",
+                        "Sort Space Used": 46,
+                        "Sort Space Type": "Memory"
+                      },
+                      {
+                        "Worker Number": 1,
+                        "Sort Method": "top-N heapsort",
+                        "Sort Space Used": 46,
+                        "Sort Space Type": "Memory"
+                      }
+                    ],
+                    "Plans": [
+                      {
+                        "Node Type": "Seq Scan",
+                        "Parent Relationship": "Outer",
+                        "Parallel Aware": true,
+                        "Async Capable": false,
+                        "Relation Name": "balance_check_issues",
+                        "Alias": "balance_check_issues",
+                        "Startup Cost": 0.0,
+                        "Total Cost": 26828.48,
+                        "Plan Rows": 209521,
+                        "Plan Width": 154,
+                        "Actual Startup Time": 0.008,
+                        "Actual Total Time": 39.072,
+                        "Actual Rows": 166666.33,
+                        "Actual Loops": 3,
+                        "Disabled": false,
+                        "Filter": "((batch_id = '429d7ba4-a19e-b1dc-2805-4332e3b07522'::uuid) AND (ROW(account_id, (asset_code)::text) > ROW('00000519-d89a-b32f-ac83-f8644a492ec7'::uuid, 'BASE'::text)))",
+                        "Rows Removed by Filter": 166667,
+                        "Shared Hit Blocks": 15466,
+                        "Shared Read Blocks": 928,
+                        "Shared Dirtied Blocks": 0,
+                        "Shared Written Blocks": 0,
+                        "Local Hit Blocks": 0,
+                        "Local Read Blocks": 0,
+                        "Local Dirtied Blocks": 0,
+                        "Local Written Blocks": 0,
+                        "Temp Read Blocks": 0,
+                        "Temp Written Blocks": 0,
+                        "Workers": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "postgres": "PostgreSQL 18.1 (Debian 18.1-1.pgdg13+2) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "docker": {
+        "ServerVersion": "26.1.4",
+        "Architecture": "aarch64",
+        "NCPU": 12,
+        "MemTotal": 8221421568
+      },
+      "container_limits": {
+        "memory_bytes": 1073741824,
+        "cpus": 2
+      },
+      "resource": "batches",
+      "rows": 1000000,
+      "same_time": true,
+      "cursor_depth": 450000,
+      "samples": 5,
+      "warmup": 1,
+      "mapper_sha256": "a0ede70b8e641cee8758dcce36c3bd8ab4961b498e2c96344db654eadc0dff1e",
+      "seed_sha256": "4bba30b848e48cb38de1c44d02557d65c29880bce966b1c6146c47059070bbd6",
+      "migrations": {
+        "V1__initial_schema.sql": "dc348b6edff3446a487a68ea00851b206768952d84b703e9fa007761f5d753c3",
+        "V2__admin_read_permissions.sql": "40037b3bbe02578c1a6a6317faafa968245f2cfcbd8e0223d3e6567569315e0d",
+        "V3__admin_cancel_permissions.sql": "bbde66ae7b17ac0d1c63e47e3dceb690d121ddfb6e027793d3435d6943038759",
+        "V4__admin_market_permissions.sql": "6fc599c4f0fd73c78d9e6b9ff2bb185369d1ed8fe400529608908e5be41a6bd0",
+        "V5__admin_outbox_retry.sql": "054e4b727209f0900b25793a28d6eddc95310a019f6ab9d231ca6fa770af7921",
+        "V6__order_reconciliation.sql": "6317720e2dcabebf99b7202aff75093b69eefd23b4b387195c2fae803a9ccc24",
+        "V7__balance_reconciliation_runs.sql": "8eefbdcab2663c2d742a8a085d2edff27cd82e356e1907be488dfe299cba0f8e",
+        "V8__scheduled_balance_checks.sql": "38e883b44c129cf7e9dbe698cb07da8005b1bbf09df06eff62f8b87847394911",
+        "V9__balance_check_progress.sql": "2483dc21460c14f5a91bf403a74b2a1b7314446e2ea299e4b37771e44bf601c9",
+        "V10__balance_issue_notes.sql": "19c4b760756d581581475818f49cc0008735f0f08c80c1a3b70e460df4eb0e99"
+      },
+      "source_commit": "d275b6f7de4700a0650056a38189834ad7b0a46f",
+      "working_tree_changes": " M .github/workflows/verify.yml\n M dev/performance/history.py\n M src/main/resources/mappers/BalanceBatchMapper.xml\n M src/test/java/com/titanexchange/trading/BalanceBatchDatabaseTest.java\n?? dev/performance/batches.py\n?? dev/performance/issues.py\n?? dev/performance/seed-batches.sql\n?? dev/performance/seed-issues.sql\n",
+      "table_bytes": 234569728,
+      "target_rows": 500000,
+      "phase": "after_same_time",
+      "cases": {
+        "first_page": {
+          "sql": "\n    SELECT \n    id::text,status,started_at,completed_at,upper_account::text,upper_asset,\n    after_account::text,after_asset,checked_count,mismatch_count,error_count,root_uuid::text\n   FROM exchange.balance_check_batches\n    WHERE started_at >= timestamptz '2026-01-15 00:00:00+00' AND started_at < timestamptz '2026-02-15 00:00:00+00'\n    \n    \n    ORDER BY balance_check_batches.started_at,balance_check_batches.id LIMIT 51\n  ",
+          "median_ms": 0.128,
+          "execution_times_ms": [
+            0.139,
+            0.125,
+            0.134,
+            0.128,
+            0.125
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 0.42,
+            "Total Cost": 10.02,
+            "Plan Rows": 51,
+            "Plan Width": 310,
+            "Actual Startup Time": 0.026,
+            "Actual Total Time": 0.118,
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Disabled": false,
+            "Shared Hit Blocks": 54,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Index Scan",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Scan Direction": "Forward",
+                "Index Name": "idx_balance_batch_time",
+                "Relation Name": "balance_check_batches",
+                "Alias": "balance_check_batches",
+                "Startup Cost": 0.42,
+                "Total Cost": 94062.76,
+                "Plan Rows": 500200,
+                "Plan Width": 310,
+                "Actual Startup Time": 0.025,
+                "Actual Total Time": 0.116,
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Disabled": false,
+                "Index Cond": "((started_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (started_at < '2026-02-15 00:00:00+00'::timestamp with time zone))",
+                "Rows Removed by Index Recheck": 0,
+                "Index Searches": 1,
+                "Shared Hit Blocks": 54,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              }
+            ]
+          }
+        },
+        "after_90_percent": {
+          "sql": "\n    SELECT \n    id::text,status,started_at,completed_at,upper_account::text,upper_asset,\n    after_account::text,after_asset,checked_count,mismatch_count,error_count,root_uuid::text\n   FROM exchange.balance_check_batches\n    WHERE started_at >= timestamptz '2026-01-15 00:00:00+00' AND started_at < timestamptz '2026-02-15 00:00:00+00'\n    AND (started_at,id) > (timestamptz '2026-01-15T00:00:00+00:00',CAST('e63aea79-1297-9b72-e28b-b396be225a1e'::uuid AS uuid))\n    \n    ORDER BY balance_check_batches.started_at,balance_check_batches.id LIMIT 51\n  ",
+          "median_ms": 0.129,
+          "execution_times_ms": [
+            0.159,
+            0.125,
+            0.129,
+            0.127,
+            0.148
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 0.42,
+            "Total Cost": 28.4,
+            "Plan Rows": 51,
+            "Plan Width": 310,
+            "Actual Startup Time": 0.022,
+            "Actual Total Time": 0.134,
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Disabled": false,
+            "Shared Hit Blocks": 55,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Index Scan",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Scan Direction": "Forward",
+                "Index Name": "idx_balance_batch_time",
+                "Relation Name": "balance_check_batches",
+                "Alias": "balance_check_batches",
+                "Startup Cost": 0.42,
+                "Total Cost": 69199.14,
+                "Plan Rows": 126150,
+                "Plan Width": 310,
+                "Actual Startup Time": 0.022,
+                "Actual Total Time": 0.131,
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Disabled": false,
+                "Index Cond": "((started_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (started_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (ROW(started_at, id) > ROW('2026-01-15 00:00:00+00'::timestamp with time zone, 'e63aea79-1297-9b72-e28b-b396be225a1e'::uuid)))",
+                "Rows Removed by Index Recheck": 0,
+                "Index Searches": 1,
+                "Shared Hit Blocks": 55,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              }
+            ]
+          }
+        },
+        "second_page": {
+          "sql": "\n    SELECT \n    id::text,status,started_at,completed_at,upper_account::text,upper_asset,\n    after_account::text,after_asset,checked_count,mismatch_count,error_count,root_uuid::text\n   FROM exchange.balance_check_batches\n    WHERE started_at >= timestamptz '2026-01-15 00:00:00+00' AND started_at < timestamptz '2026-02-15 00:00:00+00'\n    AND (started_at,id) > (timestamptz '2026-01-15T00:00:00+00:00',CAST('00052f14-0f25-f5d1-45f8-2170b5ed9b71'::uuid AS uuid))\n    \n    ORDER BY balance_check_batches.started_at,balance_check_batches.id LIMIT 51\n  ",
+          "median_ms": 0.134,
+          "execution_times_ms": [
+            0.137,
+            0.134,
+            0.161,
+            0.124,
+            0.124
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 0.42,
+            "Total Cost": 28.4,
+            "Plan Rows": 51,
+            "Plan Width": 310,
+            "Actual Startup Time": 0.029,
+            "Actual Total Time": 0.116,
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Disabled": false,
+            "Shared Hit Blocks": 54,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Index Scan",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Scan Direction": "Forward",
+                "Index Name": "idx_balance_batch_time",
+                "Relation Name": "balance_check_batches",
+                "Alias": "balance_check_batches",
+                "Startup Cost": 0.42,
+                "Total Cost": 69199.14,
+                "Plan Rows": 126150,
+                "Plan Width": 310,
+                "Actual Startup Time": 0.029,
+                "Actual Total Time": 0.113,
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Disabled": false,
+                "Index Cond": "((started_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (started_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (ROW(started_at, id) > ROW('2026-01-15 00:00:00+00'::timestamp with time zone, '00052f14-0f25-f5d1-45f8-2170b5ed9b71'::uuid)))",
+                "Rows Removed by Index Recheck": 0,
+                "Index Searches": 1,
+                "Shared Hit Blocks": 54,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              }
+            ]
+          }
+        },
+        "after_first_row": {
+          "sql": "\n    SELECT \n    id::text,status,started_at,completed_at,upper_account::text,upper_asset,\n    after_account::text,after_asset,checked_count,mismatch_count,error_count,root_uuid::text\n   FROM exchange.balance_check_batches\n    WHERE started_at >= timestamptz '2026-01-15 00:00:00+00' AND started_at < timestamptz '2026-02-15 00:00:00+00'\n    AND (started_at,id) > (timestamptz '2026-01-15T00:00:00+00:00',CAST('00000ecd-eaf3-cd90-886b-7367592dc935'::uuid AS uuid))\n    \n    ORDER BY balance_check_batches.started_at,balance_check_batches.id LIMIT 51\n  ",
+          "median_ms": 0.131,
+          "execution_times_ms": [
+            0.208,
+            0.126,
+            0.138,
+            0.131,
+            0.124
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 0.42,
+            "Total Cost": 28.4,
+            "Plan Rows": 51,
+            "Plan Width": 310,
+            "Actual Startup Time": 0.029,
+            "Actual Total Time": 0.186,
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Disabled": false,
+            "Shared Hit Blocks": 54,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Index Scan",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Scan Direction": "Forward",
+                "Index Name": "idx_balance_batch_time",
+                "Relation Name": "balance_check_batches",
+                "Alias": "balance_check_batches",
+                "Startup Cost": 0.42,
+                "Total Cost": 69199.14,
+                "Plan Rows": 126150,
+                "Plan Width": 310,
+                "Actual Startup Time": 0.028,
+                "Actual Total Time": 0.182,
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Disabled": false,
+                "Index Cond": "((started_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (started_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (ROW(started_at, id) > ROW('2026-01-15 00:00:00+00'::timestamp with time zone, '00000ecd-eaf3-cd90-886b-7367592dc935'::uuid)))",
+                "Rows Removed by Index Recheck": 0,
+                "Index Searches": 1,
+                "Shared Hit Blocks": 54,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "postgres": "PostgreSQL 18.1 (Debian 18.1-1.pgdg13+2) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "docker": {
+        "ServerVersion": "26.1.4",
+        "Architecture": "aarch64",
+        "NCPU": 12,
+        "MemTotal": 8221421568
+      },
+      "container_limits": {
+        "memory_bytes": 1073741824,
+        "cpus": 2
+      },
+      "resource": "issues",
+      "rows": 1000000,
+      "same_time": false,
+      "cursor_depth": 450000,
+      "samples": 5,
+      "warmup": 1,
+      "mapper_sha256": "a0ede70b8e641cee8758dcce36c3bd8ab4961b498e2c96344db654eadc0dff1e",
+      "seed_sha256": "67cbebd648108585c6d152eef6c62849507e47caf6da938031b75bb279df9008",
+      "migrations": {
+        "V1__initial_schema.sql": "dc348b6edff3446a487a68ea00851b206768952d84b703e9fa007761f5d753c3",
+        "V2__admin_read_permissions.sql": "40037b3bbe02578c1a6a6317faafa968245f2cfcbd8e0223d3e6567569315e0d",
+        "V3__admin_cancel_permissions.sql": "bbde66ae7b17ac0d1c63e47e3dceb690d121ddfb6e027793d3435d6943038759",
+        "V4__admin_market_permissions.sql": "6fc599c4f0fd73c78d9e6b9ff2bb185369d1ed8fe400529608908e5be41a6bd0",
+        "V5__admin_outbox_retry.sql": "054e4b727209f0900b25793a28d6eddc95310a019f6ab9d231ca6fa770af7921",
+        "V6__order_reconciliation.sql": "6317720e2dcabebf99b7202aff75093b69eefd23b4b387195c2fae803a9ccc24",
+        "V7__balance_reconciliation_runs.sql": "8eefbdcab2663c2d742a8a085d2edff27cd82e356e1907be488dfe299cba0f8e",
+        "V8__scheduled_balance_checks.sql": "38e883b44c129cf7e9dbe698cb07da8005b1bbf09df06eff62f8b87847394911",
+        "V9__balance_check_progress.sql": "2483dc21460c14f5a91bf403a74b2a1b7314446e2ea299e4b37771e44bf601c9",
+        "V10__balance_issue_notes.sql": "19c4b760756d581581475818f49cc0008735f0f08c80c1a3b70e460df4eb0e99"
+      },
+      "source_commit": "d275b6f7de4700a0650056a38189834ad7b0a46f",
+      "working_tree_changes": " M .github/workflows/verify.yml\n M dev/performance/history.py\n M src/main/resources/mappers/BalanceBatchMapper.xml\n M src/test/java/com/titanexchange/trading/BalanceBatchDatabaseTest.java\n?? dev/performance/batches.py\n?? dev/performance/issues.py\n?? dev/performance/seed-batches.sql\n?? dev/performance/seed-issues.sql\n",
+      "table_bytes": 211935232,
+      "target_rows": 500000,
+      "phase": "after",
+      "cases": {
+        "first_page": {
+          "sql": "\n    SELECT batch_id::text,account_id::text,asset_code,outcome,checked_at,entry_count,\n      expected_available,actual_available,expected_reserved,actual_reserved,error_code,uuid::text\n    FROM exchange.balance_check_issues WHERE batch_id=CAST('429d7ba4a19eb1dc28054332e3b07522'::uuid AS uuid)\n    \n    ORDER BY balance_check_issues.account_id,balance_check_issues.asset_code LIMIT 51\n  ",
+          "median_ms": 0.119,
+          "execution_times_ms": [
+            0.124,
+            0.109,
+            0.119,
+            0.163,
+            0.109
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 0.42,
+            "Total Cost": 9.9,
+            "Plan Rows": 51,
+            "Plan Width": 170,
+            "Actual Startup Time": 0.016,
+            "Actual Total Time": 0.103,
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Disabled": false,
+            "Shared Hit Blocks": 29,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Index Scan",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Scan Direction": "Forward",
+                "Index Name": "balance_check_issues_pkey",
+                "Relation Name": "balance_check_issues",
+                "Alias": "balance_check_issues",
+                "Startup Cost": 0.42,
+                "Total Cost": 92637.51,
+                "Plan Rows": 498533,
+                "Plan Width": 170,
+                "Actual Startup Time": 0.015,
+                "Actual Total Time": 0.1,
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Disabled": false,
+                "Index Cond": "(batch_id = '429d7ba4-a19e-b1dc-2805-4332e3b07522'::uuid)",
+                "Rows Removed by Index Recheck": 0,
+                "Index Searches": 1,
+                "Shared Hit Blocks": 29,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              }
+            ]
+          }
+        },
+        "after_90_percent": {
+          "sql": "\n    SELECT batch_id::text,account_id::text,asset_code,outcome,checked_at,entry_count,\n      expected_available,actual_available,expected_reserved,actual_reserved,error_code,uuid::text\n    FROM exchange.balance_check_issues WHERE batch_id=CAST('429d7ba4a19eb1dc28054332e3b07522'::uuid AS uuid)\n    \n      AND (account_id,asset_code) > (CAST('e68d96fc-e6f5-16a6-a777-b354dfce8cdd'::uuid AS uuid),'QUOTE')\n    \n    ORDER BY balance_check_issues.account_id,balance_check_issues.asset_code LIMIT 51\n  ",
+          "median_ms": 0.127,
+          "execution_times_ms": [
+            0.123,
+            0.125,
+            0.128,
+            0.127,
+            0.14
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 0.42,
+            "Total Cost": 65.0,
+            "Plan Rows": 51,
+            "Plan Width": 170,
+            "Actual Startup Time": 0.022,
+            "Actual Total Time": 0.104,
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Disabled": false,
+            "Shared Hit Blocks": 30,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Index Scan",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Scan Direction": "Forward",
+                "Index Name": "balance_check_issues_pkey",
+                "Relation Name": "balance_check_issues",
+                "Alias": "balance_check_issues",
+                "Startup Cost": 0.42,
+                "Total Cost": 59970.77,
+                "Plan Rows": 47361,
+                "Plan Width": 170,
+                "Actual Startup Time": 0.021,
+                "Actual Total Time": 0.102,
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Disabled": false,
+                "Index Cond": "((batch_id = '429d7ba4-a19e-b1dc-2805-4332e3b07522'::uuid) AND (ROW(account_id, (asset_code)::text) > ROW('e68d96fc-e6f5-16a6-a777-b354dfce8cdd'::uuid, 'QUOTE'::text)))",
+                "Rows Removed by Index Recheck": 0,
+                "Index Searches": 1,
+                "Shared Hit Blocks": 30,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              }
+            ]
+          }
+        },
+        "second_page": {
+          "sql": "\n    SELECT batch_id::text,account_id::text,asset_code,outcome,checked_at,entry_count,\n      expected_available,actual_available,expected_reserved,actual_reserved,error_code,uuid::text\n    FROM exchange.balance_check_issues WHERE batch_id=CAST('429d7ba4a19eb1dc28054332e3b07522'::uuid AS uuid)\n    \n      AND (account_id,asset_code) > (CAST('00052ce1-9a4e-4ced-a3d2-bf83d36593d1'::uuid AS uuid),'QUOTE')\n    \n    ORDER BY balance_check_issues.account_id,balance_check_issues.asset_code LIMIT 51\n  ",
+          "median_ms": 0.136,
+          "execution_times_ms": [
+            0.127,
+            0.164,
+            0.137,
+            0.136,
+            0.127
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 0.42,
+            "Total Cost": 10.06,
+            "Plan Rows": 51,
+            "Plan Width": 170,
+            "Actual Startup Time": 0.016,
+            "Actual Total Time": 0.109,
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Disabled": false,
+            "Shared Hit Blocks": 31,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Index Scan",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Scan Direction": "Forward",
+                "Index Name": "balance_check_issues_pkey",
+                "Relation Name": "balance_check_issues",
+                "Alias": "balance_check_issues",
+                "Startup Cost": 0.42,
+                "Total Cost": 93695.0,
+                "Plan Rows": 496040,
+                "Plan Width": 170,
+                "Actual Startup Time": 0.015,
+                "Actual Total Time": 0.106,
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Disabled": false,
+                "Index Cond": "((batch_id = '429d7ba4-a19e-b1dc-2805-4332e3b07522'::uuid) AND (ROW(account_id, (asset_code)::text) > ROW('00052ce1-9a4e-4ced-a3d2-bf83d36593d1'::uuid, 'QUOTE'::text)))",
+                "Rows Removed by Index Recheck": 0,
+                "Index Searches": 1,
+                "Shared Hit Blocks": 31,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              }
+            ]
+          }
+        },
+        "after_first_row": {
+          "sql": "\n    SELECT batch_id::text,account_id::text,asset_code,outcome,checked_at,entry_count,\n      expected_available,actual_available,expected_reserved,actual_reserved,error_code,uuid::text\n    FROM exchange.balance_check_issues WHERE batch_id=CAST('429d7ba4a19eb1dc28054332e3b07522'::uuid AS uuid)\n    \n      AND (account_id,asset_code) > (CAST('00000519-d89a-b32f-ac83-f8644a492ec7'::uuid AS uuid),'BASE')\n    \n    ORDER BY balance_check_issues.account_id,balance_check_issues.asset_code LIMIT 51\n  ",
+          "median_ms": 0.116,
+          "execution_times_ms": [
+            0.116,
+            0.114,
+            0.113,
+            0.118,
+            0.119
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 0.42,
+            "Total Cost": 10.03,
+            "Plan Rows": 51,
+            "Plan Width": 170,
+            "Actual Startup Time": 0.015,
+            "Actual Total Time": 0.098,
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Disabled": false,
+            "Shared Hit Blocks": 29,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Index Scan",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Scan Direction": "Forward",
+                "Index Name": "balance_check_issues_pkey",
+                "Relation Name": "balance_check_issues",
+                "Alias": "balance_check_issues",
+                "Startup Cost": 0.42,
+                "Total Cost": 93878.1,
+                "Plan Rows": 498483,
+                "Plan Width": 170,
+                "Actual Startup Time": 0.014,
+                "Actual Total Time": 0.095,
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Disabled": false,
+                "Index Cond": "((batch_id = '429d7ba4-a19e-b1dc-2805-4332e3b07522'::uuid) AND (ROW(account_id, (asset_code)::text) > ROW('00000519-d89a-b32f-ac83-f8644a492ec7'::uuid, 'BASE'::text)))",
+                "Rows Removed by Index Recheck": 0,
+                "Index Searches": 1,
+                "Shared Hit Blocks": 29,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "postgres": "PostgreSQL 18.1 (Debian 18.1-1.pgdg13+2) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+      "docker": {
+        "ServerVersion": "26.1.4",
+        "Architecture": "aarch64",
+        "NCPU": 12,
+        "MemTotal": 8221421568
+      },
+      "container_limits": {
+        "memory_bytes": 1073741824,
+        "cpus": 2
+      },
+      "resource": "batches",
+      "rows": 1000000,
+      "same_time": false,
+      "cursor_depth": 450000,
+      "samples": 5,
+      "warmup": 1,
+      "mapper_sha256": "a0ede70b8e641cee8758dcce36c3bd8ab4961b498e2c96344db654eadc0dff1e",
+      "seed_sha256": "4bba30b848e48cb38de1c44d02557d65c29880bce966b1c6146c47059070bbd6",
+      "migrations": {
+        "V1__initial_schema.sql": "dc348b6edff3446a487a68ea00851b206768952d84b703e9fa007761f5d753c3",
+        "V2__admin_read_permissions.sql": "40037b3bbe02578c1a6a6317faafa968245f2cfcbd8e0223d3e6567569315e0d",
+        "V3__admin_cancel_permissions.sql": "bbde66ae7b17ac0d1c63e47e3dceb690d121ddfb6e027793d3435d6943038759",
+        "V4__admin_market_permissions.sql": "6fc599c4f0fd73c78d9e6b9ff2bb185369d1ed8fe400529608908e5be41a6bd0",
+        "V5__admin_outbox_retry.sql": "054e4b727209f0900b25793a28d6eddc95310a019f6ab9d231ca6fa770af7921",
+        "V6__order_reconciliation.sql": "6317720e2dcabebf99b7202aff75093b69eefd23b4b387195c2fae803a9ccc24",
+        "V7__balance_reconciliation_runs.sql": "8eefbdcab2663c2d742a8a085d2edff27cd82e356e1907be488dfe299cba0f8e",
+        "V8__scheduled_balance_checks.sql": "38e883b44c129cf7e9dbe698cb07da8005b1bbf09df06eff62f8b87847394911",
+        "V9__balance_check_progress.sql": "2483dc21460c14f5a91bf403a74b2a1b7314446e2ea299e4b37771e44bf601c9",
+        "V10__balance_issue_notes.sql": "19c4b760756d581581475818f49cc0008735f0f08c80c1a3b70e460df4eb0e99"
+      },
+      "source_commit": "d275b6f7de4700a0650056a38189834ad7b0a46f",
+      "working_tree_changes": " M .github/workflows/verify.yml\n M README.md\n M dev/performance/README.md\n M dev/performance/history.py\n M src/main/resources/mappers/BalanceBatchMapper.xml\n M src/test/java/com/titanexchange/trading/BalanceBatchDatabaseTest.java\n?? dev/performance/batches.py\n?? dev/performance/issues.py\n?? dev/performance/seed-batches.sql\n?? dev/performance/seed-issues.sql\n",
+      "table_bytes": 271523840,
+      "target_rows": 500000,
+      "phase": "after_distributed",
+      "cases": {
+        "first_page": {
+          "sql": "\n    SELECT \n    id::text,status,started_at,completed_at,upper_account::text,upper_asset,\n    after_account::text,after_asset,checked_count,mismatch_count,error_count,root_uuid::text\n   FROM exchange.balance_check_batches\n    WHERE started_at >= timestamptz '2026-01-15 00:00:00+00' AND started_at < timestamptz '2026-02-15 00:00:00+00'\n    \n    \n    ORDER BY balance_check_batches.started_at,balance_check_batches.id LIMIT 51\n  ",
+          "median_ms": 0.044,
+          "execution_times_ms": [
+            0.044,
+            0.045,
+            0.043,
+            0.045,
+            0.044
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 0.42,
+            "Total Cost": 10.16,
+            "Plan Rows": 51,
+            "Plan Width": 310,
+            "Actual Startup Time": 0.018,
+            "Actual Total Time": 0.03,
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Disabled": false,
+            "Shared Hit Blocks": 6,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Index Scan",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Scan Direction": "Forward",
+                "Index Name": "idx_balance_batch_time",
+                "Relation Name": "balance_check_batches",
+                "Alias": "balance_check_batches",
+                "Startup Cost": 0.42,
+                "Total Cost": 96458.18,
+                "Plan Rows": 505347,
+                "Plan Width": 310,
+                "Actual Startup Time": 0.017,
+                "Actual Total Time": 0.028,
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Disabled": false,
+                "Index Cond": "((started_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (started_at < '2026-02-15 00:00:00+00'::timestamp with time zone))",
+                "Rows Removed by Index Recheck": 0,
+                "Index Searches": 1,
+                "Shared Hit Blocks": 6,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              }
+            ]
+          }
+        },
+        "after_90_percent": {
+          "sql": "\n    SELECT \n    id::text,status,started_at,completed_at,upper_account::text,upper_asset,\n    after_account::text,after_asset,checked_count,mismatch_count,error_count,root_uuid::text\n   FROM exchange.balance_check_batches\n    WHERE started_at >= timestamptz '2026-01-15 00:00:00+00' AND started_at < timestamptz '2026-02-15 00:00:00+00'\n    AND (started_at,id) > (timestamptz '2026-02-10T23:59:34.08+00:00',CAST('83b64508-976d-78ce-d778-b88bf12f8b8c'::uuid AS uuid))\n    \n    ORDER BY balance_check_batches.started_at,balance_check_batches.id LIMIT 51\n  ",
+          "median_ms": 0.051,
+          "execution_times_ms": [
+            0.07,
+            0.051,
+            0.05,
+            0.05,
+            0.056
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 0.42,
+            "Total Cost": 24.52,
+            "Plan Rows": 51,
+            "Plan Width": 310,
+            "Actual Startup Time": 0.02,
+            "Actual Total Time": 0.035,
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Disabled": false,
+            "Shared Hit Blocks": 6,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Index Scan",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Scan Direction": "Forward",
+                "Index Name": "idx_balance_batch_time",
+                "Relation Name": "balance_check_batches",
+                "Alias": "balance_check_batches",
+                "Startup Cost": 0.42,
+                "Total Cost": 71514.85,
+                "Plan Rows": 151363,
+                "Plan Width": 310,
+                "Actual Startup Time": 0.019,
+                "Actual Total Time": 0.032,
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Disabled": false,
+                "Index Cond": "((started_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (started_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (ROW(started_at, id) > ROW('2026-02-10 23:59:34.08+00'::timestamp with time zone, '83b64508-976d-78ce-d778-b88bf12f8b8c'::uuid)))",
+                "Rows Removed by Index Recheck": 0,
+                "Index Searches": 1,
+                "Shared Hit Blocks": 6,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              }
+            ]
+          }
+        },
+        "second_page": {
+          "sql": "\n    SELECT \n    id::text,status,started_at,completed_at,upper_account::text,upper_asset,\n    after_account::text,after_asset,checked_count,mismatch_count,error_count,root_uuid::text\n   FROM exchange.balance_check_batches\n    WHERE started_at >= timestamptz '2026-01-15 00:00:00+00' AND started_at < timestamptz '2026-02-15 00:00:00+00'\n    AND (started_at,id) > (timestamptz '2026-01-15T00:03:53.28+00:00',CAST('9f8a9436-5805-f581-a780-1974b5d85e4f'::uuid AS uuid))\n    \n    ORDER BY balance_check_batches.started_at,balance_check_batches.id LIMIT 51\n  ",
+          "median_ms": 0.052,
+          "execution_times_ms": [
+            0.053,
+            0.061,
+            0.05,
+            0.052,
+            0.051
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 0.42,
+            "Total Cost": 12.26,
+            "Plan Rows": 51,
+            "Plan Width": 310,
+            "Actual Startup Time": 0.024,
+            "Actual Total Time": 0.034,
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Disabled": false,
+            "Shared Hit Blocks": 11,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Index Scan",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Scan Direction": "Forward",
+                "Index Name": "idx_balance_batch_time",
+                "Relation Name": "balance_check_batches",
+                "Alias": "balance_check_batches",
+                "Startup Cost": 0.42,
+                "Total Cost": 88568.41,
+                "Plan Rows": 381718,
+                "Plan Width": 310,
+                "Actual Startup Time": 0.023,
+                "Actual Total Time": 0.031,
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Disabled": false,
+                "Index Cond": "((started_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (started_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (ROW(started_at, id) > ROW('2026-01-15 00:03:53.28+00'::timestamp with time zone, '9f8a9436-5805-f581-a780-1974b5d85e4f'::uuid)))",
+                "Rows Removed by Index Recheck": 0,
+                "Index Searches": 1,
+                "Shared Hit Blocks": 11,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              }
+            ]
+          }
+        },
+        "after_first_row": {
+          "sql": "\n    SELECT \n    id::text,status,started_at,completed_at,upper_account::text,upper_asset,\n    after_account::text,after_asset,checked_count,mismatch_count,error_count,root_uuid::text\n   FROM exchange.balance_check_batches\n    WHERE started_at >= timestamptz '2026-01-15 00:00:00+00' AND started_at < timestamptz '2026-02-15 00:00:00+00'\n    AND (started_at,id) > (timestamptz '2026-01-15T00:00:00+00:00',CAST('9ac642c9-ab9d-6b4a-f6c6-b67f3177c50f'::uuid AS uuid))\n    \n    ORDER BY balance_check_batches.started_at,balance_check_batches.id LIMIT 51\n  ",
+          "median_ms": 0.054,
+          "execution_times_ms": [
+            0.054,
+            0.049,
+            0.054,
+            0.071,
+            0.053
+          ],
+          "representative_plan": {
+            "Node Type": "Limit",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 0.42,
+            "Total Cost": 12.26,
+            "Plan Rows": 51,
+            "Plan Width": 310,
+            "Actual Startup Time": 0.02,
+            "Actual Total Time": 0.035,
+            "Actual Rows": 51.0,
+            "Actual Loops": 1,
+            "Disabled": false,
+            "Shared Hit Blocks": 6,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Index Scan",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Scan Direction": "Forward",
+                "Index Name": "idx_balance_batch_time",
+                "Relation Name": "balance_check_batches",
+                "Alias": "balance_check_batches",
+                "Startup Cost": 0.42,
+                "Total Cost": 88569.64,
+                "Plan Rows": 381745,
+                "Plan Width": 310,
+                "Actual Startup Time": 0.019,
+                "Actual Total Time": 0.032,
+                "Actual Rows": 51.0,
+                "Actual Loops": 1,
+                "Disabled": false,
+                "Index Cond": "((started_at >= '2026-01-15 00:00:00+00'::timestamp with time zone) AND (started_at < '2026-02-15 00:00:00+00'::timestamp with time zone) AND (ROW(started_at, id) > ROW('2026-01-15 00:00:00+00'::timestamp with time zone, '9ac642c9-ab9d-6b4a-f6c6-b67f3177c50f'::uuid)))",
+                "Rows Removed by Index Recheck": 0,
+                "Index Searches": 1,
+                "Shared Hit Blocks": 6,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
