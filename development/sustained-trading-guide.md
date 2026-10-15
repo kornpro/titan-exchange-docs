@@ -88,3 +88,11 @@ Java 25.0.3, PostgreSQL 16.14, aarch64, JVM 최대 힙 512MiB 환경입니다. �
 큐 2에서는 한 클라이언트가 체결 58건, 다른 클라이언트가 657건을 처리했습니다. 완료 건수와 최대 지연의 편차가 커서 p99만으로 공정성이나 고객 경험을 판단할 수 없습니다. 이 실험에서 작은 큐의 명령 처리량이 높았다는 이유로 운영 큐를 줄이지 않습니다. 큐 100에서도 운영 지연 목표를 충족했다고 판정하지 않습니다.
 
 원본 보고서: [큐 2](measurements/sustained-2026-10-15-queue-2.txt), [큐 100](measurements/sustained-2026-10-15-queue-100.txt). 로컬 두 시나리오 모두 정합성 검증을 통과했습니다. 클라이언트가 받을 수 있는 처리 기회의 균등성은 보장하지 않으며 별도 관찰 항목입니다.
+
+## 자동 검증 결과
+
+최종 소스 `18c047f`의 [전체 CI](https://github.com/kornpro/titan-exchange/actions/runs/38683410506)는 6분 19초에 통과했습니다. 일반 빌드·테스트, 7종 조회 측정, DB 강제 종료·복구, 별도 지속 부하 테스트 2개를 포함합니다. 저장된 XML에서도 부하 테스트 2개 모두 실패·오류·건너뜀 없이 통과했음을 확인했습니다.
+
+CI 환경 측정은 [큐 2](measurements/sustained-ci-2026-10-15-queue-2.txt), [큐 100](measurements/sustained-ci-2026-10-15-queue-100.txt)에 별도로 보존합니다. GitHub 실행의 `sustained-trading-reports` artifact에도 보고서와 테스트 결과가 있습니다. 환경이 다르므로 로컬 수치와 합쳐 평균을 내지 않습니다.
+
+빌드 설정을 추가한 `221973b`의 [인증 통합 실습](https://github.com/kornpro/titan-exchange/actions/runs/38683373097)도 6분에 통과했습니다. 이후 `18c047f`는 테스트의 검증 조건만 변경했으며 애플리케이션·인증 설정 변경은 없습니다.
