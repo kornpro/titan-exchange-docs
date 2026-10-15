@@ -1,0 +1,29 @@
+{
+  "image": "postgres:18.1",
+  "postgres": "PostgreSQL 18.1 (Debian 18.1-1.pgdg13+2) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "result": "passed",
+  "method": "pg_dump custom / pg_restore single transaction",
+  "source_stopped_before_restore": true,
+  "tables": 32,
+  "sequences": 1,
+  "dump_bytes": 172569,
+  "dump_sha256": "0368c7dcc4f6ea0af172d9df488176ba8109f9655e2db47fe8d336090b5d1133",
+  "backup_seconds": 0.08665637500000045,
+  "restore_seconds": 0.12736537500000011,
+  "source_commit": "18c047f906f11a0b0040ea06b15ffc310d1d2db6",
+  "working_tree_changes": "M .github/workflows/verify.yml\n M README.md\n M build.gradle\n M dev/recovery/README.md\n?? dev/recovery/backup_restore.py\n?? src/test/java/com/titanexchange/trading/BackupRestoreTest.java",
+  "implemented_commit": "8230871",
+  "scope": "Small quiescent synthetic PostgreSQL 18.1 logical backup restored to a new container; timings exclude provisioning and application validation.",
+  "seed_test": {
+    "tests": "1",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0"
+  },
+  "verify_test": {
+    "tests": "1",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0"
+  }
+}

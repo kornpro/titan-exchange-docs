@@ -41,3 +41,7 @@ TRADING_RESPONSE_WAIT_MILLIS의 기본값은 2000ms이고 최대 10000ms입니�
 ## Outbox 활성화와 실패 확인
 
 OUTBOX_ENABLED=true, OUTBOX_ORDER_RESULT_URL(HTTPS), 선택적 OUTBOX_BEARER_TOKEN, OUTBOX_WORKERS(기본 2)를 설정합니다. 활성화 전 누적 PENDING 작업과 수신 서버의 Idempotency-Key 계약을 확인합니다. UNKNOWN은 수신 실패의 증명이 아닙니다. 최종 FAILED 재처리 전에 delivery_key로 수신 결과를 대사합니다. 시도 기록과 lease 소유권을 임의로 지우지 않습니다. [발송·복구 상세](../development/outbox-guide.md).
+
+## 백업 복원 실습
+
+[백업·복원 검증](../development/backup-restore-guide.md)은 도구가 만든 합성 DB에만 실행합니다. 원본의 쓰기를 멈춘 뒤 논리 백업을 새 DB로 복원하고 전체 테이블·시퀀스 비교와 거래 재개를 확인합니다. 운영 DB에 직접 실행하는 복구 명령이 아닙니다. 운영에서는 백업 시점 이후의 거래·외부 발송·지갑 상태를 대조하고 역할·권한, RPO/RTO, WAL/PITR과 서비스 재개 절차를 별도로 확정해야 합니다.
