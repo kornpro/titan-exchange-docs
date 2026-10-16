@@ -169,3 +169,7 @@ admin_outbox_retries에 관리자별 요청 ID와 확정 결과를 보존합니�
 새 스키마 없이 기존 SYSTEM 실행 주체, TEST_FUNDING 계정·명령·원장 유형을 사용합니다. `dev/opening-ledger.sql`은 고정 초기 자금으로 기존 잔고와 원장 차이를 설명할 수 있을 때만 원장을 보완하고, 고객 잔고는 변경하지 않습니다. 계정·자산별 전체 원장 집계는 기존 `idx_ledger_entries_account_page`를 활용하는 조건으로 조회합니다. 과거 파티션이 모두 연결·보관되어 있어야 하며, 요약 기준점이나 아카이브 연계는 아직 구현하지 않았습니다. [개시 원장과 잔고 대사 안내](../development/balance-reconciliation-guide.md)를 참고하세요.
 
 정기 점검은 `balance_check_batches`와 `balance_check_issues`에서 회차·진행 위치·불일치·실패 증거를 보존합니다. [실행 및 실패 처리](../development/scheduled-balance-check-guide.md)를 참고합니다.
+
+## 입출금 확장 설계 (미적용)
+
+[7개 추가 테이블과 기존 제약 변경](deposit-withdrawal-design.md)을 설계했습니다. 현재 32개 테이블에는 아직 포함되지 않습니다. 외부 이동 반대 계정, 기존 원장 유형, 주문+출금 예약 대사, 고객/관리자 권한을 함께 변경해야 합니다. 실행 SQL과 테스트를 추가한 후 현재 스키마 현황을 갱신합니다.
