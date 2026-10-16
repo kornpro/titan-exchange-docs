@@ -1,6 +1,6 @@
 # 입출금 DB 상세 설계
 
-상태: 구현 전 설계. 현재 운영 스키마는 V1~V11의 32개 테이블이며 이 문서의 7개 테이블과 기존 제약 변경은 아직 적용하지 않았다. 기존 migration을 고치지 않고 후속 migration으로 추가한다. 업무 예제는 [입출금 흐름](../business/deposit-withdrawal-flow.md)을 먼저 읽는다.
+상태: V12에 7개 테이블과 기존 원장 제약을 구현했다. 예약 대사는 주문+출금 합계로 변경했다. 아래 API·작업자·전이 서비스는 후속 구현이다. [저장 기반 구현 안내](../development/transfer-foundation-guide.md)와 [업무 흐름](../business/deposit-withdrawal-flow.md)을 함께 읽는다.
 
 ## 공통 규칙
 
@@ -100,6 +100,8 @@ CREDITED/REVIEW_REQUIRED는 credit_command_id가 필수다. DETECTED/HELD는 반
 
 미종결 상태의 reserved_amount는 amount+fee, 종결 상태는 0이어야 한다. completed_at도 종결 여부와 일치한다. BROADCAST/CONFIRMED는 provider_transaction_id 필수다. first version은 출금 한 건당 외부 거래 한 건이며 (network_code,provider_transaction_id)는 NULL 제외 UNIQUE다. 외부 묶음 전송은 후속이다. lease_owner와 lease_until은 함께 NULL 또는 함께 존재한다.
 
+V12에서는 (account_id,asset_code)가 balances를 참조하도록 FK를 추가했다. 출금 상태를 만들기 전에 잔고 행이 존재해야 한다.
+
 계정 상태 ACTIVE, 본인 소유, 허용 자산·네트워크, 주소 형식, 최소/최대 수령량과 잔고를 신청 명령에서 검증한다. TRADING_BLOCKED 상태에서는 신규 출금도 차단하는 보수적인 초기 정책을 택하며 기존 출금의 조회·취소·복구는 허용한다. 실제 출금 제한 상태는 별도 정책 확정 후 분리한다.
 
 ## 6. withdrawal_attempts — HTTP 실행별 기록
@@ -179,4 +181,4 @@ COUNT/OFFSET, 목록에서 큰 본문 조인, 임의 정렬 문자열을 사용�
 11. 고객 간 조회·취소 차단, 관리자 권한·CSRF 확인, 주소·토큰 로그 노출 없음.
 12. 100만 건 조회 측정, 동률 시각·기간 경계·깊은 커서 검증, 중단 상태 재처리와 학습용 결과 설명.
 
-이번 단계에서는 설계 문서만 추가한다. 실제 migration·API·작업자·관리자 화면·모의 지갑은 위 순서에 따라 후속 구현한다.
+V12 migration과 원장·예약 호환성은 구현했다. API·작업자·관리자 화면·모의 지갑과 상태 전이 서비스는 위 순서에 따라 후속 구현한다.

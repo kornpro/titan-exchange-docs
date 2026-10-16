@@ -430,3 +430,126 @@ V5에서 추가한 관리자 재시도 결과입니다. PK는 `(admin_id,request
 | sent_at | TIMESTAMPTZ NULL | 수신 서버 2xx 응답 후 완료 기록 시각 |
 | next_attempt_at | TIMESTAMPTZ | 다음 확보 가능 시각, 확보 후 60초 뒤로 변경 |
 | attempt_count | INTEGER | 확보한 시도 번호, 오래된 시도의 완료 차단에 사용 |
+
+## V12 입출금 저장 기반
+
+아래는 테스트 DB에 적용한 실제 컬럼입니다. 상태 전이 서비스는 후속 구현입니다.
+
+### transfer_networks
+
+| 컬럼 | 타입 | NULL 허용 | 의미 |
+|---|---|---|---|
+| code | character varying(32) | 아니오 | 네트워크 코드 |
+| enabled | boolean | 아니오 | 신규 접수 허용 |
+| created_at | timestamp with time zone | 아니오 | 생성 시각 |
+
+### asset_transfer_rules
+
+| 컬럼 | 타입 | NULL 허용 | 의미 |
+|---|---|---|---|
+| asset_code | character varying(20) | 아니오 | 자산 코드 |
+| network_code | character varying(32) | 아니오 | 네트워크 코드 |
+| version | integer | 아니오 | 불변 규칙 버전 |
+| deposit_confirmations | integer | 아니오 | 입금 확인 횟수 기준 |
+| withdrawal_confirmations | integer | 아니오 | 출금 확인 횟수 기준 |
+| minimum_withdrawal | exchange.decimal_amount | 아니오 | 최소 수령량 |
+| maximum_withdrawal | exchange.decimal_amount | 아니오 | 최대 수령량 |
+| withdrawal_fee | exchange.decimal_amount | 아니오 | 고객 출금 수수료 |
+| created_at | timestamp with time zone | 아니오 | 생성 시각 |
+
+### deposit_addresses
+
+| 컬럼 | 타입 | NULL 허용 | 의미 |
+|---|---|---|---|
+| id | uuid | 아니오 | 행 식별자 |
+| account_id | uuid | 아니오 | 고객 계정 |
+| asset_code | character varying(20) | 아니오 | 자산 코드 |
+| network_code | character varying(32) | 아니오 | 네트워크 코드 |
+| address | character varying(256) | 아니오 | 정규화된 주소 |
+| memo | character varying(128) | 아니오 | 메모, 없음은 빈 문자열 |
+| enabled | boolean | 아니오 | 신규 접수 허용 |
+| created_at | timestamp with time zone | 아니오 | 생성 시각 |
+
+### deposits
+
+| 컬럼 | 타입 | NULL 허용 | 의미 |
+|---|---|---|---|
+| id | uuid | 아니오 | 행 식별자 |
+| network_code | character varying(32) | 아니오 | 네트워크 코드 |
+| asset_code | character varying(20) | 아니오 | 자산 코드 |
+| transaction_hash | character varying(256) | 아니오 | 외부 거래 해시 |
+| event_index | bigint | 아니오 | 거래 내 이벤트 위치 |
+| address | character varying(256) | 아니오 | 정규화된 주소 |
+| memo | character varying(128) | 아니오 | 메모, 없음은 빈 문자열 |
+| deposit_address_id | uuid | 예 | 배정 입금 주소 |
+| account_id | uuid | 예 | 고객 계정 |
+| rule_version | integer | 예 | 적용 규칙 버전 |
+| amount | exchange.decimal_amount | 아니오 | 입금량 또는 외부 수령량 |
+| confirmations | integer | 아니오 | 최근 확인 횟수 |
+| block_reference | character varying(256) | 예 | 최근 모의 블록 ID |
+| status | character varying(24) | 아니오 | 업무 상태, 허용 값은 SQL CHECK 참조 |
+| reason_code | character varying(64) | 예 | 정해진 업무 사유 코드 |
+| credit_command_id | uuid | 예 | 입금 반영 명령 |
+| root_uuid | uuid | 아니오 | 최초 업무 흐름 UUID |
+| parent_uuid | uuid | 아니오 | 생산자 실행 UUID |
+| created_at | timestamp with time zone | 아니오 | 생성 시각 |
+| updated_at | timestamp with time zone | 아니오 | 최근 변경 시각 |
+
+### withdrawals
+
+| 컬럼 | 타입 | NULL 허용 | 의미 |
+|---|---|---|---|
+| id | uuid | 아니오 | 행 식별자 |
+| account_id | uuid | 아니오 | 고객 계정 |
+| asset_code | character varying(20) | 아니오 | 자산 코드 |
+| network_code | character varying(32) | 아니오 | 네트워크 코드 |
+| rule_version | integer | 아니오 | 적용 규칙 버전 |
+| address | character varying(256) | 아니오 | 정규화된 주소 |
+| memo | character varying(128) | 아니오 | 메모, 없음은 빈 문자열 |
+| amount | exchange.decimal_amount | 아니오 | 입금량 또는 외부 수령량 |
+| fee | exchange.decimal_amount | 아니오 | 고객 수수료 스냅샷 |
+| reserved_amount | exchange.decimal_amount | 아니오 | 현재 출금 예약금 |
+| status | character varying(24) | 아니오 | 업무 상태, 허용 값은 SQL CHECK 참조 |
+| request_command_id | uuid | 아니오 | 최초 출금 신청 명령 |
+| last_command_id | uuid | 아니오 | 최근 상태 변경 명령 |
+| transfer_key | uuid | 아니오 | 전 기간 외부 전송 중복 방지 키 |
+| provider_transaction_id | character varying(256) | 예 | 외부 거래 ID |
+| attempt_count | integer | 아니오 | 확보 시도 번호 |
+| lease_owner | uuid | 예 | 현재 작업 소유자 |
+| lease_until | timestamp with time zone | 예 | 작업 확보 만료 |
+| next_check_at | timestamp with time zone | 아니오 | 다음 전송·조회 후보 시각 |
+| root_uuid | uuid | 아니오 | 최초 업무 흐름 UUID |
+| parent_uuid | uuid | 아니오 | 생산자 실행 UUID |
+| created_at | timestamp with time zone | 아니오 | 생성 시각 |
+| updated_at | timestamp with time zone | 아니오 | 최근 변경 시각 |
+| completed_at | timestamp with time zone | 예 | 종결 또는 시도 완료 시각 |
+
+### withdrawal_attempts
+
+| 컬럼 | 타입 | NULL 허용 | 의미 |
+|---|---|---|---|
+| id | uuid | 아니오 | 행 식별자 |
+| withdrawal_id | uuid | 아니오 | 관련 출금 ID |
+| attempt_number | integer | 아니오 | 전송·조회 시도 번호 |
+| operation | character varying(16) | 아니오 | SEND 또는 LOOKUP |
+| root_uuid | uuid | 아니오 | 최초 업무 흐름 UUID |
+| parent_uuid | uuid | 아니오 | 생산자 실행 UUID |
+| started_at | timestamp with time zone | 아니오 | 시도 시작 시각 |
+| completed_at | timestamp with time zone | 예 | 종결 또는 시도 완료 시각 |
+| outcome | character varying(16) | 아니오 | 시도 결과, UNKNOWN은 실패 확정 아님 |
+| http_status | smallint | 예 | HTTP 응답 코드 |
+| error_code | character varying(64) | 예 | 정해진 오류 코드 |
+| provider_transaction_id | character varying(256) | 예 | 외부 거래 ID |
+
+### transfer_events
+
+| 컬럼 | 타입 | NULL 허용 | 의미 |
+|---|---|---|---|
+| id | uuid | 아니오 | 행 식별자 |
+| deposit_id | uuid | 예 | 관련 입금 ID |
+| withdrawal_id | uuid | 예 | 관련 출금 ID |
+| command_id | uuid | 아니오 | 전이를 확정한 명령 |
+| from_status | character varying(24) | 예 | 이전 상태 |
+| to_status | character varying(24) | 아니오 | 확정 상태 |
+| reason_code | character varying(64) | 아니오 | 정해진 업무 사유 코드 |
+| occurred_at | timestamp with time zone | 아니오 | 명령 기준 시각 |

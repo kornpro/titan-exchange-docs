@@ -42,6 +42,16 @@ erDiagram
     admins o|--o{ admin_audit_logs : performs
     commands o|--o{ admin_audit_logs : tracks
     markets ||--o{ market_daily_stats : aggregates
+    transfer_networks ||--o{ asset_transfer_rules : configures
+    assets ||--o{ asset_transfer_rules : defines
+    accounts ||--o{ deposit_addresses : owns
+    deposit_addresses o|--o{ deposits : receives
+    asset_transfer_rules ||--o{ withdrawals : governs
+    accounts ||--o{ withdrawals : requests
+    withdrawals ||--o{ withdrawal_attempts : attempts
+    deposits o|--o{ transfer_events : records
+    withdrawals o|--o{ transfer_events : records
+    commands ||--o| transfer_events : commits
     operational_alerts {
         uuid id PK
         string kind

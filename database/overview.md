@@ -4,7 +4,7 @@
 
 스키마 초안과 검증 SQL에 이어 Flyway 적용과 MyBatis 시장 목록 조회, 내부 주문 정산의 원장·잔고·Outbox 원자적 저장을 구현했다. Java 거래 엔진, 개발용 OIDC 로그인과 로컬 Kibana 연결을 구현했다. 운영 인증 공급자와 운영 DB 권한 분리는 별도 구성해야 한다. 실제 인증 공급자가 결정되기 전에는 비밀번호·OTP·세션 영속화 테이블을 임의로 추가하지 않는다.
 
-현재 스키마는 V1~V11 마이그레이션의 32개 테이블·250개 컬럼입니다. 수동 잔고 대사의 저장 이력은 `balance_reconciliation_runs`에서 관리합니다. 운영 경보는 `operational_alerts`에서 관리하며 [경보 안내](../development/operational-alert-guide.md)를 참고합니다. source_id는 종류에 따라 점검 회차 또는 Outbox를 가리키는 논리 참조이며 FK는 없습니다.
+현재 스키마는 V1~V12 마이그레이션의 39개 테이블·334개 컬럼입니다. 수동 잔고 대사의 저장 이력은 `balance_reconciliation_runs`에서 관리합니다. 운영 경보는 `operational_alerts`에서 관리하며 [경보 안내](../development/operational-alert-guide.md)를 참고합니다. source_id는 종류에 따라 점검 회차 또는 Outbox를 가리키는 논리 참조이며 FK는 없습니다.
 
 ## 초기 설계 기준 소스 버전
 
@@ -92,13 +92,13 @@ UUID만으로는 날짜 파티션을 좁힐 수 없다. 거래 검색은 기간�
 | 가격 우선·접수 순서, 자기 체결 방지 | Java 체결 엔진 |
 | 고객만 주문 가능, ADMIN principal과 admins 일치 | Java 인증·권한 검증 |
 | 수수료 계산, 가격·수량 단위 | Java 규칙 검증 |
-| 활성 주문 예약 합과 balances.reserved 일치 | Java 처리 + 복구 대사 |
+| 활성 주문+진행 중 출금 예약 합과 balances.reserved 일치 | Java 처리 + 복구 대사 |
 | 과거 거래·원장·규칙의 수정 금지 | 운영 역할의 UPDATE/DELETE 권한 제한 |
 | 다중 엔진 방지 | advisory lock + engine_state 행 잠금·epoch 프로토콜 |
 
 여러 행의 합계는 일반 CHECK 제약으로 보장하지 않는다. 원장과 잔고를 트리거로 자동 갱신하지 않아 Java 코드에서 자산 이동을 읽을 수 있게 한다. 따라서 운영용 DB 계정에는 테이블별 최소 권한을 부여해야 한다. 마이그레이션 소유자와 런타임 계정 분리는 배포 단계의 필수 작업이다.
 
-테스트 공급 계정만 available 음수를 허용한다. 공급 계정 -100 / 고객 +100으로 테스트 발행의 반대 항목을 기록한다. 실제 자산 입출금은 본 스키마 범위 밖이다.
+테스트 공급 계정과 EXTERNAL_CLEARING만 available 음수를 허용한다. 공급 계정 -100 / 고객 +100으로 테스트 발행의 반대 항목을 기록한다. 실제 자산 입출금은 본 스키마 범위 밖이다.
 
 ## 대용량 검색
 
@@ -170,6 +170,6 @@ admin_outbox_retries에 관리자별 요청 ID와 확정 결과를 보존합니�
 
 정기 점검은 `balance_check_batches`와 `balance_check_issues`에서 회차·진행 위치·불일치·실패 증거를 보존합니다. [실행 및 실패 처리](../development/scheduled-balance-check-guide.md)를 참고합니다.
 
-## 입출금 확장 설계 (미적용)
+## 입출금 저장 기반 (V12)
 
-[7개 추가 테이블과 기존 제약 변경](deposit-withdrawal-design.md)을 설계했습니다. 현재 32개 테이블에는 아직 포함되지 않습니다. 외부 이동 반대 계정, 기존 원장 유형, 주문+출금 예약 대사, 고객/관리자 권한을 함께 변경해야 합니다. 실행 SQL과 테스트를 추가한 후 현재 스키마 현황을 갱신합니다.
+[7개 추가 테이블과 기존 제약 변경](deposit-withdrawal-design.md)을 구현했습니다. 현재 스키마에 포함됩니다. 외부 이동 반대 계정, 기존 원장 유형, 주문+출금 예약 대사를 함께 변경했습니다. 고객/관리자 권한과 업무 서비스는 후속 구현입니다. [구현 범위](../development/transfer-foundation-guide.md)를 참고합니다.
