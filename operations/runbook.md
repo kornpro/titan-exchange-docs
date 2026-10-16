@@ -45,3 +45,7 @@ OUTBOX_ENABLED=true, OUTBOX_ORDER_RESULT_URL(HTTPS), 선택적 OUTBOX_BEARER_TOK
 ## 백업 복원 실습
 
 [백업·복원 검증](../development/backup-restore-guide.md)은 도구가 만든 합성 DB에만 실행합니다. 원본의 쓰기를 멈춘 뒤 논리 백업을 새 DB로 복원하고 전체 테이블·시퀀스 비교와 거래 재개를 확인합니다. 운영 DB에 직접 실행하는 복구 명령이 아닙니다. 운영에서는 백업 시점 이후의 거래·외부 발송·지갑 상태를 대조하고 역할·권한, RPO/RTO, WAL/PITR과 서비스 재개 절차를 별도로 확정해야 합니다.
+
+## 운영 경보
+
+[운영 경보 설정](../development/operational-alert-guide.md)에 따라 HTTPS 웹훅 수신기를 연결합니다. 기본값은 비활성이며 활성화 시 기존 실패도 감지합니다. 수신기는 Idempotency-Key로 중복 접수를 방지해야 합니다. 미전송 경보는 60초 이상 간격으로 재시도합니다. sent_at은 사람의 확인이나 문제 해결을 뜻하지 않습니다. DB·프로세스 중단은 외부 가용성 감시로 보완합니다.

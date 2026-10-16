@@ -13,7 +13,7 @@
 | 7 | 관리자 권한·취소·시장 제어·감사·알림 재시도 | 기본 구현 완료 |
 | 8 | 개발 환경에서 실제 인증·알림과 전체 흐름 연결 | 로컬 통합 실습 구현 |
 | 9 | Elasticsearch·Kibana 수집과 UUID 흐름 확인 | 로컬 구성·검증 추가 |
-| 10 | 잔고·원장·체결 대사와 운영 상태 점검 | 주문·정산·잔고 대사, 수동 이력·정기 점검·불일치 목록·운영 요약·정체 감지·확인 및 조치 이력 구현, 외부 경보는 후속 |
+| 10 | 잔고·원장·체결 대사와 운영 상태 점검 | 주문·정산·잔고 대사, 수동 이력·정기 점검·불일치 목록·운영 요약·정체 감지·확인 및 조치 이력 구현, 경보 기본 구현, 실제 수신처 연결은 후속 |
 | 11 | 입금·출금·승인·전송·확정 | 별도 설계 필요 |
 | 12 | 동시성·강제 종료·DB 장애·대용량 성능 검증 | 주문·체결·감사·실패 알림 조회, JVM·DB 연결·커밋 응답·DB 서버 장애 복구, 동시 주문·취소 기본 정합성 검증 완료. 수동 대사 이력 조회도 100만 건 검증. 정기 점검 이력·불일치 목록도 100만 건 검증 완료. 짧은 엔진 지속 부하 검증 완료. 격리 DB 논리 백업·복원 검증 완료. HTTP·고정 유입률·장시간 부하·운영 PITR은 후속 |
 | 13 | 보안·백업·복구·관측·배포 운영 절차 | 예정 |
@@ -24,7 +24,7 @@
 
 운영 기본 기능 이후 입출금 범위를 늘리기 전에 12단계의 [대용량 주문 조회 검증](query-performance-guide.md)을 먼저 진행합니다.
 
-10단계의 첫 구현은 [주문 대사 안내](reconciliation-guide.md)입니다. [개발 초기 자금 원장과 계정별 잔고 대사](balance-reconciliation-guide.md)를 추가했습니다. 체결 기록 자체의 수수료 계산 검증, 외부 경보와 고아 원장 점검은 후속입니다. [정기 점검과 불일치 목록](scheduled-balance-check-guide.md)을 추가했습니다.
+10단계의 첫 구현은 [주문 대사 안내](reconciliation-guide.md)입니다. [개발 초기 자금 원장과 계정별 잔고 대사](balance-reconciliation-guide.md)를 추가했습니다. 체결 기록 자체의 수수료 계산 검증, 실제 경보 수신처 연결과 고아 원장 점검은 후속입니다. [정기 점검과 불일치 목록](scheduled-balance-check-guide.md)을 추가했습니다.
 
 체결 조회는 [페이지 선택과 상세 조회 분리](trade-query-performance-guide.md)로 이어갑니다.
 
@@ -32,4 +32,4 @@
 
 주문 커밋 전후의 [실제 프로세스 강제 종료·재시작 검증](crash-recovery-guide.md)을 추가했습니다. [알림 수신 직후 중단과 재전달 검증](outbox-crash-recovery-guide.md)도 추가했습니다. [거래 정산 중 DB 연결 종료·복구 검증](database-disconnect-guide.md)도 추가했습니다. [커밋 성공 응답 유실 검증](commit-reply-loss-guide.md)도 추가했습니다. [격리 DB 서버 중단·재시작 검증](database-server-restart-guide.md)도 추가했습니다. [동시 주문·취소의 기본 정합성 검증](concurrent-trading-guide.md)도 추가했습니다. [큐 포화·응답 대기 초과·재요청의 실제 HTTP 검증](../learning/01-order-response-and-retry.md)도 추가했습니다. 학습 설명은 [별도 텍스트](../learning/exchange-backend-notes.txt)에 저장하며 확인 질문 없이 개발을 이어갑니다.
 
-[수동 잔고 대사 이력 조회](reconciliation-query-performance-guide.md)는 100만 건에서 검증했고 UUID 컬럼 정렬로 불필요한 추가 정렬을 제거했습니다. [정기 점검 배치·불일치 목록](batch-query-performance-guide.md)도 각 100만 건에서 검증했습니다. [엔진 지속 부하](sustained-trading-guide.md) 기본 검증을 추가했습니다. [새 DB 백업·복원](backup-restore-guide.md)과 거래 재개도 검증했습니다. 다음은 운영 경보 연결이며 HTTP·장시간 부하, 작은 큐의 대기 편차, 운영 PITR은 후속 범위입니다.
+[수동 잔고 대사 이력 조회](reconciliation-query-performance-guide.md)는 100만 건에서 검증했고 UUID 컬럼 정렬로 불필요한 추가 정렬을 제거했습니다. [정기 점검 배치·불일치 목록](batch-query-performance-guide.md)도 각 100만 건에서 검증했습니다. [엔진 지속 부하](sustained-trading-guide.md) 기본 검증을 추가했습니다. [새 DB 백업·복원](backup-restore-guide.md)과 거래 재개도 검증했습니다. [운영 경보](operational-alert-guide.md)의 기본 구현을 추가했습니다. 다음은 입출금 흐름과 DB 상세 설계이며 HTTP·장시간 부하, 작은 큐의 대기 편차, 운영 PITR은 후속 범위입니다.

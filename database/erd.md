@@ -42,6 +42,14 @@ erDiagram
     admins o|--o{ admin_audit_logs : performs
     commands o|--o{ admin_audit_logs : tracks
     markets ||--o{ market_daily_stats : aggregates
+    operational_alerts {
+        uuid id PK
+        string kind
+        uuid source_id
+        timestamp sent_at
+        timestamp next_attempt_at
+        int attempt_count
+    }
     engine_state {
         smallint id PK
         bigint epoch
@@ -54,3 +62,5 @@ erDiagram
 ```
 
 admin_outbox_retries.outbox_id는 업무상 Outbox를 가리키지만, 없는 ID에 대한 거절 결과도 보존하므로 FK가 없습니다.
+
+operational_alerts.source_id는 kind에 따라 balance_check_batches 또는 outbox를 가리키는 논리 참조이며 FK는 없습니다.

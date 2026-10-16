@@ -418,3 +418,15 @@ V5에서 추가한 관리자 재시도 결과입니다. PK는 `(admin_id,request
 | `uuid` | `UUID` | 기록 실행 로그 |
 
 문제 테이블의 (batch_id,account_id,asset_code)를 참조하는 복합 FK, (admin_id,request_id) UNIQUE와 항목·id 검색 인덱스를 사용합니다. 변경·삭제 API는 없습니다.
+
+## operational_alerts (V11)
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| id | UUID | 경보 PK, 수신 중복 방지 키, 경보 로그 root_uuid |
+| kind | VARCHAR(40) | 불일치·점검 오류·정체·Outbox 실패 종류 |
+| source_id | UUID | 원인 점검 회차 또는 Outbox ID, kind와 함께 UNIQUE |
+| created_at | TIMESTAMPTZ | 경보 등록 시각 |
+| sent_at | TIMESTAMPTZ NULL | 수신 서버 2xx 응답 후 완료 기록 시각 |
+| next_attempt_at | TIMESTAMPTZ | 다음 확보 가능 시각, 확보 후 60초 뒤로 변경 |
+| attempt_count | INTEGER | 확보한 시도 번호, 오래된 시도의 완료 차단에 사용 |

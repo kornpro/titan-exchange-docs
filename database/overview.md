@@ -4,7 +4,7 @@
 
 스키마 초안과 검증 SQL에 이어 Flyway 적용과 MyBatis 시장 목록 조회, 내부 주문 정산의 원장·잔고·Outbox 원자적 저장을 구현했다. Java 거래 엔진, 개발용 OIDC 로그인과 로컬 Kibana 연결을 구현했다. 운영 인증 공급자와 운영 DB 권한 분리는 별도 구성해야 한다. 실제 인증 공급자가 결정되기 전에는 비밀번호·OTP·세션 영속화 테이블을 임의로 추가하지 않는다.
 
-현재 스키마는 V1~V10 마이그레이션의 31개 테이블·243개 컬럼입니다. 수동 잔고 대사의 저장 이력은 `balance_reconciliation_runs`에서 관리합니다.
+현재 스키마는 V1~V11 마이그레이션의 32개 테이블·250개 컬럼입니다. 수동 잔고 대사의 저장 이력은 `balance_reconciliation_runs`에서 관리합니다. 운영 경보는 `operational_alerts`에서 관리하며 [경보 안내](../development/operational-alert-guide.md)를 참고합니다. source_id는 종류에 따라 점검 회차 또는 Outbox를 가리키는 논리 참조이며 FK는 없습니다.
 
 ## 초기 설계 기준 소스 버전
 
