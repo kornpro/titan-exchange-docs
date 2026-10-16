@@ -63,3 +63,5 @@ DepositDatabaseTest에서 실제 엔진 큐와 전용 DB를 사용합니다. 확
 ## 검증 기록
 
 2026-10-16 Java 25 / 새 PostgreSQL 18.1 격리 DB에서 build + databaseTest 통과: 일반 45개, DB 161개(입금 8개 포함), 실패·오류·건너뜀 0개. 테스트 컨테이너와 익명 볼륨은 제거했습니다. PostgreSQL 16 전용 DB에서도 입금 8개를 별도로 검증했습니다. 실제 네트워크 입금이나 자동 관찰 작업자의 검증은 아닙니다.
+
+후속으로 [출금 신청·승인·거절·취소 내부 명령](withdrawal-request-guide.md)을 구현했습니다. 고객 API와 관리자 화면은 다음 단계입니다.

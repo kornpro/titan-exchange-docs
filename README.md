@@ -58,3 +58,5 @@
 [입출금 업무 흐름](business/deposit-withdrawal-flow.md)과 [입출금 DB 상세 설계](database/deposit-withdrawal-design.md)를 정리했습니다. [저장 기반과 예약 대사](development/transfer-foundation-guide.md)를 구현했습니다. 입출금 API·모의 지갑은 후속입니다.
 
 [모의 입금 관찰·확정 반영](development/deposit-guide.md)을 내부 거래 큐 명령으로 구현했습니다. 실제 네트워크·자동 수집기·고객 HTTP API는 아직 연결하지 않았습니다.
+
+[모의 출금 신청·승인·거절·취소](development/withdrawal-request-guide.md)를 내부 명령으로 구현했습니다. 고객 API·승인 화면·외부 전송은 아직 연결하지 않았습니다.
