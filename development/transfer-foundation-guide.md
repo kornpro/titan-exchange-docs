@@ -46,3 +46,5 @@ TransferFoundationDatabaseTest의 명령·상태 생성 메서드는 전용 DB�
 2026-10-16 Java 25 / PostgreSQL 16 전용 DB에서 build + databaseTest 통과: 일반 45개, DB 153개(신규 5개), 실패·오류·건너뜀 0개. 실제 DB 메타데이터로 V1~V12의 39개 업무 테이블·334개 컬럼을 확인했습니다.
 
 별도로 새 PostgreSQL 18.1 컨테이너에서 V1~V12를 처음부터 적용하고 TransferFoundationDatabaseTest 5개 통과를 확인했습니다. 테스트 후 해당 컨테이너와 익명 볼륨은 제거했습니다. 이 검증은 실제 입출금 API나 전송 서비스 검증을 포함하지 않습니다.
+
+후속 단계로 [모의 입금 내부 명령](deposit-guide.md)을 구현했습니다. 위 검증 기록은 저장 기반 단계 당시의 범위이며 최신 입금 검증은 연결 문서를 참고하세요.

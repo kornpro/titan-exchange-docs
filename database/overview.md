@@ -172,4 +172,4 @@ admin_outbox_retries에 관리자별 요청 ID와 확정 결과를 보존합니�
 
 ## 입출금 저장 기반 (V12)
 
-[7개 추가 테이블과 기존 제약 변경](deposit-withdrawal-design.md)을 구현했습니다. 현재 스키마에 포함됩니다. 외부 이동 반대 계정, 기존 원장 유형, 주문+출금 예약 대사를 함께 변경했습니다. 고객/관리자 권한과 업무 서비스는 후속 구현입니다. [구현 범위](../development/transfer-foundation-guide.md)를 참고합니다.
+[7개 추가 테이블과 기존 제약 변경](deposit-withdrawal-design.md)을 구현했습니다. 현재 스키마에 포함됩니다. 외부 이동 반대 계정, 기존 원장 유형, 주문+출금 예약 대사를 함께 변경했습니다. [모의 입금 내부 명령](../development/deposit-guide.md)을 추가했으며 고객/관리자 권한과 출금 서비스는 후속 구현입니다. [구현 범위](../development/transfer-foundation-guide.md)를 참고합니다.
