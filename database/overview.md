@@ -175,3 +175,5 @@ admin_outbox_retries에 관리자별 요청 ID와 확정 결과를 보존합니�
 [7개 추가 테이블과 기존 제약 변경](deposit-withdrawal-design.md)을 구현했습니다. 현재 스키마에 포함됩니다. 외부 이동 반대 계정, 기존 원장 유형, 주문+출금 예약 대사를 함께 변경했습니다. [모의 입금 내부 명령](../development/deposit-guide.md)을 추가했으며 [출금 내부 명령과 관리자 변경 권한](../development/withdrawal-request-guide.md)도 추가했습니다. V13은 권한 데이터만 추가하며 테이블·컬럼 수는 그대로입니다. API·화면·외부 전송은 후속입니다. [구현 범위](../development/transfer-foundation-guide.md)를 참고합니다.
 
 V14는 WITHDRAWAL_READ 권한과 idx_withdrawals_created 인덱스를 추가합니다. 테이블·컬럼 수는 39개·334개로 유지합니다. 출금 API와 관리자 화면을 연결했으며 외부 전송은 후속입니다.
+
+V15는 모의 공급자용 simulated_wallet.transfers(4컬럼)만 추가합니다. exchange 스키마의 39개 테이블/334개 컬럼은 유지됩니다. 공급자 접수는 거래 원장과 별도 커밋으로 보존합니다.
