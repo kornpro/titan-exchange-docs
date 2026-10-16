@@ -1,6 +1,6 @@
 # 입출금 DB 상세 설계
 
-상태: V12에 7개 테이블과 기존 원장 제약을 구현했다. 예약 대사는 주문+출금 합계로 변경했다. 모의 입금 관찰·확정 내부 명령은 구현했으며 출금 신청·승인·거절·취소도 내부 명령으로 구현했다. API·자동 작업자·외부 전송 전이는 후속 구현이다. [저장 기반 구현 안내](../development/transfer-foundation-guide.md)와 [업무 흐름](../business/deposit-withdrawal-flow.md)을 함께 읽는다.
+상태: V12에 7개 테이블과 기존 원장 제약을 구현했다. 예약 대사는 주문+출금 합계로 변경했다. 모의 입금 관찰·확정 내부 명령은 구현했으며 출금 신청·승인·거절·취소도 내부 명령으로 구현했다. 출금 고객 API와 관리자 화면도 구현했다. 입금 API·자동 작업자·외부 전송 전이는 후속 구현이다. [저장 기반 구현 안내](../development/transfer-foundation-guide.md)와 [업무 흐름](../business/deposit-withdrawal-flow.md)을 함께 읽는다.
 
 ## 공통 규칙
 
@@ -145,7 +145,7 @@ UNIQUE(withdrawal_id,attempt_number). 조회도 새로운 시도 번호를 확�
 - LedgerWriter는 유지하고 type CHECK에 DEPOSIT_CREDIT, WITHDRAWAL_RESERVE, WITHDRAWAL_RELEASE, WITHDRAWAL_SETTLE을 추가한다. 원장 행은 기존 명령 시각 파티션을 사용한다. 입출금 테이블의 command_id로 원장과 연결한다.
 - TradingMapper의 복구 예약 대사, 관리자 대사, 테스트의 주문 예약 합계를 주문+출금 합계로 변경한다. BalanceMapper의 total=available+reserved는 유지한다.
 - 기존 ORDER_RESULT Outbox에 입출금 본문을 넣지 않는다. 고객 알림 연동은 별도 destination 계약 후 추가한다. 이번 출금 작업자는 withdrawals와 attempts를 사용한다.
-- V13의 관리자 변경 권한은 기존 명명 방식에 맞춰 WITHDRAWAL_APPROVE, WITHDRAWAL_REJECT로 구현했다. 조회 권한은 화면·API 단계에서 추가한다. 고객 취소·조회는 소유자와 scope를 검증한다. 계정 생성·주소 배정은 첫 실습 seed로 제공한다.
+- V13의 관리자 변경 권한은 기존 명명 방식에 맞춰 WITHDRAWAL_APPROVE, WITHDRAWAL_REJECT로 구현했다. V14에서 WITHDRAWAL_READ 조회 권한을 추가했다. 고객 취소·조회는 소유자와 scope를 검증한다. 계정 생성·주소 배정은 첫 실습 seed로 제공한다.
 
 ## 트랜잭션 경계와 복구
 
@@ -181,4 +181,4 @@ COUNT/OFFSET, 목록에서 큰 본문 조인, 임의 정렬 문자열을 사용�
 11. 고객 간 조회·취소 차단, 관리자 권한·CSRF 확인, 주소·토큰 로그 노출 없음.
 12. 100만 건 조회 측정, 동률 시각·기간 경계·깊은 커서 검증, 중단 상태 재처리와 학습용 결과 설명.
 
-V12 migration과 원장·예약 호환성은 구현했다. 모의 입금 관찰·확정 내부 명령도 구현했다. 출금 신청·승인·거절·취소 내부 명령도 구현했다. API·자동 작업자·관리자 화면·모의 지갑과 전송 전이는 후속 구현한다.
+V12 migration과 원장·예약 호환성은 구현했다. 모의 입금 관찰·확정 내부 명령도 구현했다. 출금 신청·승인·거절·취소 내부 명령도 구현했다. 출금 고객 API·관리자 화면은 구현했다. 입금 API·자동 작업자·모의 지갑과 전송 전이는 후속 구현한다.

@@ -51,3 +51,5 @@ ProblemDetail에 code, requestId, 식별 가능한 commandId, rootUuid, uuid를 
 명령 조회는 확정 결과 200 또는 미발견 404이며, 실행 중 조회 202는 아직 구현하지 않았습니다. 제출 후 대기가 길어지면 POST 응답만 202가 됩니다. 미발견은 실패 증명이 아니므로 같은 키·본문으로 재시도합니다.
 
 JWT 발급자·공개키 주소·audience 설정과 고객 DB 등록이 필요합니다. 기본값은 고객 API와 거래 엔진 모두 비활성입니다. 인증 공급자와 실제 로그인·가입 기능은 포함하지 않았습니다. 주문 쓰기는 orders:write, 주문·체결 조회는 orders:read, 잔고 조회는 balances:read scope를 요구합니다.
+
+출금 전용 withdrawals:read/write scope와 신청·조회·취소·결과 API를 추가했습니다. [전체 계약](../development/withdrawal-web-guide.md)을 참고하세요. 기존 주문 결과 조회는 PLACE_ORDER/CANCEL_ORDER만 반환합니다.

@@ -60,3 +60,5 @@
 [모의 입금 관찰·확정 반영](development/deposit-guide.md)을 내부 거래 큐 명령으로 구현했습니다. 실제 네트워크·자동 수집기·고객 HTTP API는 아직 연결하지 않았습니다.
 
 [모의 출금 신청·승인·거절·취소](development/withdrawal-request-guide.md)를 내부 명령으로 구현했습니다. 고객 API·승인 화면·외부 전송은 아직 연결하지 않았습니다.
+
+[출금 고객 API·관리자 화면](development/withdrawal-web-guide.md)을 연결했습니다. 외부 전송은 후속이며, 실행 중인 앱의 재시작과 기존 인증 서버 scope 갱신은 별도입니다.

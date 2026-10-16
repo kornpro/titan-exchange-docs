@@ -4,7 +4,7 @@
 
 스키마 초안과 검증 SQL에 이어 Flyway 적용과 MyBatis 시장 목록 조회, 내부 주문 정산의 원장·잔고·Outbox 원자적 저장을 구현했다. Java 거래 엔진, 개발용 OIDC 로그인과 로컬 Kibana 연결을 구현했다. 운영 인증 공급자와 운영 DB 권한 분리는 별도 구성해야 한다. 실제 인증 공급자가 결정되기 전에는 비밀번호·OTP·세션 영속화 테이블을 임의로 추가하지 않는다.
 
-현재 스키마는 V1~V13 마이그레이션의 39개 테이블·334개 컬럼입니다. 수동 잔고 대사의 저장 이력은 `balance_reconciliation_runs`에서 관리합니다. 운영 경보는 `operational_alerts`에서 관리하며 [경보 안내](../development/operational-alert-guide.md)를 참고합니다. source_id는 종류에 따라 점검 회차 또는 Outbox를 가리키는 논리 참조이며 FK는 없습니다.
+현재 스키마는 V1~V14 마이그레이션의 39개 테이블·334개 컬럼입니다. 수동 잔고 대사의 저장 이력은 `balance_reconciliation_runs`에서 관리합니다. 운영 경보는 `operational_alerts`에서 관리하며 [경보 안내](../development/operational-alert-guide.md)를 참고합니다. source_id는 종류에 따라 점검 회차 또는 Outbox를 가리키는 논리 참조이며 FK는 없습니다.
 
 ## 초기 설계 기준 소스 버전
 
@@ -173,3 +173,5 @@ admin_outbox_retries에 관리자별 요청 ID와 확정 결과를 보존합니�
 ## 입출금 저장 기반 (V12)
 
 [7개 추가 테이블과 기존 제약 변경](deposit-withdrawal-design.md)을 구현했습니다. 현재 스키마에 포함됩니다. 외부 이동 반대 계정, 기존 원장 유형, 주문+출금 예약 대사를 함께 변경했습니다. [모의 입금 내부 명령](../development/deposit-guide.md)을 추가했으며 [출금 내부 명령과 관리자 변경 권한](../development/withdrawal-request-guide.md)도 추가했습니다. V13은 권한 데이터만 추가하며 테이블·컬럼 수는 그대로입니다. API·화면·외부 전송은 후속입니다. [구현 범위](../development/transfer-foundation-guide.md)를 참고합니다.
+
+V14는 WITHDRAWAL_READ 권한과 idx_withdrawals_created 인덱스를 추가합니다. 테이블·컬럼 수는 39개·334개로 유지합니다. 출금 API와 관리자 화면을 연결했으며 외부 전송은 후속입니다.

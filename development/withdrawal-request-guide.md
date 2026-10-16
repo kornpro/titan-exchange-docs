@@ -73,3 +73,5 @@ WithdrawalDatabaseTest에서 실제 엔진 큐로 다음을 확인합니다.
 ## 검증 기록
 
 2026-10-16 Java 25 / 새 PostgreSQL 18.1 격리 DB에서 V1~V13 적용 후 build + databaseTest 통과: 일반 45개, DB 171개(출금 10개 포함), 실패·오류·건너뜀 0개. 검증 후 컨테이너와 익명 볼륨을 제거했습니다. PostgreSQL 16 전용 DB에서는 핵심 출금 8개를 먼저 검증했고, 수수료 0·변경 본문 키 충돌 2개를 추가한 최종 전체 검증은 PostgreSQL 18.1에서 수행했습니다.
+
+후속으로 [고객 API·관리자 화면](withdrawal-web-guide.md)을 구현했습니다. 내부 명령은 재사용하며 외부 전송은 아직 연결하지 않았습니다.
