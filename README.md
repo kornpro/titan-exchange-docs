@@ -64,3 +64,5 @@
 [출금 고객 API·관리자 화면](development/withdrawal-web-guide.md)을 연결했습니다. 외부 전송은 후속이며, 실행 중인 앱의 재시작과 기존 인증 서버 scope 갱신은 별도입니다.
 
 [모의 출금 전송과 복구](development/withdrawal-transfer-guide.md): 승인 이후 전송·조회·확정·정산과 응답 유실 복구를 구현했습니다. 기본 비활성, 실제 지갑 연결 없음.
+
+[출금 운영 화면](development/withdrawal-operations-guide.md): 전송 시도·UNKNOWN·소유권 만료·추적 UUID와 50건 단위 이력 조회를 추가했습니다.

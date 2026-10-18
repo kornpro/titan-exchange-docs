@@ -21,3 +21,5 @@ Thymeleaf + Bootstrap 5 + 필요한 범위의 jQuery입니다. 헤더·사이드
 관리자 세션과 고객 JWT는 경로별로 분리합니다. 인증 공급자와 세션 영속화 정책은 미확정입니다.
 
 V14의 WITHDRAWAL_READ와 기존 승인·거절 권한으로 [출금 관리 화면](../development/withdrawal-web-guide.md)을 제공합니다. CSRF와 서버 권한을 검사하며 외부 전송은 없습니다.
+
+출금 상세에 전송 상태·소유권·시도 이력을 WITHDRAWAL_READ 권한으로 표시합니다. 시도 번호 기준 50+1건 조회와 HTML 이스케이프를 적용했습니다. [운영 화면 안내](../development/withdrawal-operations-guide.md)를 참고합니다.

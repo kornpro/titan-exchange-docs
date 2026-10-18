@@ -257,3 +257,15 @@ transfer_key는 하나의 출금을 나타내며 바뀌지 않는다. attemptId�
 실습의 SimulatedWallet은 별도 DB 트랜잭션으로 접수를 보존하고 3초 뒤 확정됐다고 답한다. 실제 블록체인 확정이 아니다. 같은 DB를 사용하므로 외부 공급자의 독립 장애 환경을 재현하지도 않는다. 이 차이를 이해하고 나서 HTTP 지갑 어댑터와 실제 확인 횟수 정책으로 확장한다.
 
 WithdrawalTransferDatabaseTest에서 acceptedButLostResponseUsesLookupWithoutSendingAgain을 읽으면 지갑 접수 커밋 후 예외를 발생시키는 장면이 나온다. 다음 작업이 조회만으로 확정하는지 검사한다. settlementFailureRollsBackAndLookupRecoversAfterRestart는 원장 정산 뒤 이벤트 기록을 실패시켜 트랜잭션 전체가 롤백되는지 확인한다. 구현 완료와 이해 완료는 별개이므로 필요할 때 이 코드를 따라 재현한다.
+
+18. 출금 운영 화면: 상태와 시도 이력을 따로 읽는다
+
+출금 상태는 현재 업무 결과다. 시도 이력은 그 결과를 알아내기 위해 수행한 전송·조회 기록이다. 한 출금에 SEND 한 번과 LOOKUP 여러 번이 있을 수 있다. UNKNOWN을 봤다면 예약금을 돌려주는 대신 먼저 시도 이력과 지갑 거래 ID를 확인한다.
+
+소유권이 만료되어도 전송 실패는 아니다. 작업자가 멈췄거나 결과 기록을 못 했을 수 있다. 따라서 화면의 만료 안내와 이력의 RUNNING은 동시에 보일 수 있다. 복구 작업자가 만료를 처리한 뒤 이전 시도의 결과가 UNKNOWN, 오류 코드가 LEASE_EXPIRED로 바뀐다.
+
+이력 페이징은 어렵게 만들 필요가 없다. 출금마다 유일한 시도 번호가 있으므로 최신 50건의 마지막 번호보다 작은 것만 다음에 읽으면 된다. 53~4번 다음은 3~1번이다. SQL은 출금 ID 조건, 번호 조건, 내림차순 정렬, LIMIT 51이다. 전체 건수를 세지 않고도 다음 페이지 존재 여부를 알 수 있다.
+
+Kibana에서는 root_uuid로 묶고 실행 uuid 안의 sequence 순서를 본다. 시도 ID는 별도 식별자다. 화면의 부모 UUID는 시도를 확보한 명령 실행을 가리킨다. 서로 다른 UUID의 sequence를 합쳐 실제 전역 실행 순서라고 생각하면 안 된다.
+
+AdminWithdrawalHistory.page와 AdminWithdrawalHistoryMapper.xml을 먼저 읽고 화면을 보면 조회 흐름을 따라갈 수 있다. 이 화면은 관찰용이며 조회 자체가 예약금이나 출금 상태를 바꾸지 않는다.
