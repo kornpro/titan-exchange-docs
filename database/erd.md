@@ -74,3 +74,13 @@ erDiagram
 admin_outbox_retries.outbox_id는 업무상 Outbox를 가리키지만, 없는 ID에 대한 거절 결과도 보존하므로 FK가 없습니다.
 
 operational_alerts.source_id는 kind에 따라 balance_check_batches 또는 outbox를 가리키는 논리 참조이며 FK는 없습니다.
+
+## 입출금 점검 이력 (V18)
+
+```mermaid
+erDiagram
+    admins ||--o{ transfer_check_batches : requests
+    transfer_check_batches ||--o{ transfer_check_results : preserves
+```
+
+transfer_check_results.transfer_id는 회차의 kind에 따라 deposits 또는 withdrawals를 가리키는 논리 참조다. report는 검사 당시의 비교값이며 실제 입출금 행을 수정하지 않는다.

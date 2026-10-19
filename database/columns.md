@@ -553,3 +553,36 @@ V5에서 추가한 관리자 재시도 결과입니다. PK는 `(admin_id,request
 | to_status | character varying(24) | 아니오 | 확정 상태 |
 | reason_code | character varying(64) | 아니오 | 정해진 업무 사유 코드 |
 | occurred_at | timestamp with time zone | 아니오 | 명령 기준 시각 |
+
+## transfer_check_batches (V18)
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| id | uuid | 회차 ID |
+| admin_id | uuid | 요청 관리자 FK |
+| request_id | uuid | 관리자별 중복 방지 키 |
+| kind | varchar(12) | DEPOSIT 또는 WITHDRAWAL |
+| from_time | timestamptz | 대상 생성 기간 시작 포함 |
+| to_time | timestamptz | 대상 생성 기간 종료 제외 |
+| status | varchar(20) | QUEUED/RUNNING/COMPLETED/WITH_ERRORS |
+| created_at | timestamptz | 요청 저장 시각 |
+| completed_at | timestamptz | 미완료 시 NULL |
+| after_time | timestamptz | 마지막 처리 대상 생성 시각, 시작 전 NULL |
+| after_id | uuid | 마지막 처리 대상 UUID, 시작 전 NULL |
+| checked_count | bigint | 실패 포함 처리 수 |
+| mismatch_count | bigint | 불일치 수 |
+| error_count | bigint | 검사 실패 수 |
+| root_uuid | uuid | 일괄 점검 로그 루트 |
+
+## transfer_check_results (V18)
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| batch_id | uuid | 회차 FK, transfer_id와 복합 PK |
+| transfer_id | uuid | 입출금 ID, 논리 참조 |
+| target_created_at | timestamptz | 당시 대상 생성 시각, 페이지 정렬 |
+| outcome | varchar(12) | MATCH/MISMATCH/ERROR |
+| checked_at | timestamptz | 항목 검사 시각 |
+| report | jsonb | TransferCheck 비교값, ERROR 시 NULL |
+| error_code | varchar(100) | 예외 유형, 성공 시 NULL |
+| uuid | uuid | 항목 실행 UUID |

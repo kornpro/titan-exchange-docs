@@ -69,3 +69,11 @@ GET /admin 및 /admin/에서 RECONCILIATION_READ 권한을 가진 관리자에�
 `GET /admin/reconciliation/transfer`: `kind`는 DEPOSIT(기본) 또는 WITHDRAWAL, `id`는 입출금 UUID이다. ID를 생략하면 입력 화면을 표시한다. OIDC 관리자 세션과 `RECONCILIATION_READ` 권한이 필요하다. 입력 오류 400, 권한 없음 403, 대상 없음 404, DB·트랜잭션 오류 503이다.
 
 현재 상태와 내부 원장, 출금의 주문+출금 예약 합계를 읽기 전용으로 비교한다. 결과를 저장하거나 금액을 변경하지 않는다. [비교 범위](../development/transfer-reconciliation-guide.md)를 참고한다.
+
+## 기간별 입출금 일괄 점검
+
+- `GET /admin/reconciliation/transfer-batches`: 요청 생성 시각 기준 from/to, 선택 afterTime/afterId. 기본 최근 24시간, 최대 31일, 50+1건 조회. RECONCILIATION_READ.
+- `POST /admin/reconciliation/transfer-batches`: requestId(UUID), kind(DEPOSIT/WITHDRAWAL), from/to(입출금 생성 시각 범위). 최대 31일, 종료는 현재 이하. RECONCILIATION_RUN, OIDC 세션과 CSRF 필요. 요청 저장 후 상세로 리다이렉트. 같은 관리자·요청 ID·내용은 최초 회차 반환, 다른 내용은 409.
+- `GET /admin/reconciliation/transfer-batch?id=UUID`: 선택 afterTime/afterId(대상 생성 시각·UUID를 함께), issuesOnly(false 기본). 50+1건 조회, RECONCILIATION_READ.
+
+시각은 UTC ISO·소수 최대 6자리, 시작 포함·종료 제외. 입력 오류 400, 권한 없음 403, 없는 회차 404, 요청 충돌 409, DB·트랜잭션 오류 503. 실제 실행은 별도 작업자가 필요하며 자동 금액 보정은 없다. [설계와 운영 한계](../development/transfer-batch-guide.md).

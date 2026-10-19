@@ -72,3 +72,5 @@
 [모의 입금 수집과 조회](development/deposit-collection-guide.md): 관찰값 버전·확인 횟수에 따른 수집/반영, 고객 본인 조회와 관리자 보류 입금 조회를 연결했습니다. 기본 비활성인 DB 모의 원천입니다.
 
 [입출금 상태·원장 대사](development/transfer-reconciliation-guide.md): 한 건의 원장 누락·중복·수취 계정·금액과 출금 예약을 읽기 전용으로 비교합니다.
+
+[기간별 입출금 일괄 점검](development/transfer-batch-guide.md): 관리자 요청을 저장하고 한 건씩 처리·재개하며 당시 비교 결과를 보존합니다. 작업자는 기본 비활성입니다.
