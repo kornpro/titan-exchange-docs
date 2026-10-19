@@ -70,3 +70,5 @@
 [출금 점검과 경보](development/withdrawal-monitor-guide.md): 미종결 정체·소유권 만료 후 복구 지연·반복 UNKNOWN을 공통 SQL로 점검합니다. 외부 경보는 기본 비활성입니다.
 
 [모의 입금 수집과 조회](development/deposit-collection-guide.md): 관찰값 버전·확인 횟수에 따른 수집/반영, 고객 본인 조회와 관리자 보류 입금 조회를 연결했습니다. 기본 비활성인 DB 모의 원천입니다.
+
+[입출금 상태·원장 대사](development/transfer-reconciliation-guide.md): 한 건의 원장 누락·중복·수취 계정·금액과 출금 예약을 읽기 전용으로 비교합니다.

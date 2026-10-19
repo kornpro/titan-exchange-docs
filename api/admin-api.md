@@ -63,3 +63,9 @@ GET /admin 및 /admin/에서 RECONCILIATION_READ 권한을 가진 관리자에�
 - POST /admin/reconciliation/issue/notes: batchId, accountId, asset, requestId(UUID), kind(ACKNOWLEDGED/ACTION_NOTE), memo(1~2000자) 필수. RECONCILIATION_NOTE 권한과 CSRF. 성공 시 저장한 기록 위치의 상세로 리다이렉트합니다.
 
 잘못된 입력 400, 권한 없음 403, 없는 문제 404, 같은 요청 ID의 다른 내용 409, DB 조회·저장 실패 503입니다. 실행자는 로그인 정보에서 얻으며 클라이언트가 지정하지 않습니다. 같은 요청은 원래 기록을 반환합니다. 원래 점검 결과는 바뀌지 않습니다.
+
+## 입출금 한 건 대사
+
+`GET /admin/reconciliation/transfer`: `kind`는 DEPOSIT(기본) 또는 WITHDRAWAL, `id`는 입출금 UUID이다. ID를 생략하면 입력 화면을 표시한다. OIDC 관리자 세션과 `RECONCILIATION_READ` 권한이 필요하다. 입력 오류 400, 권한 없음 403, 대상 없음 404, DB·트랜잭션 오류 503이다.
+
+현재 상태와 내부 원장, 출금의 주문+출금 예약 합계를 읽기 전용으로 비교한다. 결과를 저장하거나 금액을 변경하지 않는다. [비교 범위](../development/transfer-reconciliation-guide.md)를 참고한다.
