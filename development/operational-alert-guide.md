@@ -54,3 +54,5 @@ OPERATIONAL_ALERT_STARTED → OPERATIONAL_ALERT_FINISHED 또는 OPERATIONAL_ALER
 미전송 경보는 60초 이상 간격으로 횟수 제한 없이 재시도합니다. 잘못된 인증·주소도 자동 복구되지 않으므로 로그와 미전송 목록을 확인해야 합니다. 큰 장애 때 개별 경보가 많이 발생하면 전달이 지연될 수 있습니다. 원인 조회의 대량 이력 비용, 경보 묶음 전송·전송량 제한·보존 정책은 추가 측정과 설계가 필요합니다. 실제 외부 수신처 전송과 운영 HTTPS 인증서 연결은 아직 검증하지 않았습니다.
 
 2026-10-16 로컬 Java 25 / PostgreSQL 16 전용 DB에서 build + databaseTest 검증: 일반 45개, DB 148개(경보 3개 포함), 실패·오류·건너뜀 0개. 목표 PostgreSQL 18 검증은 저장소 CI 결과를 별도로 확인합니다.
+
+출금 경보 3종을 V16으로 추가했습니다. [출금 점검 기준과 중복 방지 정책](withdrawal-monitor-guide.md)을 확인합니다.

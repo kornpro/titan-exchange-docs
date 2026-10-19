@@ -177,3 +177,5 @@ admin_outbox_retries에 관리자별 요청 ID와 확정 결과를 보존합니�
 V14는 WITHDRAWAL_READ 권한과 idx_withdrawals_created 인덱스를 추가합니다. 테이블·컬럼 수는 39개·334개로 유지합니다. 출금 API와 관리자 화면을 연결했으며 외부 전송은 후속입니다.
 
 V15는 모의 공급자용 simulated_wallet.transfers(4컬럼)만 추가합니다. exchange 스키마의 39개 테이블/334개 컬럼은 유지됩니다. 공급자 접수는 거래 원장과 별도 커밋으로 보존합니다.
+
+V16은 operational_alerts의 경보 종류 제약에 출금 점검 사유 3개를 추가합니다. 테이블·컬럼 수는 변하지 않습니다.

@@ -269,3 +269,15 @@ WithdrawalTransferDatabaseTest에서 acceptedButLostResponseUsesLookupWithoutSen
 Kibana에서는 root_uuid로 묶고 실행 uuid 안의 sequence 순서를 본다. 시도 ID는 별도 식별자다. 화면의 부모 UUID는 시도를 확보한 명령 실행을 가리킨다. 서로 다른 UUID의 sequence를 합쳐 실제 전역 실행 순서라고 생각하면 안 된다.
 
 AdminWithdrawalHistory.page와 AdminWithdrawalHistoryMapper.xml을 먼저 읽고 화면을 보면 조회 흐름을 따라갈 수 있다. 이 화면은 관찰용이며 조회 자체가 예약금이나 출금 상태를 바꾸지 않는다.
+
+19. 출금 점검: 오래 걸린다는 것과 실패했다는 것은 다르다
+
+작업자가 계속 조회하는 출금은 updated_at이 매번 최근 시각으로 바뀐다. updated_at만 보면 정상처럼 보이지만 실제로는 한 시간 전부터 미확정일 수 있다. 그래서 첫 전송 시도의 시작 시각을 따로 읽어 전체 미종결 시간을 판단한다. 이 경보는 조사 요청이며 실패 판정이 아니다.
+
+소유권 만료에도 유예 시간을 둔다. 작업자가 복구를 준비할 시간을 주기 위해 만료 직후 바로 경보를 만들지 않는다. 기본값은 만료 후 300초다. 화면에 만료가 보이는 것과 복구 지연 경보 조건은 다를 수 있다.
+
+반복 UNKNOWN은 최근 완료 시도 3건을 읽어 판단한다. RUNNING은 아직 결과가 없으므로 제외한다. 3건이 모두 UNKNOWN이어야 하며 중간에 ACCEPTED가 있으면 연속 불명확은 아니다. 그래도 총 처리 시간이 길면 정체 경보는 별도로 남는다.
+
+WithdrawalMonitorMapper.xml의 candidates SQL을 화면과 경보가 공유한다. 화면은 현재 문제를 보여 주고 operational_alerts는 감지한 사실을 보존한다. 문제가 해소되어 화면에서 사라져도 경보 기록은 남는다. 같은 출금·같은 종류는 평생 한 번만 생성하므로 재발 시 재알림은 아직 없다.
+
+경보 한 건 생성과 한 번 전달은 다르다. HTTP 응답을 잃으면 같은 경보 ID로 재시도한다. 수신자가 이미 처리했을 수 있으므로 수신처의 중복 방지도 필요하다. 고객 돈은 경보 생성·화면 조회로 바뀌지 않는다.
