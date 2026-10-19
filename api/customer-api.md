@@ -53,3 +53,5 @@ ProblemDetail에 code, requestId, 식별 가능한 commandId, rootUuid, uuid를 
 JWT 발급자·공개키 주소·audience 설정과 고객 DB 등록이 필요합니다. 기본값은 고객 API와 거래 엔진 모두 비활성입니다. 인증 공급자와 실제 로그인·가입 기능은 포함하지 않았습니다. 주문 쓰기는 orders:write, 주문·체결 조회는 orders:read, 잔고 조회는 balances:read scope를 요구합니다.
 
 출금 전용 withdrawals:read/write scope와 신청·조회·취소·결과 API를 추가했습니다. [전체 계약](../development/withdrawal-web-guide.md)을 참고하세요. 기존 주문 결과 조회는 PLACE_ORDER/CANCEL_ORDER만 반환합니다.
+
+GET /v1/deposits와 /v1/deposits/{id}를 deposits:read scope로 제공합니다. 본인 입금만 조회하며 목록은 from/to 필수·최대 31일·50+1 커서 페이징입니다. 입금 생성/반영 API는 없습니다. [수집·조회 계약](../development/deposit-collection-guide.md)을 참고합니다.

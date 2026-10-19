@@ -25,3 +25,5 @@ V14의 WITHDRAWAL_READ와 기존 승인·거절 권한으로 [출금 관리 화�
 출금 상세에 전송 상태·소유권·시도 이력을 WITHDRAWAL_READ 권한으로 표시합니다. 시도 번호 기준 50+1건 조회와 HTML 이스케이프를 적용했습니다. [운영 화면 안내](../development/withdrawal-operations-guide.md)를 참고합니다.
 
 출금 목록에서 [출금 점검 화면](../development/withdrawal-monitor-guide.md)으로 이동합니다. WITHDRAWAL_READ 권한으로 최대 100개 현재 사유를 조회합니다. 조회는 경보 전송이나 금액 변경을 수행하지 않습니다.
+
+V17의 DEPOSIT_READ로 입금 목록·상세를 조회합니다. 계정 미연결 HELD도 관리자에게 표시하며 강제 반영·보류 해제 기능은 없습니다. [입금 안내](../development/deposit-collection-guide.md)를 참고합니다.

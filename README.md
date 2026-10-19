@@ -68,3 +68,5 @@
 [출금 운영 화면](development/withdrawal-operations-guide.md): 전송 시도·UNKNOWN·소유권 만료·추적 UUID와 50건 단위 이력 조회를 추가했습니다.
 
 [출금 점검과 경보](development/withdrawal-monitor-guide.md): 미종결 정체·소유권 만료 후 복구 지연·반복 UNKNOWN을 공통 SQL로 점검합니다. 외부 경보는 기본 비활성입니다.
+
+[모의 입금 수집과 조회](development/deposit-collection-guide.md): 관찰값 버전·확인 횟수에 따른 수집/반영, 고객 본인 조회와 관리자 보류 입금 조회를 연결했습니다. 기본 비활성인 DB 모의 원천입니다.
