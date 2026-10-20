@@ -31,3 +31,5 @@ V17의 DEPOSIT_READ로 입금 목록·상세를 조회합니다. 계정 미연�
 입출금 대사 메뉴는 RECONCILIATION_READ 권한으로 한 건의 상태·원장·출금 예약을 비교합니다. 보류·재검토 사유는 원장 일치 여부와 별도로 표시합니다. 자동 보정과 결과 저장은 하지 않습니다. [대사 안내](../development/transfer-reconciliation-guide.md)를 참고합니다.
 
 입출금 일괄 점검은 RECONCILIATION_RUN으로 요청하고 RECONCILIATION_READ로 이력·상세를 조회합니다. CSRF와 관리자별 요청 ID 중복 방지를 적용합니다. 작업자가 꺼져 있어도 요청은 저장하며 대기 여부를 안내합니다. 전체 결과 또는 불일치·실패만 50건씩 조회합니다. [실행 안내](../development/transfer-batch-guide.md).
+
+입출금 점검 상세에서 마지막 결과 저장 시각을 표시합니다. 정체 경보는 대기·진행 지연 조사 요청이며 환불 지시가 아닙니다. 경보 sourceId는 점검 회차 ID입니다. [기준](../development/transfer-batch-alert-guide.md).

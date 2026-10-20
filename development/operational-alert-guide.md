@@ -56,3 +56,5 @@ OPERATIONAL_ALERT_STARTED → OPERATIONAL_ALERT_FINISHED 또는 OPERATIONAL_ALER
 2026-10-16 로컬 Java 25 / PostgreSQL 16 전용 DB에서 build + databaseTest 검증: 일반 45개, DB 148개(경보 3개 포함), 실패·오류·건너뜀 0개. 목표 PostgreSQL 18 검증은 저장소 CI 결과를 별도로 확인합니다.
 
 출금 경보 3종을 V16으로 추가했습니다. [출금 점검 기준과 중복 방지 정책](withdrawal-monitor-guide.md)을 확인합니다.
+
+입출금 점검 회차의 TRANSFER_MISMATCH, TRANSFER_CHECK_ERROR, TRANSFER_CHECK_STALLED도 같은 경로로 전달합니다. sourceId는 회차 ID입니다. [조건·진행 시각·중복 방지 안내](transfer-batch-alert-guide.md)를 참고하세요.

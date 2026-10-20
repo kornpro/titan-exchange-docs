@@ -554,7 +554,7 @@ V5에서 추가한 관리자 재시도 결과입니다. PK는 `(admin_id,request
 | reason_code | character varying(64) | 아니오 | 정해진 업무 사유 코드 |
 | occurred_at | timestamp with time zone | 아니오 | 명령 기준 시각 |
 
-## transfer_check_batches (V18)
+## transfer_check_batches (V18~V19)
 
 | 컬럼 | 타입 | 의미 |
 |---|---|---|
@@ -573,6 +573,7 @@ V5에서 추가한 관리자 재시도 결과입니다. PK는 `(admin_id,request
 | mismatch_count | bigint | 불일치 수 |
 | error_count | bigint | 검사 실패 수 |
 | root_uuid | uuid | 일괄 점검 로그 루트 |
+| last_progress_at | timestamptz | 마지막 결과·커서 저장 시각, 없으면 NULL (V19) |
 
 ## transfer_check_results (V18)
 
