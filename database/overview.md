@@ -4,7 +4,7 @@
 
 스키마 초안과 검증 SQL에 이어 Flyway 적용과 MyBatis 시장 목록 조회, 내부 주문 정산의 원장·잔고·Outbox 원자적 저장을 구현했다. Java 거래 엔진, 개발용 OIDC 로그인과 로컬 Kibana 연결을 구현했다. 운영 인증 공급자와 운영 DB 권한 분리는 별도 구성해야 한다. 실제 인증 공급자가 결정되기 전에는 비밀번호·OTP·세션 영속화 테이블을 임의로 추가하지 않는다.
 
-현재 V1~V19 기준 exchange 스키마는 41개 테이블·358개 컬럼입니다. 별도 simulated_wallet 스키마에는 모의 원천 테이블 2개·17개 컬럼이 있습니다. 수동 잔고 대사의 저장 이력은 `balance_reconciliation_runs`에서 관리합니다. 운영 경보는 `operational_alerts`에서 관리하며 [경보 안내](../development/operational-alert-guide.md)를 참고합니다. source_id는 종류에 따라 점검 회차·Outbox 또는 출금을 가리키는 논리 참조이며 FK는 없습니다.
+현재 V1~V20 기준 exchange 스키마는 42개 테이블·368개 컬럼입니다. 별도 simulated_wallet 스키마에는 모의 원천 테이블 2개·17개 컬럼이 있습니다. 수동 잔고 대사의 저장 이력은 `balance_reconciliation_runs`에서 관리합니다. 운영 경보는 `operational_alerts`에서 관리하며 [경보 안내](../development/operational-alert-guide.md)를 참고합니다. source_id는 종류에 따라 점검 회차·Outbox 또는 출금을 가리키는 논리 참조이며 FK는 없습니다.
 
 ## 초기 설계 기준 소스 버전
 
@@ -185,3 +185,5 @@ V17은 simulated_wallet.deposits 1개 테이블(13컬럼)과 관찰값 revision 
 V18은 관리자 요청형 입출금 점검 회차 transfer_check_batches(15컬럼)와 저장 결과 transfer_check_results(8컬럼)를 추가합니다. 기존 입출금 상태·금액은 변경하지 않습니다. [일괄 대사 안내](../development/transfer-batch-guide.md)를 참고합니다.
 
 V19는 transfer_check_batches.last_progress_at을 추가하고 입출금 점검 경보 세 종류와 감지용 인덱스를 연결합니다. source_id는 해당 점검 회차 ID이며 FK는 없습니다. [경보 기준](../development/transfer-batch-alert-guide.md).
+
+V20은 transfer_result_notes(10컬럼)를 추가합니다. 회차+입출금의 저장 결과에 운영 기록을 연결하고 원래 결과·금액은 변경하지 않습니다. [확인·조치 이력](../development/transfer-result-notes-guide.md).

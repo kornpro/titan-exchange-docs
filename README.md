@@ -76,3 +76,5 @@
 [기간별 입출금 일괄 점검](development/transfer-batch-guide.md): 관리자 요청을 저장하고 한 건씩 처리·재개하며 당시 비교 결과를 보존합니다. 작업자는 기본 비활성입니다.
 
 [입출금 점검 경보](development/transfer-batch-alert-guide.md): 마지막 결과 저장 시각으로 정체를 판단하고 불일치·검사 실패를 회차별로 한 번씩 알립니다.
+
+[입출금 점검 확인·조치 이력](development/transfer-result-notes-guide.md): 원래 검사 결과를 보존하고 운영자가 확인한 내용과 수행한 조치를 따로 기록합니다.

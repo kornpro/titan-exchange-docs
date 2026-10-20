@@ -587,3 +587,18 @@ V5에서 추가한 관리자 재시도 결과입니다. PK는 `(admin_id,request
 | report | jsonb | TransferCheck 비교값, ERROR 시 NULL |
 | error_code | varchar(100) | 예외 유형, 성공 시 NULL |
 | uuid | uuid | 항목 실행 UUID |
+
+## transfer_result_notes (V20)
+
+| 컬럼 | 타입 | 의미 |
+|---|---|---|
+| id | bigint identity | 기록 번호 PK, 간격이 있을 수 있음 |
+| admin_id | uuid | 작성 관리자 FK |
+| request_id | uuid | 관리자별 중복 방지 요청 키 |
+| batch_id | uuid | 점검 회차, transfer_id와 결과 복합 FK |
+| transfer_id | uuid | 저장 결과의 입출금 ID |
+| kind | varchar(20) | ACKNOWLEDGED 또는 ACTION_NOTE |
+| memo | varchar(2000) | 확인·조치 내용, 공백만 저장 불가 |
+| created_at | timestamptz | 기록 저장 시각 |
+| root_uuid | uuid | 메모 요청 로그 루트 |
+| uuid | uuid | 메모 저장 실행 UUID |

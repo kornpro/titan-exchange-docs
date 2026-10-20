@@ -77,3 +77,10 @@ GET /admin 및 /admin/에서 RECONCILIATION_READ 권한을 가진 관리자에�
 - `GET /admin/reconciliation/transfer-batch?id=UUID`: 선택 afterTime/afterId(대상 생성 시각·UUID를 함께), issuesOnly(false 기본). 50+1건 조회, RECONCILIATION_READ.
 
 시각은 UTC ISO·소수 최대 6자리, 시작 포함·종료 제외. 입력 오류 400, 권한 없음 403, 없는 회차 404, 요청 충돌 409, DB·트랜잭션 오류 503. 실제 실행은 별도 작업자가 필요하며 자동 금액 보정은 없다. [설계와 운영 한계](../development/transfer-batch-guide.md).
+
+## 입출금 점검 결과의 확인·조치 기록
+
+- GET /admin/reconciliation/transfer-result: batchId, transferId 필수 UUID. afterId는 기본 0, 음수 불가. RECONCILIATION_READ. 기록 번호 순 50건 조회.
+- POST /admin/reconciliation/transfer-result/notes: batchId, transferId, requestId(UUID), kind(ACKNOWLEDGED/ACTION_NOTE), memo(1~2000자) 필수. RECONCILIATION_NOTE와 CSRF. 작성자는 세션에서 결정한다. 저장된 기록 위치로 리다이렉트한다.
+
+같은 관리자·요청 ID의 같은 내용은 최초 기록 반환, 다른 내용은 409. 입력 오류 400, 권한 없음 403, 없는 저장 결과 404, DB·트랜잭션 오류 503. 원래 검사 결과와 금액을 변경하지 않는다. [설계 안내](../development/transfer-result-notes-guide.md).

@@ -84,3 +84,13 @@ erDiagram
 ```
 
 transfer_check_results.transfer_id는 회차의 kind에 따라 deposits 또는 withdrawals를 가리키는 논리 참조다. report는 검사 당시의 비교값이며 실제 입출금 행을 수정하지 않는다.
+
+## 입출금 점검 운영 기록 (V20)
+
+```mermaid
+erDiagram
+    admins ||--o{ transfer_result_notes : writes
+    transfer_check_results ||--o{ transfer_result_notes : has
+```
+
+결과 참조는 (batch_id,transfer_id) 복합 FK이며, 메모는 결과의 정상·실패 판정을 수정하지 않는다.
