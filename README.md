@@ -80,3 +80,5 @@
 [입출금 점검 확인·조치 이력](development/transfer-result-notes-guide.md): 원래 검사 결과를 보존하고 운영자가 확인한 내용과 수행한 조치를 따로 기록합니다.
 
 [입출금 점검·메모 조회 성능](development/transfer-history-performance-guide.md): 각 테이블 100만 건에서 커서 페이지의 결과와 실행 계획을 대조합니다.
+
+[HTTP 동시 거래 검증](development/http-trading-load-guide.md): 8개 클라이언트의 주문·취소·중복 요청, HTTP 응답과 최종 결과 지연, 종료 후 잔고·원장 정합성을 함께 확인합니다.
