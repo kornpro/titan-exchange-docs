@@ -86,3 +86,5 @@
 [고정 유입률 HTTP 주문](development/fixed-rate-http-guide.md): 초당 50·300건의 예정 시간표, 발생기 지연·미전송, 큐 포화와 최종 잔고·원장을 검증합니다.
 
 [큐 포화 후 HTTP 재시도·회복](development/http-retry-recovery-guide.md): 최초 요청·재시도·결과 조회·완료 후 재전송을 분리 집계하고 32건의 정확한 체결과 잔고를 확인합니다.
+
+[신규 주문·재시도 혼합 검증](development/mixed-http-load-guide.md): 최대 32개 진행 주문, 발생기 미전송, 추가 HTTP 부하와 최종 체결을 함께 확인합니다.
