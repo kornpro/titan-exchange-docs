@@ -94,3 +94,5 @@
 [10분 지속 거래 비교](development/soak-trading-guide.md): 600개 표본의 구간별 힙·GC·큐와 10,592건 체결의 최종 정합성을 기록했습니다. 누수 부재나 운영 용량을 보증하는 결과는 아닙니다.
 
 [운영 배포 준비 점검](development/production-readiness-guide.md): 구현·검증 완료 범위와 실제 환경에서 남은 항목, 설정 역할과 배포 전 검증 순서를 정리합니다.
+
+[거래 readiness·liveness](development/trading-readiness-guide.md): 거래 접수 준비와 프로세스 생존을 분리하고 엔진 중단·요청 수락 중지·DB health 실패 시 응답을 검증합니다.

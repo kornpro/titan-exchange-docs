@@ -237,3 +237,5 @@ ObserveDeposit과 CreditDeposit을 기존 거래 큐에 추가했다. 활성 SYS
 2026-10-21: 600초 지속 시험의 원시 CSV와 120초 구간 요약을 함께 보존한다. 종료 이후 꼬리 관측은 마지막 구간에 포함하고 누적 지표는 직전 마지막 표본부터 차이를 계산한다. 표본 간격과 실제 구간 경계를 공개하며 미지원 GC를 0으로 바꾸지 않는다. 별도 실행의 committed heap 차이 때문에 GC 횟수만으로 성능이나 누수를 판정하지 않는다.
 
 2026-10-21: 고객·관리자 인증과 Outbox·경보 주소 검사를 HttpsEndpoint로 통일한다. 호스트·HTTPS·포트를 검사하고 user-info·fragment를 거절하며 issuer query도 거절한다. 파서 예외에 원문 URL이 포함될 수 있어 고정 메시지로 변환한다. DNS·TLS 신뢰·운영 목적지 허용 여부는 별도 검증이며 이번에 실제 배포하지 않는다.
+
+2026-10-21: 거래 readiness는 readinessState·db·tradingEngine을 합산하고 liveness는 livenessState만 확인한다. 엔진 실제 RUNNING 상태만 정상이며 순간 큐 포화는 제외한다. 공개 health는 상태만 반환하고 정확한 GET 경로만 허용한다. 초기 데이터 준비용 엔진 비활성 앱은 liveness를 기다리고 최종 앱은 readiness를 기다린다.
