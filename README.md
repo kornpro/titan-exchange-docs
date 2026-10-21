@@ -84,3 +84,5 @@
 [HTTP 동시 거래 검증](development/http-trading-load-guide.md): 8개 클라이언트의 주문·취소·중복 요청, HTTP 응답과 최종 결과 지연, 종료 후 잔고·원장 정합성을 함께 확인합니다.
 
 [고정 유입률 HTTP 주문](development/fixed-rate-http-guide.md): 초당 50·300건의 예정 시간표, 발생기 지연·미전송, 큐 포화와 최종 잔고·원장을 검증합니다.
+
+[큐 포화 후 HTTP 재시도·회복](development/http-retry-recovery-guide.md): 최초 요청·재시도·결과 조회·완료 후 재전송을 분리 집계하고 32건의 정확한 체결과 잔고를 확인합니다.
