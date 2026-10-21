@@ -1,0 +1,26 @@
+{
+  "source": "soak-2026-10-21-120s.csv",
+  "requested_duration_seconds": 120,
+  "window_seconds": 120,
+  "samples": 121,
+  "largest_sample_gap_seconds": 1.006,
+  "windows": [
+    {
+      "nominal_start_seconds": 0,
+      "nominal_end_seconds": 120,
+      "delta_from_seconds": 0.001,
+      "last_sample_seconds": 120.151,
+      "samples": 121,
+      "heap_min_bytes": 38244544,
+      "heap_max_bytes": 97849120,
+      "heap_end_bytes": 91684640,
+      "gc_count_delta": 40,
+      "gc_time_ms_delta": 64,
+      "completed_calls_delta": 6985,
+      "sampled_queue_max": 3,
+      "states": [
+        "RUNNING"
+      ]
+    }
+  ]
+}

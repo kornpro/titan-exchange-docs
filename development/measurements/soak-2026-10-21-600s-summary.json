@@ -1,0 +1,94 @@
+{
+  "source": "soak-2026-10-21-600s.csv",
+  "requested_duration_seconds": 600,
+  "window_seconds": 120,
+  "samples": 600,
+  "largest_sample_gap_seconds": 1.008,
+  "windows": [
+    {
+      "nominal_start_seconds": 0,
+      "nominal_end_seconds": 120,
+      "delta_from_seconds": 0.001,
+      "last_sample_seconds": 119.411,
+      "samples": 120,
+      "heap_min_bytes": 34051904,
+      "heap_max_bytes": 57869896,
+      "heap_end_bytes": 37534384,
+      "gc_count_delta": 116,
+      "gc_time_ms_delta": 132,
+      "completed_calls_delta": 7130,
+      "sampled_queue_max": 3,
+      "states": [
+        "RUNNING"
+      ]
+    },
+    {
+      "nominal_start_seconds": 120,
+      "nominal_end_seconds": 240,
+      "delta_from_seconds": 119.411,
+      "last_sample_seconds": 239.798,
+      "samples": 120,
+      "heap_min_bytes": 34306424,
+      "heap_max_bytes": 57654544,
+      "heap_end_bytes": 48059392,
+      "gc_count_delta": 121,
+      "gc_time_ms_delta": 101,
+      "completed_calls_delta": 6960,
+      "sampled_queue_max": 3,
+      "states": [
+        "RUNNING"
+      ]
+    },
+    {
+      "nominal_start_seconds": 240,
+      "nominal_end_seconds": 360,
+      "delta_from_seconds": 239.798,
+      "last_sample_seconds": 359.18,
+      "samples": 119,
+      "heap_min_bytes": 34573864,
+      "heap_max_bytes": 57697672,
+      "heap_end_bytes": 54487016,
+      "gc_count_delta": 120,
+      "gc_time_ms_delta": 101,
+      "completed_calls_delta": 7044,
+      "sampled_queue_max": 3,
+      "states": [
+        "RUNNING"
+      ]
+    },
+    {
+      "nominal_start_seconds": 360,
+      "nominal_end_seconds": 480,
+      "delta_from_seconds": 359.18,
+      "last_sample_seconds": 479.575,
+      "samples": 120,
+      "heap_min_bytes": 35705744,
+      "heap_max_bytes": 57702984,
+      "heap_end_bytes": 52870616,
+      "gc_count_delta": 127,
+      "gc_time_ms_delta": 124,
+      "completed_calls_delta": 7098,
+      "sampled_queue_max": 3,
+      "states": [
+        "RUNNING"
+      ]
+    },
+    {
+      "nominal_start_seconds": 480,
+      "nominal_end_seconds": 600,
+      "delta_from_seconds": 479.575,
+      "last_sample_seconds": 600.214,
+      "samples": 121,
+      "heap_min_bytes": 31238752,
+      "heap_max_bytes": 59784784,
+      "heap_end_bytes": 55723928,
+      "gc_count_delta": 87,
+      "gc_time_ms_delta": 97,
+      "completed_calls_delta": 7081,
+      "sampled_queue_max": 3,
+      "states": [
+        "RUNNING"
+      ]
+    }
+  ]
+}

@@ -90,3 +90,5 @@
 [신규 주문·재시도 혼합 검증](development/mixed-http-load-guide.md): 최대 32개 진행 주문, 발생기 미전송, 추가 HTTP 부하와 최종 체결을 함께 확인합니다.
 
 [지속 거래 JVM·큐 관측](development/soak-trading-guide.md): 힙·GC·큐·엔진 상태를 CSV로 남기고 종료 후 금융 정합성을 확인합니다. 기본 2분 관측이며 장시간 안정성 보증은 아닙니다.
+
+[10분 지속 거래 비교](development/soak-trading-guide.md): 600개 표본의 구간별 힙·GC·큐와 10,592건 체결의 최종 정합성을 기록했습니다. 누수 부재나 운영 용량을 보증하는 결과는 아닙니다.
