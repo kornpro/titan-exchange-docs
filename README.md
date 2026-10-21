@@ -78,3 +78,5 @@
 [입출금 점검 경보](development/transfer-batch-alert-guide.md): 마지막 결과 저장 시각으로 정체를 판단하고 불일치·검사 실패를 회차별로 한 번씩 알립니다.
 
 [입출금 점검 확인·조치 이력](development/transfer-result-notes-guide.md): 원래 검사 결과를 보존하고 운영자가 확인한 내용과 수행한 조치를 따로 기록합니다.
+
+[입출금 점검·메모 조회 성능](development/transfer-history-performance-guide.md): 각 테이블 100만 건에서 커서 페이지의 결과와 실행 계획을 대조합니다.
