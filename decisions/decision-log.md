@@ -245,3 +245,5 @@ ObserveDeposit과 CreditDeposit을 기존 거래 큐에 추가했다. 활성 SYS
 2026-10-22: 서버 graceful shutdown과 단계별 30초 대기를 설정에 명시한다. 별도 테스트 JVM에 SIGTERM을 보내 커밋 직전인 실제 HTTP 주문이 마무리되고 소유권이 반환되는지 검증한다. 새 연결의 거절은 연결 실패 또는 503으로 확인하고 DB 명령 수로 미접수를 대조한다. 원격 인증·TLS·프록시·제한 초과 종료는 별도 범위다.
 
 2026-10-22: SIGTERM 시험에서 엔진의 기본 phase가 웹 graceful shutdown보다 높아 HTTP 접수 차단 전에 엔진 종료 대기가 시작되는 것을 확인했다. 엔진 phase를 WebServerGracefulShutdownLifecycle.SMART_LIFECYCLE_PHASE - 1로 지정하여 HTTP 대기 후 엔진을 종료한다. 엔진 stop의 대기·신규 요청 거절 정책은 유지한다.
+
+2026-10-22: HTTP 종료 대기 초과 시험은 테스트 JVM에서만 단계 대기를 1초로 설정한다. 커밋 직전 대기에서 HTTP 제한 초과와 엔진 STOPPING을 확인한 뒤 커밋 허용·강제 종료를 분리한다. HTTP 응답만으로 금융 결과를 판단하지 않고 DB·재시작 결과 조회·동일 키 재시도로 확인한다. 운영 30초 설정과 엔진 20초 대기는 바꾸지 않는다.
