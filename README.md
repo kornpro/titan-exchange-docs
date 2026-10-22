@@ -96,3 +96,5 @@
 [운영 배포 준비 점검](development/production-readiness-guide.md): 구현·검증 완료 범위와 실제 환경에서 남은 항목, 설정 역할과 배포 전 검증 순서를 정리합니다.
 
 [거래 readiness·liveness](development/trading-readiness-guide.md): 거래 접수 준비와 프로세스 생존을 분리하고 엔진 중단·요청 수락 중지·DB health 실패 시 응답을 검증합니다.
+
+[거래 엔진 종료 검증](development/trading-shutdown-guide.md): 커밋 중 종료·대기 요청 거절·소유권 유지·재접수 정합성을 확인합니다.

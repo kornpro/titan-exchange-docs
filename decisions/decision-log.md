@@ -239,3 +239,5 @@ ObserveDeposit과 CreditDeposit을 기존 거래 큐에 추가했다. 활성 SYS
 2026-10-21: 고객·관리자 인증과 Outbox·경보 주소 검사를 HttpsEndpoint로 통일한다. 호스트·HTTPS·포트를 검사하고 user-info·fragment를 거절하며 issuer query도 거절한다. 파서 예외에 원문 URL이 포함될 수 있어 고정 메시지로 변환한다. DNS·TLS 신뢰·운영 목적지 허용 여부는 별도 검증이며 이번에 실제 배포하지 않는다.
 
 2026-10-21: 거래 readiness는 readinessState·db·tradingEngine을 합산하고 liveness는 livenessState만 확인한다. 엔진 실제 RUNNING 상태만 정상이며 순간 큐 포화는 제외한다. 공개 health는 상태만 반환하고 정확한 GET 경로만 허용한다. 초기 데이터 준비용 엔진 비활성 앱은 liveness를 기다리고 최종 앱은 readiness를 기다린다.
+
+2026-10-22: 엔진 종료는 실행 중 거래만 결과를 기다리고 미실행 큐·신규 요청은 ENGINE_NOT_READY로 거절하는 기존 방식을 유지한다. 실제 정산 커밋 직전 대기로 종료 경합과 소유권 유지·반환, 재시작 중복 방지를 검증한다. JVM 종료 신호와 HTTP·프록시 종료는 별도 검증한다.
