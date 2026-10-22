@@ -104,3 +104,5 @@
 [HTTP 종료 대기 제한 초과](development/shutdown-timeout-guide.md): 커밋 완료·강제 종료 후 롤백을 비교하고 재시작 재요청의 정합성을 확인합니다.
 
 [엔진 20초 종료 대기 초과](development/engine-shutdown-timeout-guide.md): 커밋 전 대기를 유지한 채 SIGTERM 후 프로세스 종료와 재시작 정합성을 확인합니다.
+
+[배포·롤백 실행 안내](development/deployment-rollback-runbook.md)와 [실행 기록 양식](development/deployment-record-template.txt): 접수 차단·종료·시작·재검증·프로그램 복귀와 DB 복원의 차이를 정리합니다.
