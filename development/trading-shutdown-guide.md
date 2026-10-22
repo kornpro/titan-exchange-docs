@@ -32,6 +32,6 @@
 
 큐에 들어갔다는 것은 DB에 거래가 확정됐다는 뜻이 아닙니다. 명시적인 ENGINE_NOT_READY와 응답 유실·결과 불명확 상태를 구분해야 합니다. 응답을 받지 못했다면 새 요청 키를 만들지 말고 기존 결과 조회와 동일 요청 키 재시도 정책을 따릅니다.
 
-이번 시험은 엔진 stop 호출 경계입니다. JVM SIGTERM, Spring 전체 종료 순서, HTTP 연결 종료, 프록시의 readiness 반영 지연을 함께 검증한 것은 아닙니다. 다음 단계는 별도 프로세스의 정상 종료 신호를 이용해 이 경계를 확인하는 것입니다. 실행 중 로컬 앱이나 운영 배포를 변경하지 않았습니다.
+이번 시험은 엔진 stop 호출 경계입니다. JVM SIGTERM, Spring 전체 종료 순서, HTTP 연결 종료, 프록시의 readiness 반영 지연을 함께 검증한 것은 아닙니다. 후속 [실제 프로세스 정상 종료 검증](process-shutdown-guide.md)에서 SIGTERM과 HTTP 요청 마무리를 확인합니다. 실행 중 로컬 앱이나 운영 배포를 변경하지 않았습니다.
 
 검증 결과: build와 단위 테스트 51건, TradingShutdownDatabaseTest·TradingReadinessDatabaseTest·TradingEngineDatabaseTest의 DB 통합 테스트 19건이 모두 통과했습니다. DB는 격리 PostgreSQL 18.1을 사용했습니다. 전체 DB 회귀·부하 시험을 다시 실행한 것은 아닙니다.

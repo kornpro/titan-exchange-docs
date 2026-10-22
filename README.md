@@ -98,3 +98,5 @@
 [거래 readiness·liveness](development/trading-readiness-guide.md): 거래 접수 준비와 프로세스 생존을 분리하고 엔진 중단·요청 수락 중지·DB health 실패 시 응답을 검증합니다.
 
 [거래 엔진 종료 검증](development/trading-shutdown-guide.md): 커밋 중 종료·대기 요청 거절·소유권 유지·재접수 정합성을 확인합니다.
+
+[실제 프로세스 정상 종료 검증](development/process-shutdown-guide.md): 별도 JVM에 SIGTERM을 보내 기존 HTTP 주문의 완료와 재시작 중복 방지를 확인합니다.

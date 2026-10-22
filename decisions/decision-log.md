@@ -241,3 +241,7 @@ ObserveDeposit과 CreditDeposit을 기존 거래 큐에 추가했다. 활성 SYS
 2026-10-21: 거래 readiness는 readinessState·db·tradingEngine을 합산하고 liveness는 livenessState만 확인한다. 엔진 실제 RUNNING 상태만 정상이며 순간 큐 포화는 제외한다. 공개 health는 상태만 반환하고 정확한 GET 경로만 허용한다. 초기 데이터 준비용 엔진 비활성 앱은 liveness를 기다리고 최종 앱은 readiness를 기다린다.
 
 2026-10-22: 엔진 종료는 실행 중 거래만 결과를 기다리고 미실행 큐·신규 요청은 ENGINE_NOT_READY로 거절하는 기존 방식을 유지한다. 실제 정산 커밋 직전 대기로 종료 경합과 소유권 유지·반환, 재시작 중복 방지를 검증한다. JVM 종료 신호와 HTTP·프록시 종료는 별도 검증한다.
+
+2026-10-22: 서버 graceful shutdown과 단계별 30초 대기를 설정에 명시한다. 별도 테스트 JVM에 SIGTERM을 보내 커밋 직전인 실제 HTTP 주문이 마무리되고 소유권이 반환되는지 검증한다. 새 연결의 거절은 연결 실패 또는 503으로 확인하고 DB 명령 수로 미접수를 대조한다. 원격 인증·TLS·프록시·제한 초과 종료는 별도 범위다.
+
+2026-10-22: SIGTERM 시험에서 엔진의 기본 phase가 웹 graceful shutdown보다 높아 HTTP 접수 차단 전에 엔진 종료 대기가 시작되는 것을 확인했다. 엔진 phase를 WebServerGracefulShutdownLifecycle.SMART_LIFECYCLE_PHASE - 1로 지정하여 HTTP 대기 후 엔진을 종료한다. 엔진 stop의 대기·신규 요청 거절 정책은 유지한다.
