@@ -60,4 +60,4 @@ python3 dev/recovery/migration_review.py --base <기존-배포-커밋> --target 
 
 실제 기준 커밋 1181d53과 현재 HEAD 비교는 V1~V20 SAME_FILES입니다. 이 결과는 새로운 스키마 배포 시험이 아닙니다. DB·거래 로직을 변경하지 않았으므로 전체 DB 회귀는 이번에 다시 실행하지 않았습니다.
 
-다음은 운영 migration을 변경하지 않는 테스트 전용 확장 스키마를 준비해, 이전 앱의 실제 Flyway 시작 정책과 읽기·쓰기 호환성을 검증하는 작업입니다.
+후속 [테스트 확장 스키마 리허설](expanded-schema-rehearsal-guide.md)에서 nullable 컬럼을 추가한 파생 JAR과 이전 앱의 실제 시작·거래를 검증합니다.

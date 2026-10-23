@@ -110,3 +110,5 @@
 [격리 배포·이전 버전 복귀 리허설](development/deployment-rehearsal-guide.md): 실제 두 커밋의 JAR·동일 DB로 새 버전 거래 보존과 이전 버전의 추가 체결을 검증합니다.
 
 [스키마 변경 배포 기준](development/schema-compatibility-guide.md): migration 이력 비교와 실제 이전·새 앱 호환성 검증을 구분하고 확장·전환·정리 절차를 설명합니다.
+
+[테스트 확장 스키마 리허설](development/expanded-schema-rehearsal-guide.md): 운영 migration을 바꾸지 않고 테스트 V21 컬럼 추가 후 이전 앱의 시작·읽기·쓰기와 거래 정합성을 확인합니다.
