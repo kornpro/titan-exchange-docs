@@ -108,3 +108,5 @@
 [배포·롤백 실행 안내](development/deployment-rollback-runbook.md)와 [실행 기록 양식](development/deployment-record-template.txt): 접수 차단·종료·시작·재검증·프로그램 복귀와 DB 복원의 차이를 정리합니다.
 
 [격리 배포·이전 버전 복귀 리허설](development/deployment-rehearsal-guide.md): 실제 두 커밋의 JAR·동일 DB로 새 버전 거래 보존과 이전 버전의 추가 체결을 검증합니다.
+
+[스키마 변경 배포 기준](development/schema-compatibility-guide.md): migration 이력 비교와 실제 이전·새 앱 호환성 검증을 구분하고 확장·전환·정리 절차를 설명합니다.
