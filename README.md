@@ -114,3 +114,5 @@
 [테스트 확장 스키마 리허설](development/expanded-schema-rehearsal-guide.md): 운영 migration을 바꾸지 않고 테스트 V21 컬럼 추가 후 이전 앱의 시작·읽기·쓰기와 거래 정합성을 확인합니다.
 
 [스키마 호환성 부정 사례](development/incompatible-schema-guide.md): 시작 성공과 주문 쓰기 호환성을 구분하며 정확한 제약 위반과 금융 데이터 롤백을 검사합니다.
+
+[배포 전 스키마 검증 묶음](development/deployment-suite-guide.md): 동일 스키마·nullable 확장·비호환 제약을 순차 실행하고 실패·미실행·사례별 호환성을 구분합니다.
