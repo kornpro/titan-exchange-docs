@@ -257,3 +257,5 @@ ObserveDeposit과 CreditDeposit을 기존 거래 큐에 추가했다. 활성 SYS
 2026-10-23: migration_review는 Git 커밋의 파일 이력만 분류한다. 동일·후속 버전 추가·이력 변경 차단을 구분하고 모든 결과의 호환성은 NOT_ASSESSED로 표시한다. SQL 키워드만으로 안전성을 판정하지 않으며 동일 스키마 리허설의 제한도 유지한다. 새 스키마에서 이전 앱의 Flyway 시작·읽기·쓰기·재요청 검증은 별도다.
 
 2026-10-23: --expand-schema 모드에서만 새 임시 빌드에 nullable 메모 컬럼 fixture V21을 추가한다. 두 원본 커밋은 동일 migration이어야 하며 V21 충돌을 거절한다. 파생 빌드임과 fixture 해시를 기록하고 이전 앱의 실제 Flyway 시작·거래·기존 메모 보존을 검증한다. Flyway 검증 생략·이력 변경·운영 migration 추가는 하지 않는다.
+
+2026-10-23: 부정 스키마 모드는 기존 데이터를 허용하되 0.2 신규 주문을 거절하는 테스트 CHECK를 새 파생 JAR에만 추가한다. readiness 200, 정확한 23514·제약명, 엔진 FAILED·readiness 503, 8개 금융 테이블 불변을 확인한다. 예상 거절 성공은 PASS_EXPECTED_REJECTION/INCOMPATIBLE로 기록하여 배포 승인과 구분한다.
