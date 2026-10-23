@@ -90,6 +90,6 @@ curl --fail --silent --show-error --max-time 5 \
 
 근거: [readiness](trading-readiness-guide.md), [엔진 종료](trading-shutdown-guide.md), [SIGTERM HTTP 종료](process-shutdown-guide.md), [HTTP 제한 초과](shutdown-timeout-guide.md), [엔진 제한 초과](engine-shutdown-timeout-guide.md).
 
-이번 작업은 절차·기록 양식·읽기 전용 SQL을 추가한 것입니다. 실제 배포·프록시 설정·서비스 종료·DB 복원을 수행하지 않았습니다. 다음 단계는 이 기록 양식을 사용한 격리 환경의 배포·이전 버전 복귀 리허설입니다.
+이번 작업은 절차·기록 양식·읽기 전용 SQL을 추가한 것입니다. 실제 배포·프록시 설정·서비스 종료·DB 복원을 수행하지 않았습니다. 후속 [격리 배포 리허설](deployment-rehearsal-guide.md)에서 동일 스키마 두 버전의 실행 기록과 거래 보존을 확인합니다.
 
 검증 기록: 격리 PostgreSQL 18.1에서 readiness HTTP 테스트 3건을 통과한 뒤 실제 Flyway V20 스키마에 상태 SQL을 실행했습니다. read_only=on, 주 DB, 최근 10개 migration, 종료된 엔진의 소유자 없음·락 없음 결과를 확인했습니다. 실행 중 엔진의 SQL 출력 리허설이나 실제 배포를 수행한 결과는 아닙니다. 문서 상대 링크와 변경 파일 공백도 검사했습니다.
