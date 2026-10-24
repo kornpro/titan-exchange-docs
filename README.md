@@ -6,7 +6,7 @@
 
 2026년 10월 24일 기준: 거래·대사·고객 API·관리자·Outbox·UUID 로그와 모의 입출금을 구현했습니다. 로컬에서 대용량 조회, HTTP 재시도·혼합 부하, 2분/10분 관측, JVM·DB 장애, 종료 제한 초과, 별도 DB 논리 복원과 배포·스키마 호환성 리허설을 검증했습니다. 상세 결과와 범위는 [로드맵](development/roadmap.md)의 개별 검증 문서에 있습니다.
 
-실제 인증·프록시·알림·운영 DB 연결, WAL/PITR, 실제 지갑 어댑터와 운영 출시 검증은 남아 있습니다. 다음 작업은 [실제 환경 연결 계획](development/production-integration-plan.md)에 따라 스테이징 설정 계약과 실행 전 설정 검사를 구현하는 것입니다. [환경 준비 양식](development/staging-environment-template.txt)은 비밀값 없이 대상과 검증 상태를 기록합니다.
+실제 인증·프록시·알림·운영 DB 연결, WAL/PITR, 실제 지갑 어댑터와 운영 출시 검증은 남아 있습니다. [실제 환경 연결 계획](development/production-integration-plan.md)에 따라 스테이징 설정 검사를 구현했습니다. 다음은 DB·HTTPS 연결을 확인할 격리 실행 절차입니다. [환경 준비 양식](development/staging-environment-template.txt)은 비밀값 없이 대상과 검증 상태를 기록합니다.
 
 ## 거래소를 처음 배우는 개발자를 위한 학습
 
@@ -118,3 +118,5 @@
 [스키마 호환성 부정 사례](development/incompatible-schema-guide.md): 시작 성공과 주문 쓰기 호환성을 구분하며 정확한 제약 위반과 금융 데이터 롤백을 검사합니다.
 
 [배포 전 스키마 검증 묶음](development/deployment-suite-guide.md): 동일 스키마·nullable 확장·비호환 제약을 순차 실행하고 실패·미실행·사례별 호환성을 구분합니다.
+
+[스테이징 설정 검사](development/staging-settings-guide.md)에서 필수값·기능 조합·비밀값 비노출과 검사 한계를 확인합니다.
