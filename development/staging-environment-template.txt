@@ -1,0 +1,66 @@
+Titan Exchange 스테이징 환경 준비 기록
+작성일: 미정
+담당자: 미정
+상태: 미정 (이 양식을 채우는 것만으로 연결 검증이 끝나지 않는다)
+
+이 파일은 실행 가능한 .env 파일이 아니다.
+비밀번호·토큰·개인키·실제 고객 정보는 쓰지 않는다.
+비밀값 대신 관리 항목의 식별자와 공급 방법만 기록한다.
+
+1. 대상과 범위
+소스 커밋 / JAR SHA-256:
+스키마 버전 / migration 검토 기록:
+외부 HTTPS 주소 / 관리자 callback 주소:
+합성 데이터 전용 DB / 실자금 분리 방법:
+사용할 기능 (고객 API, 관리자, 거래, Outbox, 경보, 대사):
+모의 입출금: 비활성 (이 양식은 실제 환경 연결 준비용)
+실제 입출금: 미구현 어댑터 연결 전에는 제공하지 않음
+
+2. 실행 환경
+프로세스 실행·중지 방법 / 담당자:
+프록시 TLS 종료 위치 / 인증서 갱신 방법:
+신뢰할 프록시 / 전달 헤더 처리 / 직접 접근 차단:
+SERVER_ADDRESS / SERVER_PORT 설정 계획:
+liveness 경로: /actuator/health/liveness
+readiness 경로: /actuator/health/readiness
+접수 차단 / 종료 유예 시간 / 강제 종료 조건:
+
+3. DB와 거래
+DB_URL (자격 정보 없이 대상·TLS 정책만):
+DB_USER 역할 / DB_PASSWORD 공급 항목:
+마이그레이션 실행 주체 / 앱 역할 / Flyway 실행 정책:
+TRADING_ENGINE_ENABLED 활성화 시점:
+TITAN_TRADING_FEE_ACCOUNT_ID 준비·DB 검증 기록:
+큐 용량 / 응답 대기 / 목표 부하:
+합성 계정·시장·잔고 준비 방법:
+백업 보관·암호화 / WAL·PITR / RPO·RTO 목표:
+
+4. 인증
+CUSTOMER_API_ENABLED:
+JWT_ISSUER / JWT_JWK_SET_URI / JWT_AUDIENCE 계약:
+테스트 토큰 발급 방법 / scope·subject와 계정 연결:
+ADMIN_ENABLED:
+ADMIN_OIDC_ISSUER / ADMIN_OIDC_CLIENT_ID:
+ADMIN_OIDC_CLIENT_SECRET 공급 항목:
+등록 callback / 관리자 DB 역할 / 권한 회수 절차:
+
+5. 외부 발송과 점검
+OUTBOX_ENABLED / OUTBOX_ORDER_RESULT_URL 테스트 목적지:
+OUTBOX_BEARER_TOKEN 공급 항목:
+수신측 중복 제거 키·보관 기간·응답 계약:
+OPERATIONAL_ALERTS_ENABLED / OPERATIONAL_ALERTS_URL 테스트 목적지:
+OPERATIONAL_ALERTS_BEARER_TOKEN 공급 항목:
+경보 수신 담당 / 발생·해소 확인 절차:
+RECONCILIATION_ENABLED / TRANSFER_RECONCILIATION_ENABLED:
+점검 주기·범위 / DB 부하 / 실패 대응:
+로그 수집 대상 / 접근 권한·보관 기간 / UUID 검색 증거:
+
+6. 실행 증거
+설정 검사 결과: 미실행
+네트워크·TLS·인증 확인: 미실행
+합성 거래·취소·동일 키 재시도·대사: 미실행
+Outbox 중복·경보 확인: 미실행
+백업 복원·거래 재개: 미실행
+부하·종료·배포 복귀: 미실행
+미해결 항목 / 다음 담당 작업:
+운영 출시 판단: 미평가
