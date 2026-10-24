@@ -67,4 +67,4 @@ python3 -m unittest discover -s dev/staging -p 'test_*.py'
 
 11개 테스트가 통과했습니다. 기존 배포 검토 도구 14개도 통과했습니다. CI에 새 검사 도구 테스트를 추가했습니다. Java·SQL은 변경하지 않아 DB 회귀나 실제 환경 연결은 이번에 실행하지 않았습니다.
 
-다음 단계는 DB·HTTPS 연결 준비입니다. 단일 프로세스의 환경 검사 뒤에 실제 앱의 설정 적용과 TLS·readiness를 확인할 수 있는 격리 스테이징 실행 절차를 마련합니다. 실제 외부 대상이 정해지기 전에는 가짜 대상의 형식 검사 통과를 연결 성공으로 기록하지 않습니다.
+[격리 DB·HTTPS 연결 리허설](staging-connection-guide.md)로 실제 JAR과 PostgreSQL 연결·readiness·liveness를 확인합니다. 외부 인증·운영 환경의 실제 연결 성공은 별도 검증 대상입니다.

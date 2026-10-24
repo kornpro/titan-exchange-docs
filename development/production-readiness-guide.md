@@ -77,3 +77,5 @@ HTTPS scheme·호스트·유효 포트를 요구하고 사용자 정보와 fragm
 Java 25·격리 PostgreSQL 18.1에서 기존 DB 회귀 224개와 최종 단위 50개, 총 274개가 실패·오류·건너뜀 없이 통과했습니다. 일반 빌드도 성공했습니다. 새 테스트는 정상 HTTPS·로컬 HTTPS·query를 가진 JWKS 허용, 잘못된 주소·포트·사용자 정보·fragment 거절, issuer query 거절, 오류 원문·cause 비노출과 고객·관리자 설정에서 외부 조회 전에 거절하는 흐름을 확인합니다. 부하·10분 관측 시험을 이번 변경에서 다시 실행하지는 않았습니다.
 
 [스테이징 설정 검사](staging-settings-guide.md)를 추가했습니다. 환경 변수 계약만 검사하며 실제 연결·최종 Spring 설정 검증은 별도입니다.
+
+[격리 DB·HTTPS 연결 리허설](staging-connection-guide.md)에서 JDBC TLS, HTTPS 인증서·호스트명 거절, DB 중단 중 readiness/liveness와 재시작 준비 상태를 확인했습니다. 운영 DB 역할 분리·실제 프록시·외부 인증 연결은 남아 있습니다.
