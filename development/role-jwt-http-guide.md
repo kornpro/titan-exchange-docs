@@ -39,10 +39,14 @@ JAR의 운영 클래스·의존성에 DatabaseRoleTradingProcess와 RoleHttpsCli
 
 서버 개인키가 든 server.p12와 공개 인증서만 담는 trust.p12를 분리합니다. 신뢰 저장소는 해당 자식 JVM에만 적용하고 OS/JDK 전역 설정은 변경하지 않습니다. 인증서·호스트 검증을 끄지 않습니다. 처음 실행은 개인키 저장소를 신뢰 저장소로 재사용하여 Tomcat trustAnchors 오류가 발생했고 공개 인증서 전용 저장소로 수정했습니다.
 
-실제 운영 인증 공급자, OIDC 관리자 로그인, 키 교체 중 캐시 갱신, JWKS 장애, 토큰 폐기 정책과 프록시 검증은 남아 있습니다. JVM마다 새 키를 쓰는 것은 실행 중 키 교체 검증과 다릅니다. 다음 작업은 JWT 키 교체·공개키 조회 장애 시 동작을 별도 시나리오로 검증하는 것입니다.
+실제 운영 인증 공급자, OIDC 관리자 로그인, 키 교체 중 캐시 갱신, JWKS 장애, 토큰 폐기 정책과 프록시 검증은 남아 있습니다. JVM마다 새 키를 쓰는 것은 실행 중 키 교체 검증과 다릅니다. [실행 중 키 교체·JWKS 503 장애 검증](jwks-rotation-guide.md)을 추가했습니다. 최초 키 조회 장애·지연 및 키 제거·캐시 만료는 별도입니다.
 
 ## 검증 결과
 
 2026-10-25 최종 실행 `roles-d9258fdfed49406ea55f4f90b5a3af20`은 전체 PASS, 컨테이너 REMOVED입니다. 거래·재시작 모두 https=true, jwks=true, authRejected=8, tls=true입니다. 명령 4개·주문 2개·체결 1개·Outbox 3개와 기존 요청 식별자가 유지되고 epoch만 2에서 3으로 증가했습니다.
 
 실행 HEAD는 6490266이며 도구·테스트 클래스 수정 중이라 working_tree_dirty=true입니다. 기록된 도구·진입점·HTTPS 도우미 해시가 최종 파일과 일치합니다. Java 단위 테스트 51개와 Python 도구 테스트 35개가 통과했습니다. 새 HTTP/JWKS 흐름은 격리 리허설에서 실행했으며 전체 DB 회귀는 이번에 다시 실행하지 않았습니다.
+
+## 키 교체·장애 후속
+
+[키 교체와 JWKS 장애](jwks-rotation-guide.md)는 같은 앱 실행 중 기존 키 캐시·새 kid 조회·503 거절·복구 후 갱신을 확인합니다. 앞선 검증 결과는 키 교체 추가 전 실행이며, 최신 결과에는 keyRotation·cachedKeyDuringOutage·unknownKeyOutageStatus가 추가됩니다.
