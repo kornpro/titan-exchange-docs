@@ -79,3 +79,5 @@ Java 25·격리 PostgreSQL 18.1에서 기존 DB 회귀 224개와 최종 단위 5
 [스테이징 설정 검사](staging-settings-guide.md)를 추가했습니다. 환경 변수 계약만 검사하며 실제 연결·최종 Spring 설정 검증은 별도입니다.
 
 [격리 DB·HTTPS 연결 리허설](staging-connection-guide.md)에서 JDBC TLS, HTTPS 인증서·호스트명 거절, DB 중단 중 readiness/liveness와 재시작 준비 상태를 확인했습니다. 운영 DB 역할 분리·실제 프록시·외부 인증 연결은 남아 있습니다.
+
+2026-10-25: 격리 리허설에 JDBC 신뢰 인증서·호스트명 불일치의 실제 앱 시작 거절과 정상 설정 복구를 추가했습니다. 실제 운영 DB 역할·권한 검증은 남아 있습니다.
