@@ -31,7 +31,7 @@
 
 ## 격리 리허설
 
-Java 25 JAVA_HOME, Docker, Python 3.9 이상, 준비된 Gradle 의존성과 PostgreSQL 이미지가 필요합니다.
+Java 25 JAVA_HOME, Docker, OpenSSL, Python 3.9 이상, 준비된 Gradle 의존성과 PostgreSQL 이미지가 필요합니다.
 
 ```sh
 python3 dev/staging/role_rehearsal.py
@@ -52,11 +52,11 @@ python3 dev/staging/role_rehearsal.py
 
 ## 검증 한계와 다음 단계
 
-이 시험은 권한 분리를 독립적으로 확인하기 위해 localhost HTTP와 일반 JDBC를 사용합니다. TLS를 검증한 리허설과 별개이며 스테이징 설정 검사 PASS나 운영 TLS 구성으로 표시하지 않습니다. 운영에서는 역할 분리와 TLS를 함께 적용해야 합니다.
+최초 역할 시험은 localhost HTTP와 일반 JDBC로 수행했습니다. 현재 도구는 아래 통합 검증처럼 HTTPS와 JDBC verify-full을 기본 사용합니다. 스테이징 환경 변수 검사도 수행하지만 도구가 직접 설정한 JVM 옵션·실제 운영 설정 전체를 검사한다는 뜻은 아닙니다.
 
 후속 검증에서 분리 앱 계정으로 지정가 주문·부분 체결·잔여 취소·수수료·원장·재요청을 실행했습니다. 월별 파티션 생성과 실제 저장 위치도 확인합니다. 모든 주문 유형·관리자 조작·입출금 권한을 검증한 것은 아닙니다. 현재 첫 프로세스는 앱을 이용한 migration 실험이며 독립 운영 배포 도구를 제공한 것은 아닙니다. 앱이 스키마 변경 계정으로 전환할 수 없음을 확인했어도 비밀 관리·운영 배포 설정 검토가 없어지는 것은 아닙니다.
 
-다음은 별도로 검증한 DB 역할 분리와 TLS를 하나의 실행 구성에서 결합하는 작업입니다. 이후 실제 인증·외부 수신처 연결로 이어갑니다.
+DB 역할 분리와 TLS를 결합했습니다. 다음은 이 구성에서 JWT 고객 인증을 거친 HTTP 주문·취소 흐름을 검증하는 작업입니다. 실제 운영 인증 공급자·외부 수신처 연결은 별도입니다.
 
 ## 최종 검증 기록
 
@@ -88,3 +88,17 @@ trades·account_trades·ledger_transactions·ledger_entries의 실제 tableoid�
 후속 실행 `roles-92548d96b0f3469aa7db430f9b41d917`은 전체 PASS, 컨테이너 REMOVED입니다. 12개 월별 파티션 권한과 실제 저장 위치가 확인됐습니다. 거래 실행 epoch 2에서 재시작 epoch 3으로 증가했고 명령 4개·주문 2개·체결 1개·Outbox 3개와 기존 요청 식별자가 유지됐습니다. 실행 시 HEAD는 3f05f63이며 도구·진입점·fixture 작업 중이므로 working_tree_dirty=true입니다. 기록된 도구·진입점·SQL 해시를 최종 파일과 대조했습니다.
 
 Java 단위 테스트 51개와 Python 도구 테스트 35개가 실패·오류·건너뜀 없이 통과했습니다. 전체 DB 회귀는 이번에 다시 실행하지 않았습니다. 새 Java 클래스는 리허설 진입점이며 일반 JUnit 테스트 개수에 포함되지 않습니다.
+
+## 역할 분리·TLS 통합 검증 (2026-10-25)
+
+현재 `role_rehearsal.py`는 하루 유효한 localhost 테스트 인증서를 생성하고 PostgreSQL TLS와 앱 HTTPS를 함께 켭니다. JDBC URL은 sslmode=verify-full과 이번 인증서를 사용합니다. OS나 JDK의 전역 신뢰 저장소는 바꾸지 않습니다. 개인키와 PKCS12는 0600, 실행 폴더는 소유자 전용으로 생성합니다.
+
+migration용과 runtime용 환경 변수 각각에 기존 설정 검사를 적용합니다. migration용 JVM에만 별도 Flyway 계정을 전달하며, 이후 앱·거래·재시작 프로세스에는 앱 계정만 전달합니다. 기존 역할 생성·권한 부여·초기 데이터 준비 SQL은 변경하지 않았습니다. 관리 SQL은 여전히 컨테이너의 Unix socket으로 실행하며 해당 관리 연결의 TLS를 검증한 것은 아닙니다.
+
+실제 앱의 HTTPS readiness 200을 확인하고, 신뢰하지 않는 인증서와 잘못된 호스트명은 거절되는지 검사합니다. DB의 pg_stat_activity·pg_roles·pg_stat_ssl을 함께 조회해 앱 TCP 세션이 하나 이상이고 모두 비슈퍼유저 titan_app이며 ssl=true인지 확인합니다.
+
+실제 거래 테스트 진입점도 현재 JDBC 연결의 pg_stat_ssl을 조회해 TLS 사용을 확인합니다. 거래와 재시작 결과에 tls=true를 남깁니다. 기존 부분 체결·잔여 취소·수수료·원장 대사·파티션 저장 위치·동일 요청 재처리 검증을 같은 구성에서 모두 수행합니다. 결과 scope는 ISOLATED_DATABASE_ROLES_TLS입니다.
+
+이 시험은 앱 HTTPS와 JDBC TLS·역할 분리를 결합한 로컬 증거입니다. 고객 주문은 아직 내부 엔진 호출이고, HTTPS 호출은 상태 점검에 한정됩니다. 실제 인증 공급자·프록시·인증서 갱신·운영 비밀 공급·클라이언트 인증서(mTLS) 검증은 아닙니다. PostgreSQL이 모든 비TLS 접속을 거절하는 서버 정책도 이번에는 설정하지 않았습니다. 잘못된 DB CA·호스트명에 대한 JDBC 시작 거절은 별도 연결 리허설의 검증 범위입니다.
+
+통합 실행 `roles-686d0d48d3ab4061af490bb57670a2d0`은 전체 PASS, 컨테이너 REMOVED입니다. migration/runtime 환경 검사, HTTPS 정상·거절, 비슈퍼유저 앱 TLS 세션, 파티션·거래·재시작이 모두 통과했습니다. 거래와 재시작 결과 모두 tls=true이며 명령 4개·주문 2개·체결 1개·Outbox 3개가 유지됐습니다. 실행 HEAD는 03afee1, 도구 변경 중이어서 working_tree_dirty=true입니다. 도구·Java 진입점 해시는 최종 파일과 대조했습니다. Java 단위 51개와 Python 도구 35개가 통과했습니다. 전체 DB 회귀는 다시 실행하지 않았습니다.
