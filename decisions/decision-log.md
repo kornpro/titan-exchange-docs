@@ -299,3 +299,7 @@ ObserveDeposit과 CreditDeposit을 기존 거래 큐에 추가했다. 활성 SYS
 ## 2026-10-26 — JWKS 로그의 실제 로컬 수집 검증
 
 완료된 격리 로그 중 JWKS 조회 요청만 별도 폴더로 선택해 Filebeat 경로에 연결했다. 기존 app.log를 유지하고 Elasticsearch 직접 색인을 사용하지 않았다. 14개 UUID·60개 로그의 uuid/sequence/message 대조와 Kibana 화면을 확인했다. 오류 재디스패치는 마지막 종료를 최종 상태로 검사한다. 관측 도구의 부정 사례 테스트를 CI에 추가했다. [실행 안내](../development/jwks-kibana-guide.md).
+
+## 2026-10-26 — JWKS 반복 실패의 경보 큐 연결
+
+60초 내 HTTP 성공 없이 실패 3회, JVM별 최소 5분 생성 간격을 적용한다. 고객 요청은 메모리만 갱신하고 별도 스케줄러가 기존 경보 큐에 저장한다. 같은 원인의 중복 저장은 유일 제약으로 막고 커밋 전 실패는 원인을 유지해 재시도한다. V21은 경보 kind만 확장한다. 실제 외부 발송은 활성화하지 않았다. 메모리 감지의 재시작·다중 앱 한계와 검증 범위는 [안내](../development/jwks-alert-guide.md)에 기록한다.
