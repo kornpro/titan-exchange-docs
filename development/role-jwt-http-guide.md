@@ -50,3 +50,5 @@ JAR의 운영 클래스·의존성에 DatabaseRoleTradingProcess와 RoleHttpsCli
 ## 키 교체·장애 후속
 
 [키 교체와 JWKS 장애](jwks-rotation-guide.md)는 같은 앱 실행 중 기존 키 캐시·새 kid 조회·503 거절·복구 후 갱신을 확인합니다. 앞선 검증 결과는 키 교체 추가 전 실행이며, 최신 결과에는 keyRotation·cachedKeyDuringOutage·unknownKeyOutageStatus가 추가됩니다.
+
+2026-10-26 후속: [캐시가 없는 최초 조회의 503·응답 지연·복구](jwks-cold-start-guide.md)를 검증하고 공개키 연결·응답 대기 제한을 각각 3초로 명시했습니다.

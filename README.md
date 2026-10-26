@@ -122,3 +122,5 @@
 [스테이징 설정 검사](development/staging-settings-guide.md)에서 필수값·기능 조합·비밀값 비노출과 검사 한계를 확인합니다.
 
 [앱 실행·마이그레이션 DB 역할 분리](development/database-role-guide.md): 제공 SQL, 실행 순서, 격리 검증과 한계.
+
+[최초 JWKS 조회 장애·지연](development/jwks-cold-start-guide.md): 공개키 연결·응답 대기를 각각 3초로 제한하고, 빈 캐시에서 503·응답 보류·복구 및 거래 데이터 보존을 검증합니다.

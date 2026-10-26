@@ -38,3 +38,5 @@ JWKS의 503과 고객 API의 401은 서로 다른 응답입니다. 이번 환경
 2026-10-25 최종 실행 `roles-f294243dd5aa42b08944cead26563d60`은 전체 PASS, 컨테이너 REMOVED입니다. 거래·재시작 단계 모두 keyRotation=true, cachedKeyDuringOutage=true, unknownKeyOutageStatus=401을 확인했습니다. 명령 4개·주문 2개·체결 1개·Outbox 3개와 잔고·원장 검증도 유지됐습니다.
 
 실행 HEAD는 edb968e이며 테스트 클래스 수정 중이어서 working_tree_dirty=true입니다. 도구·진입점·HTTPS 도우미의 기록 해시를 최종 파일과 대조했습니다. Java 단위 테스트 51개와 Python 도구 테스트 35개가 통과했습니다. 전체 DB 회귀는 재실행하지 않았습니다. 운영 인증 코드는 변경하지 않았습니다.
+
+2026-10-26 후속: [캐시가 없는 최초 조회의 503·응답 지연·복구](jwks-cold-start-guide.md)를 검증하고 공개키 연결·응답 대기 제한을 각각 3초로 명시했습니다.
