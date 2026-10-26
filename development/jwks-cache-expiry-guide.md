@@ -38,3 +38,5 @@ python3 dev/staging/role_rehearsal.py --jwks-cache-expiry
 - 정상 거래·재시작 재요청 검증 통과. 명령 4·주문 2·체결 1·Outbox 3 유지, 소유권 epoch 2 → 3.
 - Java 단위 테스트 51개와 스테이징 Python 테스트 21개 통과. 전체 databaseTest는 이번에 재실행하지 않았습니다.
 - 기준 커밋 `d7919dd`에 작업 중 변경을 포함해 실행했습니다. 결과 파일의 실행 도구·Java 검증 코드 SHA-256이 최종 파일과 일치함을 확인했습니다. 임시 키와 런타임 파일은 Git에 올리지 않습니다.
+
+후속: [공개키 조회 장애 로그](jwks-observability-guide.md)를 추가하고 실제 요청의 UUID·순서 연결을 확인했습니다.
