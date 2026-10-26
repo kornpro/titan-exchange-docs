@@ -51,3 +51,5 @@ V21 migration은 기존 경보 테이블의 kind 허용 목록에 JWKS_FETCH_FAI
 - 실제 HTTPS 역할 검증: `dev/runtime/staging/roles-7efa7abcca524a8199eb44fc2db18f25/result.json` PASS. 인증·키 조회 장애·로그 UUID·거래·재시작 검증을 확인했습니다. 이 실행에서는 경보 스케줄러를 활성화하지 않았습니다.
 - 경보 DB 저장과 재시도는 OperationalAlertDatabaseTest에서 별도 검증했습니다. 실제 스케줄러 활성 상태의 전체 연결 시험은 다음 단계입니다.
 - 운영 수신처에는 발송하지 않았으며 시험용 DB 컨테이너는 실행 후 제거했습니다.
+
+후속: [실제 경보 스케줄러와 HTTPS 시험 수신처 통합 검증](jwks-alert-integration-guide.md)을 추가했습니다. 운영 외부 수신처와 수신 실패 후 재전송은 별도 범위입니다.
