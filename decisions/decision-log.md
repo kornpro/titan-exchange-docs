@@ -295,3 +295,7 @@ ObserveDeposit과 CreditDeposit을 기존 거래 큐에 추가했다. 활성 SYS
 ## 2026-10-26 — 공개키 조회 결과 관측
 
 공개키 전용 RestTemplate에 작은 인터셉터를 연결해 HTTP 성공·HTTP 비성공·통신 IOException을 구분한다. 응답·예외와 인증 정책은 유지하며 새 로그에는 주소·헤더·본문·예외 메시지/스택을 넣지 않는다. 동기 요청의 기존 MDC를 사용한다. 실제 JSON 로그의 UUID·sequence·401 연결을 최초/재시작 흐름에서 검증했다. Kibana 수집 검증과 경보는 후속이다. [검증 안내](../development/jwks-observability-guide.md).
+
+## 2026-10-26 — JWKS 로그의 실제 로컬 수집 검증
+
+완료된 격리 로그 중 JWKS 조회 요청만 별도 폴더로 선택해 Filebeat 경로에 연결했다. 기존 app.log를 유지하고 Elasticsearch 직접 색인을 사용하지 않았다. 14개 UUID·60개 로그의 uuid/sequence/message 대조와 Kibana 화면을 확인했다. 오류 재디스패치는 마지막 종료를 최종 상태로 검사한다. 관측 도구의 부정 사례 테스트를 CI에 추가했다. [실행 안내](../development/jwks-kibana-guide.md).

@@ -50,3 +50,5 @@ Java 단위 테스트는 응답 보존·본문 미접근·예외 동일성 및 �
 - `jwks-logs-trade`, `jwks-logs-restart-replay`: UUID·sequence 및 조회 실패→401 연결 PASS.
 - Java 테스트 53개, 스테이징 Python 테스트 24개 통과. 전체 databaseTest와 실제 305초 만료 옵션은 이번에 재실행하지 않았습니다.
 - 기준 커밋 `bb06004`의 작업 중 변경으로 빌드했습니다. 결과에 JAR·도구·검증 코드 해시를 기록합니다.
+
+2026-10-26 후속: [로컬 Filebeat 수집과 Kibana 화면 검색](jwks-kibana-guide.md)을 확인했습니다. 오류 재디스패치의 중간 500과 최종 401은 같은 UUID에서 구분해야 합니다. 운영 수집·경보 연결은 별도입니다.
