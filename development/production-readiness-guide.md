@@ -88,4 +88,4 @@ Java 25·격리 PostgreSQL 18.1에서 기존 DB 회귀 224개와 최종 단위 5
 
 [JWT HTTPS 거래 통합](role-jwt-http-guide.md)으로 실제 운영 JWT 검증 코드와 로컬 HTTPS JWKS·주문·취소·재시작을 연결했습니다. 실제 공급자·키 교체·JWKS 장애 검증은 남아 있습니다.
 
-[실행 중 JWT 키 교체·JWKS 503 장애](jwks-rotation-guide.md)에서 캐시된 키 인증, 새 키 조회 실패 거절·업무 데이터 보존, 복구 후 새 키 인증·거래를 확인했습니다. [최초 키 조회 장애·지연·복구](jwks-cold-start-guide.md)를 검증했습니다. 캐시 만료·키 제거·실제 공급자 정책은 남아 있습니다.
+[실행 중 JWT 키 교체·JWKS 503 장애](jwks-rotation-guide.md)에서 캐시된 키 인증, 새 키 조회 실패 거절·업무 데이터 보존, 복구 후 새 키 인증·거래를 확인했습니다. [최초 키 조회 장애·지연·복구](jwks-cold-start-guide.md)를 검증했습니다. [키 제거와 재조회 후 인증 거절](jwks-key-removal-guide.md)을 검증했습니다. 시간 경과에 따른 캐시 만료·실제 공급자 정책은 남아 있습니다.
