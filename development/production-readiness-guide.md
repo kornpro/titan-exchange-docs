@@ -99,3 +99,5 @@ Java 25·격리 PostgreSQL 18.1에서 기존 DB 회귀 224개와 최종 단위 5
 후속: [실제 경보 스케줄러와 HTTPS 시험 수신처 통합 검증](jwks-alert-integration-guide.md)을 추가했습니다. 운영 외부 수신처와 수신 실패 후 재전송은 별도 범위입니다.
 
 후속: [수신처 첫 503 뒤 자동 재전송](jwks-alert-retry-guide.md)을 선택 옵션으로 추가했습니다. 즉시 성공과 재전송 검증을 구분합니다.
+
+후속: [수신처 처리 후 첫 응답 미전달](jwks-alert-response-loss-guide.md) 시험을 추가했습니다. 메모리 처리 기록 기반의 멱등 재수신이며 수신처 재시작 내구성은 별도입니다.
