@@ -107,3 +107,5 @@ Java 25·격리 PostgreSQL 18.1에서 기존 DB 회귀 224개와 최종 단위 5
 후속으로 [같은 멱등 키의 다른 본문 거절·정상 재전송](jwks-alert-body-conflict-guide.md) 검증을 추가했습니다.
 
 후속으로 [단일 수신처의 같은 키 동시 요청](jwks-alert-concurrency-guide.md)을 추가했습니다. 현재 확장 실행의 최종 증거는 수신처별 effects 3개·receipts 9개이며, 이전 검증 수치는 당시 범위의 결과입니다.
+
+후속으로 [DB 수신 기록과 업무 변경의 원자성](alert-inbox-transaction-guide.md)을 검증했습니다. 실제 PostgreSQL의 여러 연결을 사용하며 HTTP·별도 프로세스 검증은 다음 단계입니다.
