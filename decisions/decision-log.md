@@ -315,3 +315,7 @@ ObserveDeposit과 CreditDeposit을 기존 거래 큐에 추가했다. 활성 SYS
 ## 2026-10-27 — 수신 처리 후 응답 미전달 검증
 
 --jwks-alert-response-loss 옵션을 추가한다. 시험 수신처는 멱등 키별 메모리 처리 기록을 저장하고 첫 응답을 클라이언트 제한보다 오래 보류한 뒤 닫는다. 처리 기록은 있으나 발송 DB 미완료인 상태, 실제 재전송의 동일 ID·본문과 별도 실행 UUID, 최종 단일 처리 기록을 검사한다. 운영 발송 정책은 유지하며 수신처 재시작 내구성은 다음 범위다. [실행 안내](../development/jwks-alert-response-loss-guide.md).
+
+## 2026-10-27 — 별도 수신처 JVM 재시작과 디스크 멱등 기록
+
+--jwks-alert-receiver-restart 옵션에서 파일 force·atomic move 뒤 종료 코드 23으로 수신처를 중단한다. 부모가 다른 PID로 재시작하고 실제 재전송에서 기존 파일을 읽어 처리 기록 1건을 유지하는지 검사한다. 수신·처리 기록을 분리하며 프로세스 정리와 부모 종료 감시를 추가한다. 호스트 전원 장애·분산 원자성은 범위 밖이다. [실행 안내](../development/jwks-alert-receiver-restart-guide.md).
