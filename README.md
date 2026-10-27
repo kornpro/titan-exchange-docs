@@ -148,3 +148,5 @@
 [같은 멱등 키의 동시 요청](development/jwks-alert-concurrency-guide.md): 네 HTTP 요청을 함께 진행해 같은 본문 재수신과 다른 본문 충돌에서 키별 최초 저장이 한 번인지 확인합니다.
 
 [DB 수신 기록과 업무 변경의 원자성](development/alert-inbox-transaction-guide.md): 유일 제약과 트랜잭션으로 동시 연결·중간 실패·롤백 후 재처리를 검증합니다.
+
+[DB 커밋 뒤 수신처 종료·재전송](development/alert-db-receiver-restart-guide.md): `--jwks-alert-db-receiver`로 실제 HTTPS·별도 JVM·DB 멱등 처리를 연결해 검증합니다.
