@@ -105,3 +105,5 @@ Java 25·격리 PostgreSQL 18.1에서 기존 DB 회귀 224개와 최종 단위 5
 후속: [별도 수신처 프로세스의 디스크 기록과 재시작](jwks-alert-receiver-restart-guide.md)을 검증하는 선택 옵션을 추가했습니다. 호스트 전원 장애·다중 수신처 원자성은 별도입니다.
 
 후속으로 [같은 멱등 키의 다른 본문 거절·정상 재전송](jwks-alert-body-conflict-guide.md) 검증을 추가했습니다.
+
+후속으로 [단일 수신처의 같은 키 동시 요청](jwks-alert-concurrency-guide.md)을 추가했습니다. 현재 확장 실행의 최종 증거는 수신처별 effects 3개·receipts 9개이며, 이전 검증 수치는 당시 범위의 결과입니다.
