@@ -103,3 +103,5 @@ Java 25·격리 PostgreSQL 18.1에서 기존 DB 회귀 224개와 최종 단위 5
 후속: [수신처 처리 후 첫 응답 미전달](jwks-alert-response-loss-guide.md) 시험을 추가했습니다. 메모리 처리 기록 기반의 멱등 재수신이며 수신처 재시작 내구성은 별도입니다.
 
 후속: [별도 수신처 프로세스의 디스크 기록과 재시작](jwks-alert-receiver-restart-guide.md)을 검증하는 선택 옵션을 추가했습니다. 호스트 전원 장애·다중 수신처 원자성은 별도입니다.
+
+후속으로 [같은 멱등 키의 다른 본문 거절·정상 재전송](jwks-alert-body-conflict-guide.md) 검증을 추가했습니다.
