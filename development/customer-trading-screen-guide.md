@@ -133,3 +133,7 @@ observedAt은 원래 DB 조회 시각을 유지합니다. 브라우저는 여전
 검증: 고객 테스트 7개(로그인 갱신 포함), 실제 Thymeleaf 빈 내역 렌더링, 출금 권한 거절 시 업무 호출 차단, JavaScript 중복 신청·동일 본문 재전송·결과 404 보존을 확인했습니다. 이번에 실제 인증 서버와 입출금 엔진을 연결한 종단간 실행이나 브라우저 배치 검토는 수행하지 않았습니다.
 
 Bitcoin regtest 주소 발급은 [노드·주소 안내](bitcoin-regtest-guide.md)를 참고하세요. SIM 출금 화면과 분리한 `/trade/bitcoin`에서 제공합니다.
+
+## Regtest 입금 잔고 반영
+
+`BITCOIN_DEPOSIT_COLLECTOR_ENABLED=true`이면 실제 regtest 수신을 수집하고 기본 3회 확인 후 RBTC 잔고에 반영합니다. 입출금 화면에서 확인 횟수·CREDITED 상태를, 거래 화면에서 RBTC 사용 가능 잔고를 새로고침하여 확인합니다. 자세한 흐름과 검증은 [입금 수집 안내](bitcoin-deposit-collection-guide.md)를 참고하세요.

@@ -4,7 +4,7 @@
 
 ## 현재 상태
 
-2026-10-28 추가: 고객 로그인 갱신·체결·입출금 화면과 공개 시세 공유를 구현했습니다. [Bitcoin Core regtest](development/bitcoin-regtest-guide.md)의 실제 노드 연결·고객별 주소 발급을 추가했습니다. regtest 입금 자동 원장 반영·실제 출금은 후속입니다.
+2026-10-28 추가: 고객 로그인 갱신·체결·입출금 화면과 공개 시세 공유를 구현했습니다. [Bitcoin Core regtest](development/bitcoin-regtest-guide.md)의 실제 노드 연결·고객별 주소 발급을 추가했습니다. [regtest 입금 수집·원장 반영](development/bitcoin-deposit-collection-guide.md)을 추가했습니다. 실제 출금과 운영 수준의 체인 재구성 대응은 후속입니다.
 
 2026년 10월 24일 기준: 거래·대사·고객 API·관리자·Outbox·UUID 로그와 모의 입출금을 구현했습니다. 로컬에서 대용량 조회, HTTP 재시도·혼합 부하, 2분/10분 관측, JVM·DB 장애, 종료 제한 초과, 별도 DB 논리 복원과 배포·스키마 호환성 리허설을 검증했습니다. 상세 결과와 범위는 [로드맵](development/roadmap.md)의 개별 검증 문서에 있습니다.
 

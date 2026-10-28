@@ -1,3 +1,5 @@
+> 후속 구현: [regtest 입금 수집·원장 반영](bitcoin-deposit-collection-guide.md)을 추가했습니다. 아래의 ‘아직 구현하지 않음’은 주소 발급 단계 당시의 범위입니다. 입금 자동 반영은 별도 옵션이며 실제 출금은 여전히 후속입니다.
+
 # Bitcoin Core regtest 연결과 고객 입금 주소
 
 ## 구현 범위
