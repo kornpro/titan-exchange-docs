@@ -45,3 +45,7 @@
 - [프로세스 종료](process-shutdown-guide.md), [엔진 종료 제한](engine-shutdown-timeout-guide.md)
 - [백업·복원](backup-restore-guide.md): 쓰기 중지 후 논리 복원 범위
 - [배포 검증 묶음](deployment-suite-guide.md), [배포 실행 기록](deployment-record-template.txt)
+
+## 2026-10-28 — 기능 개발 우선 전환
+
+경보 수신처의 추가 세부 장애 검증은 후순위로 전환했습니다. [고객 거래 화면](customer-trading-screen-guide.md)의 로그인·2초 시세 조회·지정가 주문·취소·잔고·커서 주문 내역을 구현했습니다. 다음은 고객 로그인 갱신과 시세 전달 구조의 확장입니다.
