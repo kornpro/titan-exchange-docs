@@ -90,3 +90,5 @@ export BITCOIN_RPC_COOKIE_FILE="$PWD/dev/runtime/bitcoin-regtest/regtest/.cookie
 - 기존 realm에서 신규 scope 생성만으로는 권한이 연결되지 않는 점을 실제 로그인에서 확인하고, 고객 클라이언트에 scope를 연결하는 API까지 설정 도구에 반영했습니다.
 
 실제 브라우저의 화면 배치 검토는 수행하지 않았으며 HTTP로 렌더링과 동작을 확인했습니다. 운영 메인넷, 실제 자금, 자동 원장 반영·출금은 이 결과의 검증 범위가 아닙니다.
+
+후속 구현: [실제 regtest 출금 서명 보관·전파·정산](bitcoin-withdrawal-guide.md)을 연결했습니다. 기존의 출금 미구현 설명은 이전 단계의 범위입니다.

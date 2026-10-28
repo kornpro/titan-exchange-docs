@@ -154,3 +154,5 @@
 [DB 커밋 뒤 수신처 종료·재전송](development/alert-db-receiver-restart-guide.md): `--jwks-alert-db-receiver`로 실제 HTTPS·별도 JVM·DB 멱등 처리를 연결해 검증합니다.
 
 [고객 거래 화면](development/customer-trading-screen-guide.md): `/trade`에서 고객 로그인·호가/체결 자동 갱신·지정가 주문·취소·잔고·주문 내역을 사용합니다.
+
+후속 구현: [실제 regtest 출금 서명 보관·전파·정산](development/bitcoin-withdrawal-guide.md)을 연결했습니다. 기존의 출금 미구현 설명은 이전 단계의 범위입니다.
