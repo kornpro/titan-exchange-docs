@@ -351,3 +351,7 @@ ObserveDeposit과 CreditDeposit을 기존 거래 큐에 추가했다. 활성 SYS
 ## 2026-10-28 — regtest 출금 서명본을 전파 전에 영구 보관
 
 기존 출금 업무와 원장을 재사용하고 RBTC 전용 BitcoinWallet을 연결한다. 서명본은 독립 DB 트랜잭션으로 커밋한 후 동일 전문만 전파한다. 한 지갑의 미정산 서명본 한 건과 advisory lock으로 자금 선택을 직렬화한다. 운영 지갑·다중 출금·채굴 비용 원장·확정 후 체인 재구성 처리는 후속이다. 상세는 [출금 안내](../development/bitcoin-withdrawal-guide.md)를 참고한다.
+
+## 2026-10-28 — 채굴 비용은 고객 정산과 함께 별도 원장 기록
+
+NETWORK_FEE_EXPENSE 계정과 BITCOIN_MINING_FEE 원장을 도입한다. 비용은 고객 잔고에서 추가 차감하지 않으며 확정 정산과 같은 트랜잭션에 기록한다. 이전 확정 출금은 자동 소급 변경하지 않고 비용 연결 누락을 대사로 드러낸다. 상세는 [비용 원장 안내](../development/bitcoin-mining-fee-guide.md)를 참고한다.
