@@ -1,5 +1,8 @@
 # 데이터베이스 전체 컬럼 사전
 
+테이블은 기록장 한 장, 행은 기록 한 건, 컬럼은 그 기록의 입력칸입니다. 예를 들어 amount는 금액 칸, created_at은 적은 시각 칸입니다. 아래 사전은 궁금한 칸을 찾아볼 때 사용합니다. 처음부터 모두 외울 필요는 없습니다.
+
+
 생성 SQL과 함께 관리하는 전체 컬럼 설명이다. 정확한 NULL·CHECK·FK·인덱스 정의는 migration SQL이 기준이다.
 
 ## principals
@@ -602,3 +605,23 @@ V5에서 추가한 관리자 재시도 결과입니다. PK는 `(admin_id,request
 | created_at | timestamptz | 기록 저장 시각 |
 | root_uuid | uuid | 메모 요청 로그 루트 |
 | uuid | uuid | 메모 저장 실행 UUID |
+
+
+## bitcoin_wallet_openings (V27)
+
+| 입력칸 | 타입 | 쉬운 설명 |
+|---|---|---|
+| id | bigint identity | 기록 번호. 클수록 최근 기록 |
+| wallet_key | varchar(300) | 어떤 regtest 지갑인지 구분하는 RPC 주소 |
+| clearing_account_id | uuid | 내부 비교 계정. accounts 참조 |
+| previous_id | bigint | 화면에서 확인했던 직전 번호. 최초는 0 |
+| amount | numeric(28,8) | 확인한 시작 자금 총액. 0 이상 |
+| evidence | varchar(2000) | 어디에서 그 금액을 확인했는지 |
+| reason | varchar(1000) | 왜 등록하거나 정정했는지 |
+| admin_id | uuid | 기록한 관리자. admins 참조 |
+| request_id | uuid | 같은 저장을 다시 보내도 중복 기록하지 않게 하는 번호 |
+| created_at | timestamptz | 기록한 시각 |
+| root_uuid | uuid | 전체 요청 흐름의 로그 번호 |
+| uuid | uuid | 이번 저장 작업의 로그 번호 |
+
+관리자+요청 번호는 유일합니다. 지갑 주소+청산 계정+기록 번호의 인덱스로 최신값과 이전 50건을 읽습니다. previous_id의 최신 여부는 저장 서비스가 DB 잠금 안에서 검사합니다.

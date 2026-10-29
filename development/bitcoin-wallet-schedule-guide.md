@@ -12,7 +12,7 @@ export BITCOIN_RPC_COOKIE_FILE="$PWD/dev/runtime/bitcoin-regtest/regtest/.cookie
 ./dev/start.sh
 ```
 
-기존 입금 수집·출금 작업자 설정도 필요에 따라 유지합니다. 초기 자금은 기존 `BITCOIN_OPENING_WALLET_BALANCE`로 증빙을 확인해 설정하며, 이 기능에서도 자동으로 차액을 맞추지 않습니다.
+기존 입금 수집·출금 작업자 설정도 필요에 따라 유지합니다. 시작 자금은 [관리자 설정 화면](bitcoin-opening-guide.md)에서 근거와 함께 기록합니다. 화면 기록이 없을 때만 기존 `BITCOIN_OPENING_WALLET_BALANCE`를 사용합니다. 이 기능에서도 자동으로 차액을 맞추지 않습니다.
 
 정기 작업 기본값은 꺼짐입니다. 실행 간격은 30~86400초이며 기본 300초입니다. 스케줄러가 10초마다 DB의 다음 실행 시각을 확인하고, 결과 저장을 마친 시각에서 간격을 더해 다음 실행을 예약합니다. 정확한 정시 실행이나 초 단위 마감 보장은 아닙니다. 로컬 시작 스크립트는 스키마·개발 계정 준비 단계에서 작업자를 끕니다.
 

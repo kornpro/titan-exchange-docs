@@ -1,5 +1,8 @@
 # 통합 기술 스펙
 
+Java는 업무 규칙을 쓰는 언어, Spring은 요청과 보안을 연결하는 틀, PostgreSQL은 기록 보관소, MyBatis는 SQL 실행 연결 도구입니다. Gradle은 빌드·테스트를 실행하고 Thymeleaf는 화면을 만듭니다. 도구 이름보다 역할부터 기억하세요. [도구별 쉬운 설명](../learning/start-here.txt)의 17번에 정리했습니다.
+
+
 ## 목표 구성
 
 | 항목 | 결정 |

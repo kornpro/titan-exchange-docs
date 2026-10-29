@@ -35,3 +35,8 @@ V17의 DEPOSIT_READ로 입금 목록·상세를 조회합니다. 계정 미연�
 입출금 점검 상세에서 마지막 결과 저장 시각을 표시합니다. 정체 경보는 대기·진행 지연 조사 요청이며 환불 지시가 아닙니다. 경보 sourceId는 점검 회차 ID입니다. [기준](../development/transfer-batch-alert-guide.md).
 
 입출금 점검 회차 상세에서 결과별 확인·조치 이력으로 이동합니다. 조회는 RECONCILIATION_READ, 작성은 RECONCILIATION_NOTE와 CSRF가 필요합니다. MATCH에도 기록할 수 있으며 확인·메모가 정상·해결 판정을 뜻하지 않습니다. 수정·삭제 대신 새 정정 메모를 남깁니다. [안내](../development/transfer-result-notes-guide.md).
+
+
+## 실습용 지갑 시작 자금
+
+`/admin/reconciliation/bitcoin-wallet/opening`에서 처음 넣어 둔 돈을 근거와 함께 기록합니다. GET은 RECONCILIATION_READ, POST는 BITCOIN_OPENING_WRITE와 CSRF 토큰이 필요합니다. 금액·근거·이유·관리자·시각·요청 번호·로그 번호가 남습니다. 잔고를 충전하는 기능이 아니며 기존 기록은 새 기록으로 정정합니다. OPERATOR·SUPERADMIN에 저장 권한이 있습니다. 사용 순서는 [초보자용 화면 안내](../development/bitcoin-opening-guide.md)를 따릅니다.

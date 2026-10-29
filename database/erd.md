@@ -4,6 +4,8 @@
 
 ```mermaid
 erDiagram
+    admins ||--o{ bitcoin_wallet_openings : records
+    accounts ||--o{ bitcoin_wallet_openings : compares
     balance_check_issues ||--o{ balance_issue_notes : reviewed
     admins ||--o{ balance_issue_notes : writes
     balance_check_batches ||--o{ balance_check_issues : records

@@ -1,10 +1,13 @@
 # 현물 거래 시스템 데이터베이스 설계
 
+DB는 여러 장으로 나뉜 기록장입니다. accounts는 돈의 주인과 용도, balances는 지금 금액, orders는 주문, trades는 성사된 거래, ledger_entries는 돈이 변한 이유를 적습니다. 시작 자금 표는 비교에 쓸 출발 숫자만 적으며 고객 돈을 바꾸지 않습니다.
+
+
 이 문서는 주문·체결·원장·비동기 발송·관리자 기능의 전체 업무 스키마를 설명한다. 생성 SQL이 컬럼과 제약의 기준이며, Java 코드는 MyBatis XML Mapper로 이 스키마에 접근한다. 목표 DB는 PostgreSQL 18이다.
 
 스키마 초안과 검증 SQL에 이어 Flyway 적용과 MyBatis 시장 목록 조회, 내부 주문 정산의 원장·잔고·Outbox 원자적 저장을 구현했다. Java 거래 엔진, 개발용 OIDC 로그인과 로컬 Kibana 연결을 구현했다. 운영 인증 공급자와 운영 DB 권한 분리는 별도 구성해야 한다. 실제 인증 공급자가 결정되기 전에는 비밀번호·OTP·세션 영속화 테이블을 임의로 추가하지 않는다.
 
-현재 V1~V20 기준 exchange 스키마는 42개 테이블·368개 컬럼입니다. 별도 simulated_wallet 스키마에는 모의 원천 테이블 2개·17개 컬럼이 있습니다. 수동 잔고 대사의 저장 이력은 `balance_reconciliation_runs`에서 관리합니다. 운영 경보는 `operational_alerts`에서 관리하며 [경보 안내](../development/operational-alert-guide.md)를 참고합니다. source_id는 종류에 따라 점검 회차·Outbox 또는 출금을 가리키는 논리 참조이며 FK는 없습니다.
+과거 V1~V20 집계 기준 exchange 스키마는 42개 테이블·368개 컬럼입니다. 별도 simulated_wallet 스키마에는 모의 원천 테이블 2개·17개 컬럼이 있습니다. 수동 잔고 대사의 저장 이력은 `balance_reconciliation_runs`에서 관리합니다. 운영 경보는 `operational_alerts`에서 관리하며 [경보 안내](../development/operational-alert-guide.md)를 참고합니다. source_id는 종류에 따라 점검 회차·Outbox 또는 출금을 가리키는 논리 참조이며 FK는 없습니다.
 
 ## 초기 설계 기준 소스 버전
 
@@ -187,3 +190,8 @@ V18은 관리자 요청형 입출금 점검 회차 transfer_check_batches(15컬�
 V19는 transfer_check_batches.last_progress_at을 추가하고 입출금 점검 경보 세 종류와 감지용 인덱스를 연결합니다. source_id는 해당 점검 회차 ID이며 FK는 없습니다. [경보 기준](../development/transfer-batch-alert-guide.md).
 
 V20은 transfer_result_notes(10컬럼)를 추가합니다. 회차+입출금의 저장 결과에 운영 기록을 연결하고 원래 결과·금액은 변경하지 않습니다. [확인·조치 이력](../development/transfer-result-notes-guide.md).
+
+
+## V27: 시작 자금 기록
+
+`bitcoin_wallet_openings`는 지갑 비교에 쓸 시작 자금·근거·변경 이유를 보관합니다. 기존 기록을 덮어쓰지 않고 새 행을 추가합니다. 최신 기준은 지갑 RPC 주소와 청산 계정별로 찾습니다. `admins`와 `accounts`를 참조하고 금액은 음수를 허용하지 않습니다. 고객 잔고나 원장을 생성하는 테이블이 아닙니다. 자세한 입력칸은 [컬럼 사전](columns.md), 사용 순서는 [시작 자금 안내](../development/bitcoin-opening-guide.md)를 봅니다. 현재 스키마는 V1~V27 migration 전체가 기준입니다.
