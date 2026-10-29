@@ -158,3 +158,5 @@
 후속 구현: [실제 regtest 출금 서명 보관·전파·정산](development/bitcoin-withdrawal-guide.md)을 연결했습니다. 기존의 출금 미구현 설명은 이전 단계의 범위입니다.
 
 [Bitcoin 채굴 비용 원장](development/bitcoin-mining-fee-guide.md): 고객 수수료와 실제 비용을 분리하고 정산과 함께 기록하며 관리자 화면과 대사로 확인합니다.
+
+[Bitcoin 지갑 잔고 대사](development/bitcoin-wallet-check-guide.md): 실제 지갑 총액과 초기 자금·청산 원장을 비교하고 미확정 처리 시차와 기준액 부재를 구분합니다.
