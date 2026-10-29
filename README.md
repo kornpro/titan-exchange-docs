@@ -4,11 +4,9 @@
 
 ## 현재 상태
 
-2026-10-28 추가: 고객 로그인 갱신·체결·입출금 화면과 공개 시세 공유를 구현했습니다. [Bitcoin Core regtest](development/bitcoin-regtest-guide.md)의 실제 노드 연결·고객별 주소 발급을 추가했습니다. [regtest 입금 수집·원장 반영](development/bitcoin-deposit-collection-guide.md)을 추가했습니다. 실제 출금과 운영 수준의 체인 재구성 대응은 후속입니다.
+2026-10-29 기준으로 **학습·로컬 실습용 v1 범위를 확정**합니다. [v1 기준 안내](development/v1-overview.md)에 완료 기능, 기술 구성, 실행 순서, 검증 범위와 남은 과제를 모았습니다.
 
-2026년 10월 24일 기준: 거래·대사·고객 API·관리자·Outbox·UUID 로그와 모의 입출금을 구현했습니다. 로컬에서 대용량 조회, HTTP 재시도·혼합 부하, 2분/10분 관측, JVM·DB 장애, 종료 제한 초과, 별도 DB 논리 복원과 배포·스키마 호환성 리허설을 검증했습니다. 상세 결과와 범위는 [로드맵](development/roadmap.md)의 개별 검증 문서에 있습니다.
-
-실제 인증·프록시·알림·운영 DB 연결, WAL/PITR, 실제 지갑 어댑터와 운영 출시 검증은 남아 있습니다. [실제 환경 연결 계획](development/production-integration-plan.md)에 따라 스테이징 설정 검사를 구현했습니다. [격리 DB·HTTPS 연결 리허설](development/staging-connection-guide.md)도 추가했습니다. JDBC TLS 부정 사례를 검증했습니다. 앱 실행·마이그레이션 DB 역할을 분리하고 기본 허용·거절을 검증했습니다. 분리 계정의 실제 거래·월별 파티션·재시작 재요청도 검증했습니다. DB 역할 분리와 TLS의 통합 실행도 검증했습니다. 같은 구성에서 JWT 고객 인증을 거친 HTTPS 주문·취소 검증도 추가했습니다. 실행 중 키 교체·JWKS 503 장애도 검증했습니다. 다음은 최초 키 조회 장애·응답 지연 검증입니다. [환경 준비 양식](development/staging-environment-template.txt)은 비밀값 없이 대상과 검증 상태를 기록합니다.
+거래·고객/관리자 화면·대사·알림·UUID 로그와 실제 Bitcoin Core **regtest** 주소 발급, 입금 수집, 출금 서명 보관·전파·확정 정산, 채굴 비용과 정기 지갑 점검을 구현했습니다. 운영 자산 연결 완료를 뜻하지 않습니다. 개시 자금 근거가 없는 로컬 지갑의 BASELINE_REQUIRED는 별도 설정 과제입니다.
 
 ## 거래소를 처음 배우는 개발자를 위한 학습
 
@@ -35,7 +33,9 @@
 
 소스와 문서 저장소는 모두 비공개로 운영합니다. 구현·검증 완료 여부는 이 문서의 현재 상태를 기준으로 확인합니다.
 
-전체 순서와 다음 단계는 [개발 로드맵](development/roadmap.md)을 참고하세요.
+아래 기능별 추가 기록은 당시 구현 이력입니다. “후속”, “아직”은 기록 당시 상태이며 최신 완료 여부는 [v1 기준 안내](development/v1-overview.md)를 따릅니다.
+
+과거 개발 순서와 검증 이력은 [개발 로드맵](development/roadmap.md)을 참고하세요.
 
 처음 실행하거나 관리자 화면이 열리지 않으면 [친절한 실행·로그인·문제 해결 안내](development/local-integration-guide.md)의 1~6번을 따라 확인하세요. 관리자 포트 18443은 HTTPS 전용입니다.
 
