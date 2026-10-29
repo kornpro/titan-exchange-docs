@@ -160,3 +160,5 @@
 [Bitcoin 채굴 비용 원장](development/bitcoin-mining-fee-guide.md): 고객 수수료와 실제 비용을 분리하고 정산과 함께 기록하며 관리자 화면과 대사로 확인합니다.
 
 [Bitcoin 지갑 잔고 대사](development/bitcoin-wallet-check-guide.md): 실제 지갑 총액과 초기 자금·청산 원장을 비교하고 미확정 처리 시차와 기준액 부재를 구분합니다.
+
+[Bitcoin 지갑 정기 대사·이력·경보](development/bitcoin-wallet-schedule-guide.md): 정기 관측 결과 저장, 문제 상태별 중복 경보 방지, 관리자 커서 조회와 실행 UUID 추적을 설명합니다.
