@@ -4,7 +4,8 @@ import re
 import sys
 
 folder = Path(__file__).resolve().parent
-files = [folder / "README.md", *sorted(folder.glob("[0-9][0-9]-*.md"))]
+files = [folder / "README.md", *sorted(folder.glob("[0-9][0-9]-*.md")),
+         folder.parent / "logstash-guide.md"]
 sections = ["Titan 개발 환경 — 설치부터 IntelliJ 실행까지\n"]
 for path in files:
     body = path.read_text(encoding="utf-8")

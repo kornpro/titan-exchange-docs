@@ -1,6 +1,6 @@
 # 새 컴퓨터에서 Titan 실행하기 — IntelliJ 기준
 
-최종 확인: 2026-10-30. 소스 기준: `ee4821d`. **macOS와 IntelliJ를 기준으로 설치부터 첫 화면까지 설명합니다.** Bitcoin 실행 도구는 현재 Apple Silicon(ARM64) 전용입니다. Windows·Linux·Intel Mac에서 모든 도구가 검증된 것처럼 안내하지 않습니다.
+최종 확인: 2026-10-30. 버전·실행 경로는 현재 소스 설정을 기준으로 합니다. **macOS와 IntelliJ를 기준으로 설치부터 첫 화면까지 설명합니다.** Bitcoin 실행 도구는 현재 Apple Silicon(ARM64) 전용입니다. Windows·Linux·Intel Mac에서 모든 도구가 검증된 것처럼 안내하지 않습니다.
 
 개발 환경은 작은 상점과 비슷합니다. IntelliJ는 작업대, Java는 기계를 돌리는 동력, Gradle은 부품을 모아 조립하는 도구입니다. PostgreSQL은 장부 보관소, Keycloak은 출입증 발급소, Kibana는 기록을 찾는 화면입니다. 한꺼번에 외우지 말고 아래 순서로 하나씩 켭니다.
 
@@ -24,7 +24,7 @@
 | 프로젝트 조립 도구 | Gradle 9.1.0 | 저장소의 `./gradlew`가 받음 |
 | Java 라이브러리 | Spring Boot 4.1.1, MyBatis 4.1.0, Security, Thymeleaf, Flyway, JDBC 드라이버 | Gradle이 버전 설정에 맞춰 받음 |
 | 거래용 서버 | PostgreSQL 18.1, Keycloak 26.8.0 | Docker 이미지로 실행 |
-| 로그 서버 | Elasticsearch·Kibana·Filebeat 9.5.5 | 별도 Docker 구성으로 실행 |
+| 로그 서버 | Elasticsearch·Kibana·Filebeat·Logstash 9.5.5 | 별도 Docker 구성으로 실행 |
 | 로컬 블록체인 | Bitcoin Core 30.2 | 공식 ARM64 배포본 + 전용 실행 도구 |
 | 선택 도구 | Node.js | 화면 JavaScript 확인 명령을 쓸 때만 |
 | 후속 계획 | Redis, Kafka, Rust, Disruptor | 현재 설치·적용 전, 기본 실행에 필요 없음 |
@@ -40,15 +40,15 @@ Spring Boot나 MyBatis 설치 파일을 찾아 더블클릭하지 않습니다. 
                  ├─ Python 수신기: 알림 전달 실습
                  └─ Bitcoin Core: 선택한 경우 regtest RPC
 
-앱의 JSON 로그 → Filebeat → Elasticsearch → Kibana
+앱의 JSON 로그 → Filebeat → Logstash → Elasticsearch → Kibana
 ```
 
 모든 서버가 Docker 안에 있는 것은 아닙니다. Java 앱·Python 수신기·Bitcoin 노드는 Mac에서 실행하고 DB·인증·로그 서버를 Docker에서 실행합니다.
 
 ## 범위와 확인 수준
 
-이 안내는 실제 빌드·Compose·시작·준비·종료 스크립트와 대조했습니다. 설치 사이트와 IntelliJ 공식 문서도 확인했습니다. 이번 문서 보완에서 새 컴퓨터 설치, IDE 화면 클릭, 전체 서비스 재시작, 디버거 연결을 새로 실연하지는 않았습니다. 이전 실행 기록은 [v1 안내](../v1-overview.md)와 각 기능 문서에 있으며 이번 문서 검토와 구분합니다.
+이 안내는 실제 빌드·Compose·시작·준비·종료 스크립트와 대조했습니다. 이후 추가한 Logstash의 실제 검증은 [Logstash 기록](../logstash-guide.md)을 따릅니다. 설치 사이트와 IntelliJ 공식 문서도 확인했습니다. 이번 문서 보완에서 새 컴퓨터 설치, IDE 화면 클릭, 전체 서비스 재시작, 디버거 연결을 새로 실연하지는 않았습니다. 이전 실행 기록은 [v1 안내](../v1-overview.md)와 각 기능 문서에 있으며 이번 문서 검토와 구분합니다.
 
 버전의 기준은 `build.gradle`, `gradle/wrapper/gradle-wrapper.properties`, `dev/compose.yml`, `dev/observability/compose.yml`, `dev/bitcoin_regtest.py`입니다. 새 버전으로 바꾸면 이 표와 실행 안내도 함께 수정합니다.
 
-이 폴더의 문서를 고친 뒤 `python3 development/environment/export_text.py`를 문서 저장소 루트에서 실행하면 교육 텍스트가 갱신됩니다. `--check` 옵션으로 일치를 확인합니다.
+이 폴더 또는 Logstash 안내를 고친 뒤 `python3 development/environment/export_text.py`를 문서 저장소 루트에서 실행하면 교육 텍스트가 갱신됩니다. `--check` 옵션으로 일치를 확인합니다.

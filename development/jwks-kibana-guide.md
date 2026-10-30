@@ -1,5 +1,7 @@
 # 공개키 조회 로그를 Kibana에서 확인하기
 
+현재 경로는 Filebeat → Logstash → Elasticsearch입니다. 아래 2026-10-26 기록은 직결 경로 당시의 검증이며, [Logstash 검증](logstash-guide.md)은 별도로 확인합니다.
+
 2026-10-26 로컬 Filebeat → Elasticsearch → Kibana 경로를 확인했습니다. 완료된 격리 역할 검증의 실제 로그를 재수집한 실험입니다. 새 거래 요청을 현재 개발 서버에 보낸 실험과 구분합니다.
 
 ## 준비와 실행

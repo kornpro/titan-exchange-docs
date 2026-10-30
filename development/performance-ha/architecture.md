@@ -38,6 +38,10 @@ flowchart TD
 
 공개 시세에는 `market/MarketSnapshotCache.java`의 앱 내부 캐시가 있습니다. 새 Redis 캐시와 비교할 현재 기준입니다.
 
+### 현재 로그 경로
+
+앱 JSON 파일 → Filebeat → **Logstash** → Elasticsearch → Kibana입니다. Logstash는 필수 경로이며 원본 문서 ID·UUID·순번을 보존합니다. 로컬 PQ와 DLQ는 별도 volume에 저장합니다. 단일 Logstash의 디스크 큐는 복제된 고가용성 저장소가 아닙니다. [구성·장애 범위](../logstash-guide.md)
+
 ## B. 2~3단계: 거래와 조회·알림의 일을 나누기
 
 ```mermaid

@@ -40,16 +40,16 @@ uuid로 검색하면 해당 실행을 sequence 순서로 조회합니다. root_u
 
 주요 단계는 접수·큐 등록·검증·체결 계획·커밋 확인·주문장 반영·완료·외부 호출·재시도입니다. DB_COMMITTED는 실제 커밋 확인 후 기록합니다. 거래 단계 로그는 샘플링하지 않습니다.
 
-JSON 로그는 수집기가 Elasticsearch로 전달합니다. 애플리케이션 거래 코드가 Elasticsearch를 동기 호출하지 않습니다. 필수 확정 이벤트는 DB에서 재전송할 수 있지만 모든 진단 로그의 무손실을 보장하지 않습니다. 로그 수집기, Elastic 버전, 보존 기간은 미확정입니다.
+JSON 로그는 Filebeat → Logstash → Elasticsearch 경로로 전달합니다. 애플리케이션 거래 코드가 Elasticsearch를 동기 호출하지 않습니다. 필수 확정 이벤트는 DB에서 재전송할 수 있지만 모든 진단 로그의 무손실을 보장하지 않습니다. 로컬 Elastic 서비스는 9.5.5이며 Logstash 디스크 큐를 사용합니다. 운영 보존 기간·복제·접근 통제는 별도입니다.
 
 ## 현재 구현 범위
 
 2026-10-08: HTTP 필터, TraceContext, MdcScope, TracedTask, 로그 순번 필터, ECS JSON 출력을 구현했습니다. 비동기 래퍼는 작업마다 한 번만 실행합니다. 오류·ASYNC 디스패치는 요청에 저장한 컨텍스트를 재사용합니다. 별도 작업은 반드시 새 자식 컨텍스트로 실행해야 하며 라이브러리 내부 스레드에 자동 전파되지는 않습니다.
 
-현재 외부 추적 헤더는 내부 UUID로 사용하지 않고 새 UUID를 발급합니다. RestClient 추적 헤더와 Outbox 시도별 새 UUID·루트/부모 연결을 구현했습니다. 인증 후 사용자 필드 보강과 Elasticsearch 수집은 후속 구현입니다. 내부 주문 트랜잭션의 root/parent/실행 UUID, command.sequence, transaction.id와 확정 결과 이벤트·Outbox 저장은 구현했습니다. 순번은 로그 활성화 확인 시에도 증가할 수 있어 연속 번호가 아닙니다. 수집 매핑은 sequence를 long으로 지정합니다.
+현재 외부 추적 헤더는 내부 UUID로 사용하지 않고 새 UUID를 발급합니다. RestClient 추적 헤더와 Outbox 시도별 새 UUID·루트/부모 연결을 구현했습니다. Elasticsearch 수집은 구현했으며 인증 후 사용자 필드 보강은 별도입니다. 내부 주문 트랜잭션의 root/parent/실행 UUID, command.sequence, transaction.id와 확정 결과 이벤트·Outbox 저장은 구현했습니다. 순번은 로그 활성화 확인 시에도 증가할 수 있어 연속 번호가 아닙니다. 수집 매핑은 sequence를 long으로 지정합니다.
 
 ## 거래 큐 구현
 
 TradingEngine.submit은 제출 시 부모 MDC를 읽어 새 작업 UUID를 만들고 OrderTicket.uuid로 돌려줍니다. 부모의 ORDER_QUEUED에는 child_uuid를 기록합니다. 작업 스레드에서는 해당 자식 MDC로 실행·거절·결과 로그를 기록하고 종료 시 복원합니다. UUID 검색 후 sequence 오름차순으로 해당 작업의 로그를 확인합니다. 여러 자식 작업 전체의 시간순 정렬은 인과관계의 완전한 순서를 보장하지 않습니다.
 
-ORDER_RESULT_AVAILABLE은 DB 반환과 필요한 메모리 반영이 끝난 위치입니다. ORDER_EXECUTION_FAILED는 후속 접수를 중지시키는 실패입니다. QUEUE_FULL과 ENGINE_NOT_READY는 ORDER_QUEUE_REJECTED로 남습니다. 티켓 대기 시간 초과는 이미 접수한 작업의 취소를 의미하지 않습니다. 수집기와 Kibana 연결은 아직 구현 전입니다.
+ORDER_RESULT_AVAILABLE은 DB 반환과 필요한 메모리 반영이 끝난 위치입니다. ORDER_EXECUTION_FAILED는 후속 접수를 중지시키는 실패입니다. QUEUE_FULL과 ENGINE_NOT_READY는 ORDER_QUEUE_REJECTED로 남습니다. 티켓 대기 시간 초과는 이미 접수한 작업의 취소를 의미하지 않습니다. Filebeat·Logstash·Elasticsearch·Kibana 연결은 로컬에서 제공합니다. [Logstash 안내](../development/logstash-guide.md)를 참고하세요.

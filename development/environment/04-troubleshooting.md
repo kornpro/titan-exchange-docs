@@ -36,6 +36,7 @@ Bitcoin을 설치·실행하지 않았다면 가운데 명령은 건너뜁니다
 | PostgreSQL 통합 | TCP 55439 | titan_demo DB |
 | Kibana | HTTP 15601 | 로그 화면 |
 | Elasticsearch | HTTP 19200 | 로그 검색 API |
+| Logstash 상태 | HTTP 19600 | localhost 전용 상태 API, 입력 5044는 Docker 내부 |
 | Bitcoin | HTTP RPC 18453 | 로컬 regtest, 인증 쿠키 사용 |
 | 디버거 | TCP 5005 | 디버깅 때만 localhost |
 | PostgreSQL 최소 환경 | TCP 5432 | 별도 루트 compose.yml |
@@ -59,7 +60,7 @@ Filebeat는 브라우저 화면이 없습니다. 시작되지 않았다고 새 �
 | Keycloak `invalid_redirect_uri` | 정확한 localhost 주소인지, 기존 realm 고객 설정이 있는지 확인 |
 | 고객 화면 403 | 계정·권한·로그인 갱신 확인. CSRF를 끄지 않음 |
 | DB 비밀번호 오류 | 통합/최소 DB 혼동, 기존 volume과 access.json 불일치 확인 |
-| Kibana 검색 결과 없음 | 시간 범위 → 데이터 보기 → 앱 로그 존재 → Filebeat 상태 순서 |
+| Kibana 검색 결과 없음 | 시간 범위 → 데이터 보기 → 앱 로그 존재 → Filebeat·Logstash 상태·PQ/DLQ 순서 |
 | Kibana not ready 또는 종료 코드 137 | Docker 메모리·컨테이너 로그·서비스 상태 확인 |
 | Bitcoin 체크섬 오류 | 공식 파일·30.2 ARM64 파일명·다운로드 완료 여부 확인 |
 | Bitcoin 쿠키 파일 없음 | 노드가 먼저 켜졌는지, 프로젝트 경로가 맞는지 확인 |
@@ -82,7 +83,7 @@ lsof -nP -iTCP:18445 -sTCP:LISTEN
 tail -n 80 dev/runtime/app.log
 tail -n 80 dev/runtime/receiver.log
 ./dev/services.sh logs --tail=80 postgres keycloak
-./dev/observability/services.sh logs --tail=80 elasticsearch kibana filebeat
+./dev/observability/services.sh logs --tail=80 elasticsearch kibana logstash filebeat
 ```
 
 앞의 두 파일은 앱·수신기 로그, 뒤는 Docker 서비스 로그입니다. 오류 시각·예외 종류·UUID 중심으로 확인하고 외부 공유 전 민감한 값을 제거합니다. `access.json`, `app.env`, `compose.env`, 인증 쿠키·개인키는 진단한다고 통째로 출력하지 않습니다.

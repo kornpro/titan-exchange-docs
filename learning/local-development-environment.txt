@@ -6,7 +6,7 @@ README.md
 
 새 컴퓨터에서 Titan 실행하기 — IntelliJ 기준
 
-최종 확인: 2026-10-30. 소스 기준: `ee4821d`. macOS와 IntelliJ를 기준으로 설치부터 첫 화면까지 설명합니다. Bitcoin 실행 도구는 현재 Apple Silicon(ARM64) 전용입니다. Windows·Linux·Intel Mac에서 모든 도구가 검증된 것처럼 안내하지 않습니다.
+최종 확인: 2026-10-30. 버전·실행 경로는 현재 소스 설정을 기준으로 합니다. macOS와 IntelliJ를 기준으로 설치부터 첫 화면까지 설명합니다. Bitcoin 실행 도구는 현재 Apple Silicon(ARM64) 전용입니다. Windows·Linux·Intel Mac에서 모든 도구가 검증된 것처럼 안내하지 않습니다.
 
 개발 환경은 작은 상점과 비슷합니다. IntelliJ는 작업대, Java는 기계를 돌리는 동력, Gradle은 부품을 모아 조립하는 도구입니다. PostgreSQL은 장부 보관소, Keycloak은 출입증 발급소, Kibana는 기록을 찾는 화면입니다. 한꺼번에 외우지 말고 아래 순서로 하나씩 켭니다.
 
@@ -30,7 +30,7 @@ README.md
 | 프로젝트 조립 도구 | Gradle 9.1.0 | 저장소의 `./gradlew`가 받음 |
 | Java 라이브러리 | Spring Boot 4.1.1, MyBatis 4.1.0, Security, Thymeleaf, Flyway, JDBC 드라이버 | Gradle이 버전 설정에 맞춰 받음 |
 | 거래용 서버 | PostgreSQL 18.1, Keycloak 26.8.0 | Docker 이미지로 실행 |
-| 로그 서버 | Elasticsearch·Kibana·Filebeat 9.5.5 | 별도 Docker 구성으로 실행 |
+| 로그 서버 | Elasticsearch·Kibana·Filebeat·Logstash 9.5.5 | 별도 Docker 구성으로 실행 |
 | 로컬 블록체인 | Bitcoin Core 30.2 | 공식 ARM64 배포본 + 전용 실행 도구 |
 | 선택 도구 | Node.js | 화면 JavaScript 확인 명령을 쓸 때만 |
 | 후속 계획 | Redis, Kafka, Rust, Disruptor | 현재 설치·적용 전, 기본 실행에 필요 없음 |
@@ -46,18 +46,18 @@ Spring Boot나 MyBatis 설치 파일을 찾아 더블클릭하지 않습니다. 
                  ├─ Python 수신기: 알림 전달 실습
                  └─ Bitcoin Core: 선택한 경우 regtest RPC
 
-앱의 JSON 로그 → Filebeat → Elasticsearch → Kibana
+앱의 JSON 로그 → Filebeat → Logstash → Elasticsearch → Kibana
 
 
 모든 서버가 Docker 안에 있는 것은 아닙니다. Java 앱·Python 수신기·Bitcoin 노드는 Mac에서 실행하고 DB·인증·로그 서버를 Docker에서 실행합니다.
 
 범위와 확인 수준
 
-이 안내는 실제 빌드·Compose·시작·준비·종료 스크립트와 대조했습니다. 설치 사이트와 IntelliJ 공식 문서도 확인했습니다. 이번 문서 보완에서 새 컴퓨터 설치, IDE 화면 클릭, 전체 서비스 재시작, 디버거 연결을 새로 실연하지는 않았습니다. 이전 실행 기록은 v1 안내 (../v1-overview.md)와 각 기능 문서에 있으며 이번 문서 검토와 구분합니다.
+이 안내는 실제 빌드·Compose·시작·준비·종료 스크립트와 대조했습니다. 이후 추가한 Logstash의 실제 검증은 Logstash 기록 (../logstash-guide.md)을 따릅니다. 설치 사이트와 IntelliJ 공식 문서도 확인했습니다. 이번 문서 보완에서 새 컴퓨터 설치, IDE 화면 클릭, 전체 서비스 재시작, 디버거 연결을 새로 실연하지는 않았습니다. 이전 실행 기록은 v1 안내 (../v1-overview.md)와 각 기능 문서에 있으며 이번 문서 검토와 구분합니다.
 
 버전의 기준은 `build.gradle`, `gradle/wrapper/gradle-wrapper.properties`, `dev/compose.yml`, `dev/observability/compose.yml`, `dev/bitcoin_regtest.py`입니다. 새 버전으로 바꾸면 이 표와 실행 안내도 함께 수정합니다.
 
-이 폴더의 문서를 고친 뒤 `python3 development/environment/export_text.py`를 문서 저장소 루트에서 실행하면 교육 텍스트가 갱신됩니다. `--check` 옵션으로 일치를 확인합니다.
+이 폴더 또는 Logstash 안내를 고친 뒤 `python3 development/environment/export_text.py`를 문서 저장소 루트에서 실행하면 교육 텍스트가 갱신됩니다. `--check` 옵션으로 일치를 확인합니다.
 
 
 ========================================================================
@@ -73,7 +73,7 @@ Spring Boot나 MyBatis 설치 파일을 찾아 더블클릭하지 않습니다. 
 
 Apple 메뉴 → 이 Mac에 관하여에서 칩을 봅니다. M 계열은 Apple Silicon이며 터미널 `uname -m` 결과가 보통 `arm64`입니다. Intel은 `x86_64`입니다. 설치 파일의 CPU 종류를 맞춥니다.
 
-IntelliJ와 Docker의 지원 macOS 버전은 아래 공식 설치 페이지를 확인합니다. 프로젝트 전체를 위한 준비 권장치는 메모리 16GB 이상과 여유 디스크 30GB 이상이며, Docker에 약 8GB를 줄 여유를 생각합니다. 이는 공식 최소 요구사항이나 측정된 최대 용량이 아닙니다. 로그·체인·DB가 쌓이면 더 필요합니다. 메모리가 부족하면 처음에는 Kibana와 Bitcoin을 끄고 기본 거래 환경부터 실행합니다.
+IntelliJ와 Docker의 지원 macOS 버전은 아래 공식 설치 페이지를 확인합니다. 프로젝트 전체를 위한 준비 권장치는 메모리 16GB 이상과 여유 디스크 30GB 이상이며, Docker에 최소 약 8GB와 추가 자원 여유를 줄 수 있을지를 생각합니다. 이는 공식 최소 요구사항이나 측정된 최대 용량이 아닙니다. 로그·체인·DB가 쌓이면 더 필요합니다. 메모리가 부족하면 처음에는 Kibana와 Bitcoin을 끄고 기본 거래 환경부터 실행합니다.
 
 2. IntelliJ 설치
 
@@ -372,17 +372,17 @@ DB와 Keycloak이 실행 중인지 봅니다. Compose 프로젝트 이름은 `ti
 ./dev/observability/start.sh
 
 
-Elasticsearch·Kibana·Filebeat 9.5.5 이미지를 받습니다. 검색 서버와 Kibana를 켠 뒤 인덱스 설정·데이터 보기를 준비하고 마지막으로 수집기를 시작합니다. 세 서비스를 Mac에 따로 설치하지 않습니다.
+Elasticsearch·Kibana·Filebeat·Logstash 9.5.5 이미지를 받습니다. 검색 서버와 Kibana를 켠 뒤 인덱스·데이터 보기를 준비하고 Logstash, Filebeat 순서로 시작합니다. 네 서비스를 Mac에 따로 설치하지 않습니다.
 
 
-Java 앱 → app.log → Filebeat → Elasticsearch → Kibana
+Java 앱 → app.log → Filebeat → Logstash → Elasticsearch → Kibana
 
 
 - Kibana: `http://localhost:15601/app/discover`
 - Elasticsearch: `http://localhost:19200`
 - 데이터 보기: `Titan 로컬 거래 로그`
 
-이 둘은 로컬 개발용 HTTP이며 인증을 구성하지 않았습니다. localhost 전용 설정을 외부에 공개하지 않습니다. 앱 주소의 HTTPS와 구분합니다.
+Elasticsearch·Kibana와 Logstash 상태 API는 로컬 개발용 HTTP이며 인증을 구성하지 않았습니다. localhost 전용 설정을 외부에 공개하지 않습니다. 앱 주소의 HTTPS와 구분합니다.
 
 
 ./dev/observability/services.sh ps
@@ -392,6 +392,8 @@ curl --fail http://localhost:19200
 두 번째 응답의 `version.number`가 Elasticsearch 버전입니다. Kibana Dev Tools가 보이면 `GET /`로 같은 서버 정보를 볼 수 있습니다.
 
 Discover에서 시간 범위를 최근 실행 시각까지 포함하고 `uuid : "실제 UUID"`로 검색한 뒤 `sequence`를 오름차순으로 정렬합니다. 비동기 실행은 별도 UUID이고 부모·루트 관계로 연결합니다. 여러 실행을 한꺼번에 검색한 로그와 하나의 실행 순서를 구분합니다. 상세 예시는 Kibana 안내 (../kibana-guide.md)에 있습니다.
+
+Logstash의 역할·디스크 큐·장애 확인은 쉬운 Logstash 안내 (../logstash-guide.md)를 보세요. 기본 경로에는 항상 Logstash가 포함됩니다.
 
 6. 거래를 실제로 만들어 확인하는 선택 실습
 
@@ -504,6 +506,7 @@ Bitcoin을 설치·실행하지 않았다면 가운데 명령은 건너뜁니다
 | PostgreSQL 통합 | TCP 55439 | titan_demo DB |
 | Kibana | HTTP 15601 | 로그 화면 |
 | Elasticsearch | HTTP 19200 | 로그 검색 API |
+| Logstash 상태 | HTTP 19600 | localhost 전용 상태 API, 입력 5044는 Docker 내부 |
 | Bitcoin | HTTP RPC 18453 | 로컬 regtest, 인증 쿠키 사용 |
 | 디버거 | TCP 5005 | 디버깅 때만 localhost |
 | PostgreSQL 최소 환경 | TCP 5432 | 별도 루트 compose.yml |
@@ -527,7 +530,7 @@ Filebeat는 브라우저 화면이 없습니다. 시작되지 않았다고 새 �
 | Keycloak `invalid_redirect_uri` | 정확한 localhost 주소인지, 기존 realm 고객 설정이 있는지 확인 |
 | 고객 화면 403 | 계정·권한·로그인 갱신 확인. CSRF를 끄지 않음 |
 | DB 비밀번호 오류 | 통합/최소 DB 혼동, 기존 volume과 access.json 불일치 확인 |
-| Kibana 검색 결과 없음 | 시간 범위 → 데이터 보기 → 앱 로그 존재 → Filebeat 상태 순서 |
+| Kibana 검색 결과 없음 | 시간 범위 → 데이터 보기 → 앱 로그 존재 → Filebeat·Logstash 상태·PQ/DLQ 순서 |
 | Kibana not ready 또는 종료 코드 137 | Docker 메모리·컨테이너 로그·서비스 상태 확인 |
 | Bitcoin 체크섬 오류 | 공식 파일·30.2 ARM64 파일명·다운로드 완료 여부 확인 |
 | Bitcoin 쿠키 파일 없음 | 노드가 먼저 켜졌는지, 프로젝트 경로가 맞는지 확인 |
@@ -550,7 +553,7 @@ lsof -nP -iTCP:18445 -sTCP:LISTEN
 tail -n 80 dev/runtime/app.log
 tail -n 80 dev/runtime/receiver.log
 ./dev/services.sh logs --tail=80 postgres keycloak
-./dev/observability/services.sh logs --tail=80 elasticsearch kibana filebeat
+./dev/observability/services.sh logs --tail=80 elasticsearch kibana logstash filebeat
 
 
 앞의 두 파일은 앱·수신기 로그, 뒤는 Docker 서비스 로그입니다. 오류 시각·예외 종류·UUID 중심으로 확인하고 외부 공유 전 민감한 값을 제거합니다. `access.json`, `app.env`, `compose.env`, 인증 쿠키·개인키는 진단한다고 통째로 출력하지 않습니다.
@@ -596,3 +599,125 @@ python3 development/environment/export_text.py --check
 - 앱·Docker·Bitcoin의 종료 방법이 다름을 안다.
 
 이 표는 따라 할 확인 목록이며 이번 문서 작성에서 모든 항목을 새 컴퓨터로 실연했다는 기록은 아닙니다.
+
+
+========================================================================
+logstash-guide.md
+
+Logstash — 로그를 모아 정리하는 중앙 작업대
+
+2026-10-30 사용자 요구에 따라 Logstash를 필수 수집 경로로 추가했습니다. Filebeat에서 Elasticsearch로 직접 보내는 기본 경로는 제거했습니다.
+
+전체 환경 교육 텍스트 (../learning/local-development-environment.txt)에도 이 장을 함께 제공합니다.
+
+1. 왜 가운데 하나를 더 두나요?
+
+Filebeat는 각 파일에서 새 기록을 읽어 옮기는 배달 담당자입니다. Logstash는 여러 배달이 모여 같은 규칙으로 처리되는 작업대입니다. 지금 로그가 이미 JSON이어도, 앞으로 서비스별 변환·분류·마스킹 정책을 한곳에 모으기 위한 자리를 마련합니다.
+
+
+앱 JSON 파일 → Filebeat → Logstash → Elasticsearch → Kibana
+                              │
+                              ├─ 디스크 대기 큐 (PQ)
+                              └─ 처리 불가 이벤트 보관 (DLQ)
+
+
+PQ는 아직 Elasticsearch가 받아 주지 못한 로그를 기다리게 하는 곳입니다. DLQ는 일부 매핑 오류처럼 단순 재시도로 해결되지 않는 이벤트를 따로 보관하는 곳입니다. DLQ를 켰다고 오류가 자동 수정되거나 자동 재전송되지는 않습니다.
+
+2. 지금 각자 무엇을 하나요?
+
+| 구성 | 현재 하는 일 |
+|---|---|
+| 앱 | UUID·부모·루트·실행 순번을 포함한 JSON 작성 |
+| Filebeat | JSON 해석, 대상 로그 선택, 숫자 변환, 원본 기반 문서 ID 생성 |
+| Logstash | Beats 수신, 숫자 타입 정리, 경유 표식, 디스크 대기, 검색 서버로 전달 |
+| Elasticsearch | 일별 titan-logs 인덱스 저장·검색 |
+| Kibana | 기존 데이터 보기로 UUID·순번 검색 |
+
+현재 마스킹·다중 목적지 라우팅을 새로 구현한 것은 아닙니다. 필요할 때 Logstash pipeline에 명시적인 규칙을 추가합니다. 개인정보를 앱 로그에 남겨도 중앙에서 무조건 지워 줄 것이라고 가정하지 않습니다.
+
+Filebeat에서 만든 `@metadata._id`를 Logstash의 `document_id`로 전달합니다. 같은 로그가 같은 일별 인덱스로 다시 오면 같은 문서 ID를 사용합니다. 필드가 완전히 같거나 해시 충돌이면 구별하지 못할 수 있으므로 모든 상황의 exactly-once를 뜻하지는 않습니다. ID가 없는 예외 입력은 Elasticsearch의 자동 ID를 쓰며 그 경로에는 동일한 중복 방지 보장이 없습니다. Elastic의 문서 ID 전달 설명 (https://www.elastic.co/docs/reference/beats/filebeat/filebeat-deduplication)
+
+앱의 시각·UUID·부모 관계를 새로 만들지 않습니다. 현재 Beats 전달에서 시각은 밀리초 정밀도로 직렬화됩니다. 나노초 단위 원본까지 그대로 보존한다고 주장하지 않으며, 같은 시각의 순서는 sequence로 읽습니다. Logstash 작업자는 두 개라 도착 순서를 전역으로 보장하지 않습니다. Kibana에서 하나의 uuid를 검색하고 sequence 숫자 오름차순으로 읽는 방식은 그대로입니다. 로그 순번과 거래 엔진의 업무 순번도 서로 다릅니다.
+
+3. 설치·시작·확인
+
+기본 거래 앱이 로그 파일을 만든 상태에서 실행합니다.
+
+
+./dev/observability/start.sh
+
+
+기존 Elasticsearch·Kibana → 템플릿·기존 인덱스의 tags 매핑 → Logstash → Filebeat 순서입니다. Logstash와 Filebeat는 설정 파일 변경을 반영하기 위해 컨테이너를 다시 만들지만, 큐·읽기 위치·검색 데이터 volume은 유지합니다. 같은 시점에 다른 로그 설정 작업을 병행하지 않습니다.
+
+| 항목 | 설정 |
+|---|---|
+| Logstash 이미지 | 공식 9.5.5, 나머지 Elastic 서비스와 같은 버전 |
+| Beats 입력 | Docker 내부 logstash:5044, Mac 외부 공개 없음 |
+| 상태 API | http://localhost:19600 (localhost 전용) |
+| JVM 힙 / 직접 메모리 상한 | 512MB / 256MB |
+| 컨테이너 메모리 상한 | 1536MB |
+| PQ 최대 / 페이지 크기 | 256MB / 16MB |
+| PQ 체크포인트 | 매 이벤트 쓰기마다 갱신 |
+| DLQ 최대 | 128MB |
+| 저장 위치 | logstash-data Docker volume |
+
+Logstash Docker 이미지에는 자체 JDK가 들어 있습니다. 앱의 JDK 25와 별개이므로 Mac에 Logstash용 Java를 하나 더 설치하지 않습니다.
+
+메모리 상한은 항상 그만큼 쓴다는 뜻이 아닙니다. Docker 전체 8GB 환경에서 여유를 관찰하고, 부족하면 자원을 늘리거나 사용하지 않는 서비스부터 중지합니다. 매 이벤트 체크포인트는 내구성을 우선한 로컬 기준이며 추가 디스크 쓰기 비용이 있습니다. 운영 처리량 수치로 해석하지 않습니다.
+
+
+./dev/observability/services.sh ps
+curl --fail http://localhost:19600/_node/stats/pipelines/main
+./dev/observability/services.sh logs --tail=50 logstash filebeat
+
+
+상태 응답의 `queue.type`은 persisted입니다. `events_count`는 아직 읽지 않은 큐 상태를 보는 지표이며 출력 재시도 중인 이벤트나 Filebeat까지 포함한 모든 미수집 로그의 수가 아닙니다. `events.in`과 `events.out`의 차이도 함께 확인합니다. 큐 크기·처리 건수·DLQ 증가·오류를 함께 봅니다. Kibana에서는 `tags : "titan-logstash"`로 새 경유 로그를 찾습니다. 전환 전 기존 문서에는 이 표식이 없습니다.
+
+4. 검색 서버가 잠깐 멈추면
+
+1. Logstash가 받은 로그는 한도 안에서 PQ에 머뭅니다.
+2. Elasticsearch가 돌아오면 다시 전송합니다.
+3. PQ가 가득 차면 더 받는 속도를 제한하고 대기가 Filebeat 쪽으로 이어질 수 있습니다.
+4. 이때 원본 파일이 삭제되거나 디스크가 차면 별도의 유실 위험이 있습니다.
+
+PQ는 같은 volume이 살아 있는 프로세스 재시작을 돕습니다. 노드·디스크 전체 손실을 견디는 복제 저장소는 아닙니다. 지금은 Logstash 한 개, Elasticsearch 한 개이며 자동 장애 인수·운영 HA 완료가 아닙니다. Elastic PQ의 보장 범위와 제한 (https://www.elastic.co/docs/reference/logstash/persistent-queues)
+
+확장할 때에는 로그량·허용 중단 시간으로 큐 용량을 정하고 Logstash 다중 인스턴스, Filebeat 분산 연결, 실패 이벤트 조치, 인증·TLS·보관 정책과 경보를 추가합니다. 거래 결과 전달용 Kafka와 진단 로그 수집 경로는 별도 설계입니다.
+
+5. 직접 확인하는 두 수준
+
+기본 확인은 주문·잔고를 바꾸지 않고 합성 로그를 `dev/runtime/jwks-logs`에 추가합니다.
+
+
+python3 dev/observability/verify_logstash.py
+
+
+루트 한 개·자식 실행 두 개의 총 6개 로그를 보내 UUID·부모·숫자 순번·시각·경유 표식을 확인합니다. 같은 로그를 다시 써도 문서 수와 ID가 유지되는지 봅니다. 결과는 `dev/runtime/logstash-verification.json`에 기록합니다. 새 검증마다 별도 UUID를 사용하며 합성 로그도 검색 결과에 남습니다.
+
+장애 실습은 로그 검색을 잠시 중단하므로 용도를 알고 별도로 실행합니다.
+
+
+python3 dev/observability/verify_logstash.py --recovery
+
+
+로컬 Elasticsearch 중단 → 로그 수신·PQ 대기 확인 → Filebeat 일시 중지 → Logstash 강제 종료 → 동일 volume으로 재시작 → Elasticsearch 재개 → 기록 복구를 확인한 뒤 Filebeat도 재개합니다. Filebeat 재전송을 PQ 복구로 잘못 판단하지 않도록 분리한 절차입니다. 거래 앱·DB는 중단하지 않습니다. 실패한 경우에도 도구는 검색 서버와 Logstash를 다시 시작하도록 시도합니다. 오류가 나면 최종 `services.sh ps`로 복구 여부를 확인합니다.
+
+6. 종료와 수정
+
+`./dev/observability/services.sh stop`으로 로그 서비스 전체를 멈춥니다. PQ의 남은 이벤트는 volume에 유지하고 다음 시작에서 이어 처리합니다. `down -v`나 logstash-data 삭제는 일반 종료 절차가 아닙니다. DLQ는 원인 수정·별도 재처리 절차가 필요하며 이 변경에서 자동 재처리 도구를 제공하지 않습니다.
+
+설정 파일은 `logstash/logstash.yml`, 처리 규칙은 `logstash/pipeline/titan.conf`입니다. 해당 경로는 소스의 `dev/observability` 아래입니다. 변경 후 다시 start.sh를 실행해 반영합니다. 구조가 단순할 때부터 업무 로그와 진단 로그, 대기와 오류를 구분해 두는 것이 확장할 때 도움이 됩니다.
+
+검증 기록
+
+macOS ARM64의 Docker 환경, Elastic 9.5.5에서 확인했습니다.
+
+- 공식 Logstash 이미지의 `--config.test_and_exit`: Configuration OK.
+- Filebeat output 검사: 대상 logstash:5044에 연결 성공. 로컬 내부 연결은 TLS 미설정입니다.
+- 합성 로그 6개: 루트 1개·자식 2개 실행의 UUID·부모·숫자 순번·메시지와 발생 시각(밀리초), 경유 표식 일치.
+- 동일 6개 로그 재전송: 문서 수 6개와 문서 ID 유지.
+- Elasticsearch 중단 중 별도 6개 로그 수신, Filebeat 정지, Logstash SIGKILL, 동일 volume 재시작: Filebeat를 재개하기 전에 6개 로그 복구 확인.
+- 기존 재시도 거래의 11개 로그·4개 실행 UUID, 정기 점검 부모 관계, 새 실제 HTTPS 요청의 시작·종료 수집도 통과했습니다. Kibana 데이터 보기 API는 준비 상태이며 이번 변경에서 브라우저 화면을 다시 조작한 것은 아닙니다.
+- 검증 결과 파일: `dev/runtime/logstash-verification.json` (Git 제외).
+
+처음 검증에서 PQ의 읽기 전 건수만 보아 출력 재시도 중인 기록을 놓쳤습니다. 도구를 입력/출력 건수와 Filebeat 정지 상태의 복구 결과를 확인하도록 수정한 뒤 위 장애 시나리오를 통과했습니다. 실제 프로세스 강제 종료는 확인했으나 디스크 손실·다중 노드 HA·PQ 포화·DLQ 재처리·운영 부하는 검증하지 않았습니다. DLQ 활성화는 설정 완료이며 오류 주입·재처리 검증 완료를 의미하지 않습니다.

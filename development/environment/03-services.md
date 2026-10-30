@@ -79,17 +79,17 @@ DB와 Keycloak이 실행 중인지 봅니다. Compose 프로젝트 이름은 `ti
 ./dev/observability/start.sh
 ```
 
-Elasticsearch·Kibana·Filebeat 9.5.5 이미지를 받습니다. 검색 서버와 Kibana를 켠 뒤 인덱스 설정·데이터 보기를 준비하고 마지막으로 수집기를 시작합니다. 세 서비스를 Mac에 따로 설치하지 않습니다.
+Elasticsearch·Kibana·Filebeat·Logstash 9.5.5 이미지를 받습니다. 검색 서버와 Kibana를 켠 뒤 인덱스·데이터 보기를 준비하고 Logstash, Filebeat 순서로 시작합니다. 네 서비스를 Mac에 따로 설치하지 않습니다.
 
 ```text
-Java 앱 → app.log → Filebeat → Elasticsearch → Kibana
+Java 앱 → app.log → Filebeat → Logstash → Elasticsearch → Kibana
 ```
 
 - Kibana: `http://localhost:15601/app/discover`
 - Elasticsearch: `http://localhost:19200`
 - 데이터 보기: `Titan 로컬 거래 로그`
 
-이 둘은 로컬 개발용 **HTTP**이며 인증을 구성하지 않았습니다. localhost 전용 설정을 외부에 공개하지 않습니다. 앱 주소의 HTTPS와 구분합니다.
+Elasticsearch·Kibana와 Logstash 상태 API는 로컬 개발용 **HTTP**이며 인증을 구성하지 않았습니다. localhost 전용 설정을 외부에 공개하지 않습니다. 앱 주소의 HTTPS와 구분합니다.
 
 ```sh
 ./dev/observability/services.sh ps
@@ -99,6 +99,8 @@ curl --fail http://localhost:19200
 두 번째 응답의 `version.number`가 Elasticsearch 버전입니다. Kibana Dev Tools가 보이면 `GET /`로 같은 서버 정보를 볼 수 있습니다.
 
 Discover에서 시간 범위를 최근 실행 시각까지 포함하고 `uuid : "실제 UUID"`로 검색한 뒤 `sequence`를 오름차순으로 정렬합니다. 비동기 실행은 별도 UUID이고 부모·루트 관계로 연결합니다. 여러 실행을 한꺼번에 검색한 로그와 하나의 실행 순서를 구분합니다. 상세 예시는 [Kibana 안내](../kibana-guide.md)에 있습니다.
+
+Logstash의 역할·디스크 큐·장애 확인은 [쉬운 Logstash 안내](../logstash-guide.md)를 보세요. 기본 경로에는 항상 Logstash가 포함됩니다.
 
 ## 6. 거래를 실제로 만들어 확인하는 선택 실습
 

@@ -68,3 +68,5 @@ Redis·Kafka는 공고에 직접 명시된 필수 기술이 아니라 이 프로
 | 대규모 설계와 장애 설명 | [연결 사례](../../learning/handbook/08-connected-examples.md) | 숫자는 설계 예시, 성능 결과 아님 |
 
 개발 때 해당 장의 현재/계획과 코드 진입점을 갱신하고 `learning/handbook/export_text.py`로 텍스트본도 함께 갱신합니다.
+
+사용자 추가 필수 요구: 로그는 Filebeat → Logstash → Elasticsearch로 전달합니다. 로컬 PQ·DLQ를 구성했으며, 확장·복제·운영 보안 범위는 [Logstash 안내](../logstash-guide.md)에서 구분합니다.

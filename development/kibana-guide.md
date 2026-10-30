@@ -4,6 +4,8 @@
 
 Kibana는 우선 **이 컴퓨터에서만** 실행합니다. 기존 운영 Kibana에 연결하거나 운영 로그를 가져오지 않습니다. 검색 대상은 Titan 개발 앱이 남긴 로그입니다.
 
+Logstash는 필수 경로입니다. [역할·설정·디스크 큐·검증 안내](logstash-guide.md)를 함께 읽으세요.
+
 ## 1. 무엇이 연결되나요?
 
 ```text
@@ -12,6 +14,8 @@ Kibana는 우선 **이 컴퓨터에서만** 실행합니다. 기존 운영 Kiban
      거래 앱의 JSON 로그 (app.log)
              ↓
      Filebeat: 새 로그를 읽어 전달
+             ↓
+     Logstash: 중앙 처리·디스크 대기 큐
              ↓
      Elasticsearch: 저장·검색
              ↓
@@ -29,7 +33,7 @@ cd /Users/david/IdeaProjects/titanproject
 ./dev/observability/start.sh
 ```
 
-처음에는 Elasticsearch·Kibana·Filebeat 이미지를 내려받아 시간이 걸립니다. Docker 메모리는 기존 거래 환경을 포함해 8GB 정도를 확보한 환경에서 검증합니다. 준비 완료 문구 이후 다음 주소를 엽니다.
+처음에는 Elasticsearch·Kibana·Filebeat·Logstash 이미지를 내려받아 시간이 걸립니다. Docker 메모리는 기존 거래 환경을 포함해 8GB 정도를 확보한 환경에서 검증합니다. 준비 완료 문구 이후 다음 주소를 엽니다.
 
 **[로컬 Kibana 열기](http://localhost:15601/app/discover)**
 
@@ -59,7 +63,7 @@ python3 dev/observability/verify.py
 | executions | 같은 거래 안의 실행들을 uuid·sequence 순으로 묶어 보는 링크 |
 | oneExecution | 하나의 발송 실행만 순서대로 보는 링크 |
 
-링크는 최근 7일 범위를 사용합니다. 오래된 실습이면 Kibana의 시간 범위를 넓히거나 새 실습을 실행합니다. 거래 서버를 재시작하지 않아도 Filebeat가 실행 중이면 새 로그를 계속 수집합니다.
+링크는 최근 7일 범위를 사용합니다. 오래된 실습이면 Kibana의 시간 범위를 넓히거나 새 실습을 실행합니다. 거래 서버를 재시작하지 않아도 Filebeat·Logstash·Elasticsearch가 정상 동작하면 새 로그를 계속 수집합니다.
 
 ## 4. 화면에서 직접 검색하기
 
@@ -85,7 +89,7 @@ parent_uuid : "여기에 부모 실행 UUID 값"
 
 따옴표 안의 안내 문구를 실제 UUID로 바꿉니다. 값은 `smoke-result.json` 또는 `kibana-links.json`에서 확인합니다. 검색된 로그에서 표시할 열은 `@timestamp`, `uuid`, `parent_uuid`, `sequence`, `log.level`, `message`입니다.
 
-**한 uuid를 검색한 뒤 sequence를 오름차순으로 정렬하면 그 실행의 순서를 읽을 수 있습니다.** 현재 Filebeat 출력의 발생 시각은 밀리초 단위이고, Kibana는 브라우저의 시간대로 표시할 수 있습니다. 같은 시각에 여러 로그가 있으면 sequence로 구분합니다. sequence를 문자열이 아닌 long 숫자로 저장하므로 1, 2, 10 순서로 정렬됩니다. 순번은 중간 숫자가 빠질 수 있지만 한 실행 안에서 증가합니다. 로그 활성 여부 확인에도 순번이 사용되기 때문입니다.
+**한 uuid를 검색한 뒤 sequence를 오름차순으로 정렬하면 그 실행의 순서를 읽을 수 있습니다.** 현재 Beats 전달에서는 시각이 밀리초 정밀도로 직렬화되며, Kibana는 브라우저의 시간대로 표시할 수 있습니다. 같은 시각에 여러 로그가 있으면 sequence로 구분합니다. sequence를 문자열이 아닌 long 숫자로 저장하므로 1, 2, 10 순서로 정렬됩니다. 순번은 중간 숫자가 빠질 수 있지만 한 실행 안에서 증가합니다. 로그 활성 여부 확인에도 순번이 사용되기 때문입니다.
 
 ## 5. 병렬 실행의 순서를 이해하기
 
@@ -112,7 +116,7 @@ C의 sequence 1과 D의 sequence 1은 각기 다른 실행의 시작입니다. �
 ./dev/observability/services.sh stop
 ```
 
-이 명령은 로그 검색 서비스만 종료합니다. 거래 서버와 개발 DB는 계속 동작합니다. 다시 `./dev/observability/start.sh`를 실행하면 검색 데이터와 Filebeat가 읽었던 위치를 보존합니다. 검색 데이터 볼륨과 수집 위치 볼륨을 서로 따로 초기화하지 않습니다. 한쪽만 지우면 재수집 범위가 달라질 수 있습니다.
+이 명령은 로그 검색 서비스만 종료합니다. 거래 서버와 개발 DB는 계속 동작합니다. 다시 `./dev/observability/start.sh`를 실행하면 검색 데이터·Filebeat가 읽었던 위치·Logstash 디스크 큐를 보존합니다. 검색 데이터 볼륨과 수집 위치 볼륨을 서로 따로 초기화하지 않습니다. 한쪽만 지우면 재수집 범위가 달라질 수 있습니다.
 
 ## 7. 로그가 안 보일 때
 
@@ -121,16 +125,16 @@ C의 sequence 1과 D의 sequence 1은 각기 다른 실행의 시작입니다. �
 | Kibana 연결 거부 | `./dev/observability/start.sh` 실행 여부, HTTP 주소와 포트 15601 |
 | 서버 준비 중 | 최초 시작·이미지 다운로드·Kibana 초기화가 끝날 때까지 대기. 상태 API 준비 후 데이터 보기 API가 잠시 503을 반환하면 설정 스크립트가 최대 180초 동안 재시도 |
 | 검색 결과 0건 | Titan 데이터 보기, 시간 범위, root_uuid와 uuid 구분 |
-| 새 로그가 안 들어옴 | 거래 앱과 Filebeat가 모두 실행 중인지 확인 |
+| 새 로그가 안 들어옴 | 거래 앱·Filebeat·Logstash의 상태와 PQ·DLQ를 확인 |
 | sequence가 1, 10, 2로 보임 | 이 구성의 titan-logs-* 데이터 보기인지 확인. sequence는 long 매핑이어야 함 |
 | Docker 서비스가 종료됨 | Docker 메모리와 해당 컨테이너 로그 확인 |
 
 ```sh
 ./dev/observability/services.sh ps
-./dev/observability/services.sh logs --tail=30 filebeat
+./dev/observability/services.sh logs --tail=30 filebeat logstash
 ```
 
-현재 수집기는 **dev/runtime/app.log 파일 하나만** 읽습니다. 비밀번호·인증서 디렉터리와 Docker 소켓은 공유하지 않습니다. 실행 중 파일을 삭제·교체·수동 회전하면 기존 파일 마운트가 남을 수 있으므로 파일 교체 후에는 Filebeat 컨테이너도 다시 생성해야 합니다. 일반 앱 재시작은 같은 파일에 이어 쓰므로 이 문제를 피합니다.
+현재 수집기는 **dev/runtime/app.log와 dev/runtime/jwks-logs/*.log**를 읽습니다. 비밀번호·인증서 디렉터리와 Docker 소켓은 공유하지 않습니다. 실행 중 파일을 삭제·교체·수동 회전하면 기존 파일 마운트가 남을 수 있으므로 파일 교체 후에는 Filebeat 컨테이너도 다시 생성해야 합니다. 일반 앱 재시작은 같은 파일에 이어 쓰므로 이 문제를 피합니다.
 
 색인은 UTC 날짜별로 만들고 로컬 실습에서는 자동 삭제하지 않습니다. 장기 보관 정책·파일 회전·디스크 감시·운영 접근 권한은 운영 단계에서 추가할 항목입니다. 파일 내용을 기반으로 문서 ID를 만들어 전송 재시도에 의한 중복을 줄이지만, 거래 원장 대신 로그를 정확성의 기준으로 사용하지 않습니다.
 
@@ -139,7 +143,9 @@ C의 sequence 1과 D의 sequence 1은 각기 다른 실행의 시작입니다. �
 | 파일 | 역할 |
 |---|---|
 | dev/observability/compose.yml | 별도 로컬 검색 서비스 |
-| dev/observability/filebeat.yml | JSON 해석·숫자 변환·수집 설정 |
+| dev/observability/filebeat.yml | JSON 해석·숫자 변환·문서 ID·Logstash 전달 |
+| dev/observability/logstash | 중앙 처리 규칙·디스크 큐 설정 |
+| dev/observability/verify_logstash.py | 경유·중복·복구 확인 |
 | dev/observability/template.json | UUID·순번·발생 시각의 검색 타입 |
 | dev/observability/setup.py | 스키마와 데이터 보기 생성 |
 | dev/observability/verify.py | 실제 로그 대조·새 로그 수집 확인·검색 링크 생성 |
@@ -158,3 +164,7 @@ C의 sequence 1과 D의 sequence 1은 각기 다른 실행의 시작입니다. �
 - [기존 Java·PostgreSQL 137개 테스트](https://github.com/kornpro/titan-exchange/actions/runs/38203006707)
 
 현재 목표는 로컬 재현입니다. 장시간 부하·장애 중 디스크 포화·보관 정책·운영 권한 검증까지 완료했다는 의미는 아닙니다.
+
+## 2026-10-30 Logstash 경유 전환 검증
+
+기존 거래 11개 로그·4개 실행 UUID와 정기 점검 부모 관계를 다시 대조했고 새 HTTPS 요청의 시작·종료 수집이 통과했습니다. 별도 합성 로그의 재전송·Logstash 강제 종료 후 PQ 복구도 확인했습니다. [조건·한계](logstash-guide.md)를 참고하세요. 과거 브라우저 화면 확인 기록과 이번 API·수집 검증은 구분합니다.
