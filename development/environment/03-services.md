@@ -1,0 +1,170 @@
+# 3. 기본 거래 환경 → Kibana → Bitcoin 순서로 켜기
+
+[전체 목차](README.md) · [문제 해결](04-troubleshooting.md)
+
+모든 명령은 소스 저장소의 `titanproject` 루트에서 실행합니다. Docker Desktop이 켜져 있어야 합니다. 처음부터 모든 기능을 한꺼번에 켜지 말고, 기본 화면을 확인한 뒤 로그와 블록체인을 추가합니다.
+
+## 1. 기본 환경 한 번에 실행
+
+```sh
+cd "$HOME/IdeaProjects/titanproject"
+export JAVA_HOME="$(/usr/libexec/java_home -v 25)"
+export PATH="$(brew --prefix openssl@3)/bin:$JAVA_HOME/bin:$PATH"
+./dev/start.sh
+```
+
+스크립트는 다음 일을 합니다.
+
+1. 이미 쓰고 있는 앱·수신기 포트인지 확인합니다. 다른 프로세스를 강제로 끄지 않습니다.
+2. 최초 로컬 비밀번호·realm 설정·localhost 인증서를 준비합니다.
+3. PostgreSQL과 Keycloak의 Docker 이미지를 받아 서버를 켭니다.
+4. Java 앱을 빌드하고 Flyway로 DB 스키마를 준비합니다.
+5. 로컬 시장·계정·초기 원장·필요 파티션을 준비합니다. 기존 잔고를 초기화하지 않습니다.
+6. 준비용 앱을 끄고 실제 거래 앱과 Python 알림 수신기를 켭니다.
+
+초기화 중 앱이 한 번 꺼졌다 다시 켜지는 것은 의도된 흐름입니다. 마지막에 다음 안내가 나오면 화면을 엽니다.
+
+```text
+개발 환경 준비 완료: https://localhost:18443/trade (고객 거래)
+관리자: https://localhost:18443/admin
+```
+
+터미널에 입력 커서가 돌아오지 않아도 정상입니다. 서버를 계속 실행 중인 창이기 때문입니다. 다음 명령은 두 번째 터미널에서 입력합니다. 첫 다운로드는 인터넷 속도에 따라 오래 걸릴 수 있습니다.
+
+## 2. 고객·관리자 로그인
+
+| 용도 | 주소 | 사용자 |
+|---|---|---|
+| 고객 주문·잔고 | `https://localhost:18443/trade` | buyer 또는 seller |
+| 고객 입출금 | `https://localhost:18443/trade/transfers` | buyer 또는 seller |
+| 관리자 | `https://localhost:18443/admin` | operator |
+| 로그인 인증 서버 | `https://localhost:18444` | 앱에서 로그인할 때 이동 |
+
+각 비밀번호는 `dev/runtime/access.json`에서 **같은 이름의 항목**을 확인합니다. `database`, `admin_client`, `customer_client`, `receiver` 값은 고객 로그인 비밀번호가 아닙니다. 파일 내용 전체를 복사하거나 Git에 넣지 않습니다.
+
+고객과 관리자를 동시에 사용할 때는 브라우저 프로필이나 시크릿 창을 나누면 계정 혼동이 줄어듭니다. 로그인 후 원래 앱으로 돌아오는 것이 정상입니다. 로그인 버튼이 Keycloak으로 이동하는 것은 오류가 아닙니다.
+
+이미 오래전부터 쓰던 Keycloak realm에서 고객 화면·권한이 없다면, 앱을 Ctrl+C로 멈춘 뒤 `python3 dev/customer_web_setup.py`로 보완하고 다시 시작·로그인합니다. 이 도구는 인증 서버를 잠시 재시작합니다. **새 설치에는 필요 없습니다.** 현재 이 보완 도구는 Docker 실행 경로 `/usr/local/bin/docker`를 전제로 하므로 해당 경로가 없는 환경은 무작정 실행하지 말고 도구의 경로를 먼저 맞춰야 합니다.
+
+## 3. HTTPS 인증서 경고 읽기
+
+18443과 18444는 HTTPS입니다. `http://localhost:18443`으로 접속하면 TLS 오류가 납니다. 자동 전환은 하지 않습니다.
+
+개발 인증서는 프로젝트에서 만든 localhost 전용 자체 서명 인증서입니다. 브라우저의 신뢰 목록에 자동 등록하지 않으므로 경고가 나올 수 있습니다. 주소와 인증서가 이 프로젝트의 것인지 확인하고 브라우저가 제공하는 해당 사이트 예외 절차를 사용합니다. 진행 기능이 없으면 멈추고 다른 지원 브라우저에서 확인합니다. 브라우저 전체의 인증서 검증을 끄지 않습니다.
+
+```sh
+openssl x509 -in dev/runtime/certs/localhost.crt -noout -subject -dates -fingerprint -sha256
+curl --cacert dev/runtime/certs/localhost.crt https://localhost:18443/actuator/health/readiness
+```
+
+두 번째 명령에서 HTTP 성공과 UP을 확인하면 앱의 준비 상태를 확인한 것입니다. 브라우저의 신뢰 설정까지 자동으로 완료했다는 뜻은 아닙니다. 인증서는 30일 유효이며 갱신은 4장에 있습니다.
+
+## 4. PostgreSQL·Keycloak은 별도 수동 설치하지 않는다
+
+```sh
+./dev/services.sh ps
+```
+
+DB와 Keycloak이 실행 중인지 봅니다. Compose 프로젝트 이름은 `titan-demo`, DB 이름·사용자는 `titan_demo`입니다. Postgres는 Mac의 55439에서 컨테이너의 5432로 연결됩니다. Keycloak은 18444를 사용합니다.
+
+실행 파일만 내려받는 것과 데이터 보관은 다릅니다. Docker 이미지는 프로그램이고, volume은 DB·인증 데이터를 보관하는 곳입니다. 컨테이너를 멈춰도 volume은 유지됩니다. `down -v`, volume 삭제, Docker 데이터 초기화를 일반 종료 방법으로 사용하지 않습니다.
+
+프로젝트 루트의 `compose.yml`은 별도의 최소 API 환경(5432, `titan`)입니다. 지금 안내하는 통합 환경은 `dev/compose.yml`(55439, `titan_demo`)입니다. 두 설정의 사용자·비밀번호·포트를 섞지 않습니다. 처음에는 `./dev/services.sh`만 사용합니다.
+
+## 5. 로그 검색 서버 설치·실행
+
+기본 앱이 실행되고 `dev/runtime/app.log`가 생긴 뒤 두 번째 터미널에서 실행합니다.
+
+```sh
+./dev/observability/start.sh
+```
+
+Elasticsearch·Kibana·Filebeat 9.5.5 이미지를 받습니다. 검색 서버와 Kibana를 켠 뒤 인덱스 설정·데이터 보기를 준비하고 마지막으로 수집기를 시작합니다. 세 서비스를 Mac에 따로 설치하지 않습니다.
+
+```text
+Java 앱 → app.log → Filebeat → Elasticsearch → Kibana
+```
+
+- Kibana: `http://localhost:15601/app/discover`
+- Elasticsearch: `http://localhost:19200`
+- 데이터 보기: `Titan 로컬 거래 로그`
+
+이 둘은 로컬 개발용 **HTTP**이며 인증을 구성하지 않았습니다. localhost 전용 설정을 외부에 공개하지 않습니다. 앱 주소의 HTTPS와 구분합니다.
+
+```sh
+./dev/observability/services.sh ps
+curl --fail http://localhost:19200
+```
+
+두 번째 응답의 `version.number`가 Elasticsearch 버전입니다. Kibana Dev Tools가 보이면 `GET /`로 같은 서버 정보를 볼 수 있습니다.
+
+Discover에서 시간 범위를 최근 실행 시각까지 포함하고 `uuid : "실제 UUID"`로 검색한 뒤 `sequence`를 오름차순으로 정렬합니다. 비동기 실행은 별도 UUID이고 부모·루트 관계로 연결합니다. 여러 실행을 한꺼번에 검색한 로그와 하나의 실행 순서를 구분합니다. 상세 예시는 [Kibana 안내](../kibana-guide.md)에 있습니다.
+
+## 6. 거래를 실제로 만들어 확인하는 선택 실습
+
+화면이 열린 것과 거래 흐름 확인은 다른 단계입니다. 아래 명령은 **주문·체결·관리자 조치 등 개발 데이터를 추가**합니다. 설치 상태만 확인하려는 경우 꼭 실행할 필요는 없습니다.
+
+```sh
+python3 dev/smoke.py
+python3 dev/observability/verify.py
+```
+
+첫 명령은 고객 주문·체결·알림 재시도 등을 실행합니다. 두 번째는 로그 파일과 Elasticsearch 결과를 대조하고 추가 요청도 만듭니다. 거래 앱과 로그 서비스를 켜 둔 상태에서 순서대로 실행합니다. 동시에 여러 실습을 돌리지 않습니다.
+
+결과 위치는 `dev/runtime/smoke-result.json`, `dev/runtime/kibana-links.json`입니다. UUID와 링크를 이용해 한 거래 흐름을 따라갈 수 있습니다. 실패했다면 앞 단계에서 이미 생성된 거래가 있을 수 있으므로 재실행 전에 결과를 봅니다.
+
+## 7. Bitcoin Core 설치 — Apple Silicon에서만
+
+기본 화면과 로그 확인 후 진행합니다. 현재 `dev/bitcoin_regtest.py`가 macOS ARM64 배포본 이름을 고정해 검사합니다. Intel Mac·Windows·Linux는 다운로드 URL만 바꾸어 그대로 실행할 수 있다고 안내하지 않습니다. 플랫폼 대응이 필요합니다.
+
+처음 한 번, 공식 배포 파일과 체크섬을 받습니다.
+
+```sh
+mkdir -p dev/runtime/bitcoin-download
+curl -fL https://bitcoincore.org/bin/bitcoin-core-30.2/bitcoin-30.2-arm64-apple-darwin.tar.gz -o dev/runtime/bitcoin-download/bitcoin.tar.gz
+curl -fL https://bitcoincore.org/bin/bitcoin-core-30.2/SHA256SUMS -o dev/runtime/bitcoin-download/SHA256SUMS
+python3 dev/bitcoin_regtest.py start
+python3 dev/bitcoin_regtest.py status
+```
+
+[Bitcoin Core 30.2 공식 배포 목록](https://bitcoincore.org/bin/bitcoin-core-30.2/)
+
+도구는 다운로드 해시를 비교하고 전용 폴더에 압축을 풀어 실행합니다. 체크섬 파일의 별도 서명자 신뢰 검증까지 수행하지는 않습니다. 기존 개인 지갑을 사용하지 않으며 전용 `titan-regtest` 지갑을 만듭니다.
+
+status 결과에서 `chain`이 `regtest`인지 확인합니다. RPC는 127.0.0.1:18453, 외부 P2P 연결은 끈 상태입니다. 개인키·인증 쿠키·체인 파일은 `dev/runtime`에 있고 Git에서 제외됩니다. 파일을 열어 공유하지 않습니다.
+
+## 8. 앱과 regtest 연결
+
+기존 앱 실행 터미널에서 Ctrl+C를 눌러 앱과 수신기를 종료합니다. 노드·DB·인증 서버는 켜 둡니다. 같은 프로젝트 루트의 터미널에서 다음을 실행합니다.
+
+```sh
+export BITCOIN_REGTEST_ENABLED=true
+export BITCOIN_RPC_COOKIE_FILE="$PWD/dev/runtime/bitcoin-regtest/regtest/.cookie"
+export BITCOIN_DEPOSIT_COLLECTOR_ENABLED=true
+export BITCOIN_WITHDRAWAL_ENABLED=true
+export BITCOIN_WALLET_CHECK_ENABLED=true
+./dev/start.sh
+```
+
+이 환경변수는 해당 터미널에서 시작하는 앱에 적용됩니다. 이미 실행 중인 앱에 나중에 입력해도 설정이 바뀌지 않습니다. start.sh는 필요한 로컬 네트워크·SYSTEM·청산·비용 계정을 준비합니다.
+
+| 옵션 | 켰을 때 |
+|---|---|
+| BITCOIN_REGTEST_ENABLED | 로컬 노드 연결·주소 발급 |
+| BITCOIN_DEPOSIT_COLLECTOR_ENABLED | 입금을 관찰하고 확인 후 반영 |
+| BITCOIN_WITHDRAWAL_ENABLED | 승인된 출금의 서명·전파·확인 |
+| BITCOIN_WALLET_CHECK_ENABLED | 정기 지갑 대사·이력 |
+
+`https://localhost:18443/trade/bitcoin`에서 연결 상태와 입금 주소를 확인합니다. `/trade/transfers`에서 입출금 내역을 봅니다. 관리자 지갑 점검은 `/admin/reconciliation/bitcoin-wallet`입니다.
+
+**노드와 주소가 생겼다고 잔고가 자동 충전되지는 않습니다.** regtest는 스스로 블록을 만들어 진행하는 실험용 체인입니다. 입출금 실습과 확인 횟수는 [입금 수집](../bitcoin-deposit-collection-guide.md), [출금](../bitcoin-withdrawal-guide.md)을 따릅니다. 검증 도구는 실제 regtest 거래·블록·일부 로컬 데이터를 만들므로 설치 확인과 구분합니다.
+
+시작 자금 근거가 없으면 `BASELINE_REQUIRED`는 정상 표시입니다. 금액을 맞춰 없애려고 입력하지 않습니다. 근거가 있을 때 [시작 자금 입력 안내](../bitcoin-opening-guide.md)에 따라 기록합니다. 화면 저장값이 있으면 환경변수 기준액보다 우선하며 다음 점검부터 적용됩니다.
+
+한 노드 지갑과 한 Titan DB를 짝으로 유지합니다. 같은 지갑에서 다른 앱·수동 출금을 동시에 하지 않습니다. 여기까지 해도 운영 BTC 연결이나 운영 수탁 보안 완성을 뜻하지 않습니다.
+
+## 9. Redis·Kafka·Rust 등은 언제 설치하나요?
+
+현재 이 브랜치는 성능·고가용성 계획 단계입니다. Redis·Kafka의 Compose 서비스나 Rust 모듈·Disruptor 의존성은 아직 없습니다. 기본 실행 때문에 설치할 필요가 없습니다. 도입 단계에서 버전·자원·포트·데이터 보존·시작·종료를 이 문서에 추가합니다. [현재 진행표](../performance-ha/progress.md)
+
+SQLite는 Python 로컬 수신기에서 사용하는 저장소이며 별도 DB 서버를 켜지 않습니다. Node는 선택 실습 도구이고 프론트 실행용 npm 서버는 없습니다. Flyway는 앱 시작 과정의 DB 변경 도구이며 별도 서버가 아닙니다.

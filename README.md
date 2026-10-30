@@ -1,5 +1,7 @@
 # Titan Exchange 문서
 
+개발 환경을 준비하려면 [IntelliJ 기준 설치·실행 전체 안내](development/environment/README.md)부터 시작하세요. [한 파일 교육 텍스트](learning/local-development-environment.txt)도 제공합니다.
+
 새 교육자료: [거래소·Rust·고성능 엔진을 쉽게 배우는 8개 장](learning/handbook/README.md) · [전체 텍스트본](learning/handbook/handbook.txt).
 
 **새 작업: 더 빨리 처리하고, 고장 나도 이어서 처리하기**

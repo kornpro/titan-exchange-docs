@@ -1,0 +1,104 @@
+# 2. IntelliJ 설정과 디버깅
+
+이 장의 기본 실행은 IntelliJ 하단 터미널을 사용합니다. 먼저 프로젝트 설정을 맞추고, 기본 통합 환경을 성공시킨 후 디버깅을 붙입니다. [전체 목차](README.md)
+
+## 1. 기존 프로젝트 열기
+
+IntelliJ의 Open에서 `titanproject` 폴더를 선택합니다. New Project로 새 Spring 프로젝트를 만들지 않습니다. 문서 폴더나 `src`만 열지도 않습니다. 신뢰 여부는 본인이 복제한 저장소인지 확인한 뒤 선택합니다.
+
+Gradle 프로젝트로 인식하면 가져오기·의존성 다운로드·색인이 끝날 때까지 기다립니다. Gradle 도구 창이 없다면 `build.gradle`에서 Gradle 프로젝트 연결을 선택합니다. 처음 빨간 표시가 많이 보여도 다운로드가 끝나기 전에 코드를 수정하지 않습니다.
+
+## 2. Java 설정은 세 군데를 맞춘다
+
+| 위치 | 설정 | 의미 |
+|---|---|---|
+| File → Project Structure → Project | Project SDK: JDK 25 | IDE가 코드에 적용하는 Java |
+| Settings → Build, Execution, Deployment → Gradle | Gradle JVM: JDK 25 | 빌드 도구를 실행하는 Java |
+| Terminal의 `java -version` | 25 계열 | 시작 스크립트가 사용하는 Java |
+
+설정 검색창에서 `Gradle` 또는 `SDK`로 찾아도 됩니다. 버전에 따라 Gradle 메뉴가 Build Tools 아래에 있을 수 있습니다. SDK가 없으면 Add SDK → JDK에서 `/usr/libexec/java_home -v 25`로 확인한 폴더를 선택합니다. Language level은 SDK 기본값을 사용하고 preview를 임의로 켜지 않습니다.
+
+Gradle 배포는 **Wrapper / gradle-wrapper.properties**를 사용합니다. Build and run using과 Run tests using 항목이 보이면 Gradle로 맞춥니다. `GRADLE_HOME`을 별도 설치 경로로 지정할 필요는 없습니다. [JetBrains Gradle 설정](https://www.jetbrains.com/help/idea/gradle-settings.html), [Gradle JVM 선택](https://www.jetbrains.com/help/idea/gradle-jvm-selection.html)
+
+설정 후 Gradle 창의 Reload/Sync를 누릅니다. IntelliJ를 Finder에서 실행하면 터미널 환경변수를 그대로 물려받지 않을 수 있으므로 SDK와 Gradle JVM은 직접 지정합니다.
+
+## 3. IDE에서 빌드·기본 실행 확인
+
+하단 Terminal에서 프로젝트 루트인지 확인하고 실행합니다.
+
+```sh
+pwd
+java -version
+./gradlew bootJar
+```
+
+단위 테스트만 확인하려면 `./gradlew test`입니다. 일반 test는 DB 태그를 제외합니다. `databaseTest`는 전용 테스트 DB가 필요한 별도 작업입니다. 데모 DB를 테스트 DB로 지정하면 안 됩니다.
+
+이제 [서비스 실행](03-services.md)의 `./dev/start.sh`를 사용합니다. `TitanExchangeApplication`의 초록 실행 버튼만 바로 누르면 인증서·환경변수·초기 데이터가 준비되지 않아 통합 화면이 뜨지 않을 수 있습니다. main 클래스가 고장 났다는 뜻이 아닙니다.
+
+## 4. 설치할 플러그인이 있나요?
+
+Java·Gradle·Git 기능을 먼저 사용합니다. MyBatis XML은 저장소에 있으며 별도 MyBatis 플러그인이 실행 필수 조건은 아닙니다. 이 프로젝트는 Lombok을 의존성으로 사용하지 않으므로 Lombok 플러그인을 설치해야 한다고 안내하지 않습니다. Spring 전용 보조 기능은 편의 기능이며 아래 원격 JVM 디버깅에는 필요하지 않습니다.
+
+## 5. DB를 IDE에서 보고 싶다면
+
+통합 환경이 실행된 상태에서 Database 도구를 사용할 수 있으면 PostgreSQL 연결을 추가합니다. 해당 기능이 제공되지 않으면 아래 컨테이너 SQL 확인으로 충분합니다.
+
+| 항목 | 값 |
+|---|---|
+| Host / Port | `127.0.0.1` / `55439` |
+| Database / User | `titan_demo` / `titan_demo` |
+| Password | 로컬 `dev/runtime/access.json`의 `database` 값 |
+| Schema | `exchange` |
+
+접속 검사를 하고 다음 읽기 전용 SQL로 위치를 확인합니다.
+
+```sql
+SELECT current_database(), current_user;
+```
+
+또는 프로젝트 터미널에서 실행합니다.
+
+```sh
+./dev/services.sh exec -T postgres psql -U titan_demo -d titan_demo -c 'SELECT current_database(), current_user;'
+```
+
+처음에는 조회만 합니다. 잔고나 주문 상태를 SQL로 직접 고치면 원장·메모리 주문장과 어긋납니다. DB 비밀번호가 포함된 공유 실행 설정을 Git에 저장하지 않습니다.
+
+## 6. 중단점 디버깅 — 같은 로컬 앱에 IntelliJ 연결
+
+‘Remote JVM Debug’의 remote는 디버거와 앱이 별도 프로세스라는 뜻입니다. 이 안내에서는 모두 같은 Mac에서 실행합니다. `JAVA_TOOL_OPTIONS`에 디버그 옵션을 전역으로 넣으면 Gradle과 초기화용 JVM까지 같은 포트를 잡을 수 있으므로 사용하지 않습니다.
+
+먼저 `./dev/start.sh`로 기본 실행을 한 번 성공시킨 뒤 그 창에서 Ctrl+C를 눌러 앱·수신기를 끕니다. **DB와 Keycloak은 켜 둡니다.** 아래는 Bitcoin 옵션을 켜지 않은 기본 거래 환경을 위한 절차입니다. 기존 Bitcoin 작업용 export가 없는 새 터미널을 사용합니다. Bitcoin 디버깅은 관련 계정·작업자 설정까지 추가로 유지해야 합니다.
+
+터미널 A: 수신기를 별도로 시작합니다.
+
+```sh
+cd "$HOME/IdeaProjects/titanproject"
+python3 dev/receiver.py >>dev/runtime/receiver.log 2>&1
+```
+
+터미널 B: 기본 앱을 디버그 포트와 함께 켭니다.
+
+```sh
+cd "$HOME/IdeaProjects/titanproject"
+export JAVA_HOME="$(/usr/libexec/java_home -v 25)"
+./gradlew bootJar
+source dev/runtime/app.env
+"$JAVA_HOME/bin/java" \
+  -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:5005 \
+  "-Djavax.net.ssl.trustStore=$PWD/dev/runtime/certs/trust.p12" \
+  -Djavax.net.ssl.trustStorePassword=local-demo-only \
+  -jar build/libs/titan-exchange-0.1.0-SNAPSHOT.jar \
+  >>dev/runtime/app.log 2>&1
+```
+
+`app.env`는 프로젝트가 생성한 로컬 환경변수 파일입니다. 내용에 비밀번호가 있으므로 출력해서 공유하지 않습니다. 이 방식은 준비된 DB를 사용하며 start.sh의 초기화·seed 과정을 다시 실행하지 않습니다. 개발 시작 스크립트가 기본으로 켜는 정기 대사도 여기서는 별도로 켜지 않습니다.
+
+IntelliJ에서 Run → Edit Configurations → + → **Remote JVM Debug**를 선택합니다. Attach 방식, Host `localhost`, Port `5005`, 프로젝트 소스 모듈을 지정하고 Debug를 누릅니다. 앱은 `suspend=n`이라 디버거를 기다리며 시작을 멈추지 않습니다. [JetBrains 공식 디버깅 안내](https://www.jetbrains.com/help/idea/tutorial-remote-debug.html)
+
+첫 중단점은 `customer/CustomerTradeController.java`의 `/trade` 처리 함수 안에 둡니다. 브라우저에서 `https://localhost:18443/trade`를 열면 해당 요청에서 멈추는지 봅니다. Step Over는 현재 줄 실행, Step Into는 호출 함수 안으로 이동, Resume은 계속 실행입니다. 단축키는 OS·키맵별로 다르므로 버튼 이름부터 익힙니다.
+
+중단점에서 멈춰 있는 동안 요청 timeout이나 작업 지연이 발생할 수 있습니다. 거래 엔진이나 전체 스레드를 오래 정지한 상태를 성능 결과로 해석하지 않습니다. 코드 변경 후에는 디버그 앱을 종료하고 다시 빌드·실행하는 방식이 가장 명확합니다.
+
+종료는 IDE 연결 해제만으로 끝나지 않습니다. 터미널 B와 A에서 각각 Ctrl+C를 누릅니다. 일반 모드로 돌아가려면 `./dev/start.sh`를 다시 실행합니다. 5005는 localhost에만 열고 외부에 공개하지 않습니다. 이번 문서 작성에서는 이 IDE 연결 절차를 새로 실연하지 않았습니다.

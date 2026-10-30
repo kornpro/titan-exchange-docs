@@ -1,5 +1,7 @@
 # 더 빨리 처리하고, 고장 나도 이어서 처리하기
 
+기능 개발 전 환경 준비는 [IntelliJ 설치·실행 안내](../environment/README.md)를 따릅니다. Redis·Kafka·Rust는 아직 기본 설치 대상이 아닙니다.
+
 기술의 배경부터 배우려면 [8개 장의 교육서](../../learning/handbook/README.md)를 읽으세요. Rust·매칭·지갑·GC·Atomic/Disruptor·복구·VASP를 숫자와 장애 사례로 설명합니다.
 
 이 문서는 Titan의 다음 개발을 설명합니다. 어려운 기술 이름을 먼저 외울 필요는 없습니다.

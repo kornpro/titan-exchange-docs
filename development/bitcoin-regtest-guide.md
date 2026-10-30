@@ -1,6 +1,6 @@
-> 후속 구현: [regtest 입금 수집·원장 반영](bitcoin-deposit-collection-guide.md)을 추가했습니다. 아래의 ‘아직 구현하지 않음’은 주소 발급 단계 당시의 범위입니다. 입금 자동 반영은 별도 옵션이며 실제 출금은 여전히 후속입니다.
-
 # Bitcoin Core regtest 연결과 고객 입금 주소
+
+설치의 전체 순서는 [IntelliJ 기준 환경 안내](environment/README.md), 옵션을 함께 켜는 방법은 [서비스 안내](environment/03-services.md)를 따릅니다.
 
 ## 구현 범위
 
@@ -8,7 +8,7 @@
 
 자산은 `RBTC`, 네트워크는 `BITCOIN_REGTEST`입니다. 실제 BTC와 혼동하지 않도록 별도 코드로 저장합니다. 메인넷·testnet 연결은 거절하며 RPC는 명시적인 포트를 가진 `http://127.0.0.1/...`의 wallet 경로로만 연결합니다. 개인키와 지갑 파일은 Bitcoin Core 전용 데이터 디렉터리에 두고 앱이나 Git에 복사하지 않습니다.
 
-이번 구현은 **노드 연결·주소 발급·주소 재조회**입니다. 테스트 노드에 테스트 코인을 전송해 수신까지 확인하지만, 이 입금을 거래소 잔고로 자동 반영하는 수집 작업자와 실제 출금 서명·전파는 아직 구현하지 않았습니다. 기존 SIM 입출금은 그대로 유지됩니다. 지갑의 수신과 거래소 내부 원장의 입금 확정은 별도 업무입니다.
+이 문서는 **노드 연결·주소 발급·주소 재조회**를 상세히 설명합니다. 현재는 [입금 자동 반영](bitcoin-deposit-collection-guide.md), [출금 서명 보관·전파·정산](bitcoin-withdrawal-guide.md), [정기 지갑 점검](bitcoin-wallet-schedule-guide.md), [시작 자금 입력](bitcoin-opening-guide.md)도 구현되어 있으며 각각 활성화 옵션이 있습니다. 기존 SIM 입출금과 실제 regtest 흐름을 구분합니다.
 
 ## 파일별 책임
 
@@ -72,11 +72,11 @@ export BITCOIN_RPC_COOKIE_FILE="$PWD/dev/runtime/bitcoin-regtest/regtest/.cookie
 
 종료는 `python3 dev/bitcoin_regtest.py stop`입니다. 데이터·지갑 파일은 보존합니다. `dev/runtime` 전체는 Git에서 제외됩니다.
 
-## 검증과 다음 단계
+## 주소 발급 검증과 연결 문서
 
 `python3 dev/bitcoin_smoke.py`는 별도 PostgreSQL 컨테이너를 만들고 실제 노드와 연결해 주소 발급, DB 롤백 뒤 재조회, 동시 요청, 고객 간 주소 분리, 비활성 주소 차단을 확인합니다. regtest에서 블록을 채굴하고 발급 주소로 0.125 RBTC를 전송하여 노드의 수신량 증가도 확인합니다. 격리 DB는 종료 후 삭제하며 노드 지갑과 테스트 블록은 보존합니다.
 
-다음 단계는 네트워크를 명시한 입금 관찰 명령, txid·vout 기준 중복 방지, 확인 횟수·체인 재구성 처리, 원장 반영입니다. 출금에는 전송 전 서명 트랜잭션 보관, 같은 raw transaction 재전파, 수수료·UTXO 관리가 필요합니다. 단순 sendtoaddress 호출을 기존 WalletGateway.send에 연결하면 응답 유실 시 중복 출금 위험이 있으므로 이번에 그렇게 연결하지 않았습니다.
+입금 관찰·중복 방지·확인·원장 반영과 출금 서명 보관·재전파는 위 연결 문서에서 설명합니다. 운영 자산 연결, 운영 키 보관, 확정 후 체인 재구성의 완전한 대응은 별도 과제입니다.
 
 공식 참고: [Bitcoin Core RPC](https://bitcoincore.org/en/doc/30.0.0/rpc/), [getnewaddress](https://bitcoincore.org/en/doc/30.0.0/rpc/wallet/getnewaddress/), [getaddressesbylabel](https://bitcoincore.org/en/doc/30.0.0/rpc/wallet/getaddressesbylabel/), [30.2 공식 배포](https://bitcoincore.org/bin/bitcoin-core-30.2/).
 
@@ -91,4 +91,4 @@ export BITCOIN_RPC_COOKIE_FILE="$PWD/dev/runtime/bitcoin-regtest/regtest/.cookie
 
 실제 브라우저의 화면 배치 검토는 수행하지 않았으며 HTTP로 렌더링과 동작을 확인했습니다. 운영 메인넷, 실제 자금, 자동 원장 반영·출금은 이 결과의 검증 범위가 아닙니다.
 
-후속 구현: [실제 regtest 출금 서명 보관·전파·정산](bitcoin-withdrawal-guide.md)을 연결했습니다. 기존의 출금 미구현 설명은 이전 단계의 범위입니다.
+현재 출금 기능: [regtest 출금 서명 보관·전파·정산](bitcoin-withdrawal-guide.md).

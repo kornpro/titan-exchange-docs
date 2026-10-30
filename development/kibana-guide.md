@@ -1,5 +1,7 @@
 # 로컬 Kibana로 거래 흐름 확인하기
 
+새 컴퓨터의 Java·IntelliJ·Docker 설치부터는 [개발 환경 전체 안내](environment/README.md)를 따릅니다.
+
 Kibana는 우선 **이 컴퓨터에서만** 실행합니다. 기존 운영 Kibana에 연결하거나 운영 로그를 가져오지 않습니다. 검색 대상은 Titan 개발 앱이 남긴 로그입니다.
 
 ## 1. 무엇이 연결되나요?
