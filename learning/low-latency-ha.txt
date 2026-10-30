@@ -319,3 +319,6 @@ DB를 나누면 쉬워지는 일도 있지만 서로 다른 DB의 돈을 맞추�
 
 자세한 설계는 development/performance-ha/scale-design.md에 있습니다.
 이 자료의 내용은 계획과 설계 초안이며, 새 확장 기능 구현은 아직 시작하지 않았습니다.
+
+상세 교육자료 추가 (2026-10-30)
+Rust·매칭·지갑·GC·동시성·복구·VASP는 handbook/README.md와 handbook/handbook.txt에 별도 정리했습니다. 구현 상태는 development/performance-ha/progress.md를 따릅니다.

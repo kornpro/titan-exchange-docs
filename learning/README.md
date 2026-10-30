@@ -1,5 +1,7 @@
 # 처음부터 배우는 거래소 백엔드 개발
 
+[거래소·Rust·고성능 엔진 교육서](handbook/README.md)를 추가했습니다. Rust부터 VASP, 매칭·지갑·GC·동시성·복구까지 8개 장과 [전체 텍스트본](handbook/handbook.txt)으로 읽을 수 있습니다.
+
 초저지연·고가용성은 [별도 쉬운 교육 텍스트](low-latency-ha.txt)로 시작합니다. Redis는 공용 전광판, Kafka는 결과 전달 기록, Snapshot은 중간 저장이라는 예시부터 설명합니다. [실제 진행표](../development/performance-ha/progress.md)로 계획과 구현 여부를 구분합니다.
 
 

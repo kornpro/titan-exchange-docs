@@ -1,5 +1,7 @@
 # Titan Exchange 문서
 
+새 교육자료: [거래소·Rust·고성능 엔진을 쉽게 배우는 8개 장](learning/handbook/README.md) · [전체 텍스트본](learning/handbook/handbook.txt).
+
 **새 작업: 더 빨리 처리하고, 고장 나도 이어서 처리하기**
 
 소스와 문서를 `codex/low-latency-ha` 브랜치로 분리했습니다. [쉬운 첫 안내와 전체 계획](development/performance-ha/README.md), [주문 흐름 그림](development/performance-ha/architecture.md), [초보자 교육 텍스트](learning/low-latency-ha.txt), [현재 진행표](development/performance-ha/progress.md)를 순서대로 읽으세요. 현재는 계획 준비 단계이며 Redis·Kafka 등은 아직 구현 전입니다. 기능 개발마다 이 자료들을 함께 갱신합니다. [공고 요구사항 대응표](development/performance-ha/requirements-map.md)에 대규모 시스템 설계를 포함한 기술·업무 주제를 개발·비교 실습·교육으로 배치했습니다.

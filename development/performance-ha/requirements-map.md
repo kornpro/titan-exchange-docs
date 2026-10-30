@@ -53,3 +53,18 @@ Redis·Kafka는 공고에 직접 명시된 필수 기술이 아니라 이 프로
 ## 개발할 때 함께 갱신할 것
 
 이 표의 항목을 구현할 때 관련 단계와 완료 근거 링크를 추가합니다. 계획이 바뀌어도 요구사항이 사라지지 않도록 대체 위치와 이유를 적습니다. 교육자료는 [쉬운 텍스트](../../learning/low-latency-ha.txt)에 누적하고, 구현 상태는 [진행표](progress.md)에 기록합니다.
+
+## 상세 교육서 연결 (2026-10-30)
+
+| 요구 주제 | 쉬운 설명 | 실습·구현 상태 |
+|---|---|---|
+| Rust·Java 연동 | [소유권부터 FFM까지](../../learning/handbook/01-rust.md) | 교육 작성, 비교 모듈 미구현 |
+| Core Matching Engine·금융 업무 | [주문·예약·체결·결제](../../learning/handbook/02-matching.md) | 기존 현물 코드 연결, 증권 전체 구현 아님 |
+| 네트워크·지갑·온체인 | [주소·UTXO·입출금](../../learning/handbook/03-blockchain-wallet.md) | 기존 regtest 연결, 운영 자산 미연동 |
+| GC·Zero-allocation | [할당과 측정](../../learning/handbook/04-gc-allocation.md) | 교육 작성, 새 측정 미실행 |
+| Atomic·Lock-Free·Disruptor | [동시성 원리](../../learning/handbook/05-concurrency.md) | 교육 작성, 큐 대체 미구현 |
+| Sequencing·Journaling·Snapshot | [상태와 복구](../../learning/handbook/06-recovery.md) | DB 복구와 향후 저널 설계 구분 |
+| VASP·규제·보안 | [한국 규제 업무](../../learning/handbook/07-vasp.md) | 공식 출처·시행 확인 한계 표시, 운영 통제 미완성 |
+| 대규모 설계와 장애 설명 | [연결 사례](../../learning/handbook/08-connected-examples.md) | 숫자는 설계 예시, 성능 결과 아님 |
+
+개발 때 해당 장의 현재/계획과 코드 진입점을 갱신하고 `learning/handbook/export_text.py`로 텍스트본도 함께 갱신합니다.
