@@ -1,5 +1,8 @@
 # 개발 순서와 현재 위치
 
+2026-10-30 새 개발 작업은 `codex/low-latency-ha`에서 진행합니다. **초저지연·고가용성의 현재 계획과 상태는 [새 안내](performance-ha/README.md)와 [진행표](performance-ha/progress.md)**를 따릅니다. 아래 v1 단계별 기록은 기존 기능의 이력으로 유지합니다.
+
+
 시작 자금 기록 기능을 추가했습니다. [버튼 사용법](bitcoin-opening-guide.md), [쉬운 전체 설명](../learning/start-here.txt), 학습 텍스트 79번을 함께 갱신했습니다. 현재 지갑의 금액을 임의로 추정해 설정하지는 않습니다.
 
 
