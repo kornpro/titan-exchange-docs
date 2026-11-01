@@ -60,7 +60,23 @@ Redis는 단일 선택 서비스이며 HA나 운영 보안 구성이 아닙니�
 
 앱 JSON 파일 → Filebeat → **Logstash** → Elasticsearch → Kibana입니다. Logstash는 필수 경로이며 원본 문서 ID·UUID·순번을 보존합니다. 로컬 PQ와 DLQ는 별도 volume에 저장합니다. 단일 Logstash의 디스크 큐는 복제된 고가용성 저장소가 아닙니다. [구성·장애 범위](../logstash-guide.md)
 
-## B. 2~3단계: 거래와 조회·알림의 일을 나누기
+## B. 현재 Kafka 결과 전달과 후속 조회·알림 분리
+
+2026-11-01 현재 구현은 `OrderTransactionService.saveResult` → Kafka 대기 행 → 단일 파티션 발행 → 수신 DB 보관입니다. HTTP 알림은 기존 작업자를 유지합니다. 아래 그림의 Redis 이벤트 갱신·Kafka 알림·검색 작업자는 후속입니다. [구현 범위와 실패 처리](kafka-order-results.md)
+
+```mermaid
+flowchart LR
+    T[거래 트랜잭션] --> Q[Kafka 전달 대기]
+    Q --> P[순번대로 한 건 발행]
+    P --> K[Kafka 커밋]
+    K --> I[중복 확인과 결과 보관 DB 커밋]
+    I --> O[offset 확정]
+    K --> D[DB 발송 완료 기록]
+```
+
+DB 완료 기록이 유실되면 Kafka에 재전송될 수 있습니다. 수신 DB가 eventId 중복을 확인하며 금융 원장은 다시 반영하지 않습니다.
+
+### 후속 목표 구조
 
 ```mermaid
 flowchart TD

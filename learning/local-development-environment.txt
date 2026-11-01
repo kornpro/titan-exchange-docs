@@ -34,7 +34,8 @@ README.md
 | 로컬 블록체인 | Bitcoin Core 30.2 | 공식 ARM64 배포본 + 전용 실행 도구 |
 | 선택 도구 | Node.js | 화면 JavaScript 확인 명령을 쓸 때만 |
 | 선택 시세 캐시 | Redis 8.2.3 | Docker Compose redis 프로필, localhost:16379, 앱 옵션으로 활성화 |
-| 후속 계획 | Kafka, Rust, Disruptor | 현재 설치·적용 전, 기본 실행에 필요 없음 |
+| 선택 결과 전달 | Kafka 4.1.1 | Docker Compose kafka 프로필, localhost:19092, KRaft 단일 노드 |
+| 후속 계획 | Rust, Disruptor | 현재 설치·적용 전, 기본 실행에 필요 없음 |
 
 Spring Boot나 MyBatis 설치 파일을 찾아 더블클릭하지 않습니다. PostgreSQL을 Mac에 직접 설치할 필요도 없습니다. 프로젝트에 맞는 서버 이미지를 Docker가 실행합니다. Tomcat도 별도 설치하지 않습니다. 내장 웹 서버가 Java 앱과 함께 실행됩니다.
 
@@ -491,9 +492,51 @@ IntelliJ 실행이면 Run Configuration의 환경변수에 같은 세 값을 넣
 ./dev/services.sh stop redis
 
 
-이는 로그용 Elasticsearch나 개발 PostgreSQL을 삭제하지 않습니다. Redis를 켜지 않으면 기존 실행 절차는 그대로입니다. Kafka·Rust·Disruptor는 아직 후속입니다. 현재 진행표 (../performance-ha/progress.md)
+이는 로그용 Elasticsearch나 개발 PostgreSQL을 삭제하지 않습니다. Redis를 켜지 않으면 기존 실행 절차는 그대로입니다. Kafka는 아래 선택 실행 절차로 추가했습니다. Rust·Disruptor는 아직 후속입니다. 현재 진행표 (../performance-ha/progress.md)
 
 SQLite는 Python 로컬 수신기에서 사용하는 저장소이며 별도 DB 서버를 켜지 않습니다. Node는 선택 실습 도구이고 프론트 실행용 npm 서버는 없습니다. Flyway는 앱 시작 과정의 DB 변경 도구이며 별도 서버가 아닙니다.
+
+10. Kafka 거래 결과 전달 켜기
+
+Kafka는 이미 끝난 거래의 소식을 보관하고 다음 작업자에게 전달합니다. 새 주문의 잔고 판단을 Kafka로 옮긴 것이 아닙니다. 현재 수신기는 결과 보관까지 담당합니다. 쉬운 업무 설명 (../performance-ha/kafka-order-results.md)
+
+기존 Docker Desktop으로 실행합니다. 별도 Java 서버 설치나 ZooKeeper 설치는 필요하지 않습니다. 고정 이미지 `mirror.gcr.io/apache/kafka:4.1.1`을 사용합니다. 공개 미러에서 이미지를 받고, Spring Boot 기준 Kafka 클라이언트 4.2.1은 Gradle이 받습니다.
+
+소스 저장소에서 개발 환경 준비가 끝난 뒤 실행합니다.
+
+
+./dev/kafka/start.sh
+
+
+이 스크립트는 브로커 준비를 기다리고 기본 topic을 파티션 1개·복제 1개로 만듭니다. topic 보관 설정은 7일·256MiB이며 정확한 디스크 상한은 아닙니다. 이미 있는 topic 설정을 강제로 덮어쓰지 않습니다. 서비스 포트는 localhost `19092`, 컨테이너 메모리 1GiB, JVM 힙 최대 512MiB입니다. 데이터는 `demo-kafka` named volume에 남습니다.
+
+앱 실행 환경에 설정합니다. 이미 앱이 켜져 있으면 원래 터미널에서 정상 종료한 뒤 새 버전으로 시작합니다.
+
+
+export KAFKA_ENABLED=true
+export KAFKA_BOOTSTRAP_SERVERS=127.0.0.1:19092
+./dev/start.sh
+
+
+IntelliJ는 Gradle 프로젝트 새로고침 후 같은 값을 Run Configuration의 환경변수에 넣습니다. `KAFKA_ENABLED=false`가 기본입니다. false 동안의 과거 거래는 자동 전송되지 않습니다. 할 일만 쌓고 작업자를 잠시 켜지 않으려면 `KAFKA_ENABLED=true`, `KAFKA_WORKER_ENABLED=false`를 사용합니다.
+
+고객 주문을 실행하고 읽기 전용 점검을 실행합니다.
+
+
+./dev/services.sh exec -T postgres psql -U titan_demo -d titan_demo < db/operations/kafka_status.sql
+
+
+`pending`은 아직 Kafka 발송 완료를 기록하지 못한 건수입니다. `last_received_sequence`는 수신 DB가 반영한 마지막 금융 순번입니다. 둘이 즉시 같은 숫자가 되어야 한다는 뜻은 아닙니다. 발송과 수신은 다른 작업입니다. Kafka 전용 관리자 화면은 아직 없습니다.
+
+Kafka만 정지하려면 다음을 실행합니다.
+
+
+./dev/services.sh stop kafka
+
+
+앱은 주문을 확정하면서 Kafka 할 일을 쌓을 수 있으므로 장기간 정지할 때는 DB 용량도 점검합니다. 앱에서 Kafka 옵션을 끄면 새 할 일을 만들지 않습니다. 이미 쌓인 행은 삭제되지 않습니다. 볼륨을 지우면 메시지·offset이 사라질 수 있으므로 단순 정지에 볼륨 삭제 명령을 쓰지 않습니다.
+
+한 대의 인증 없는 로컬 구성입니다. 외부 네트워크에 포트를 열지 않습니다. 클러스터 복제·TLS·운영 권한·보관 기간을 넘긴 복구는 별도 운영 설계입니다.
 
 
 ========================================================================

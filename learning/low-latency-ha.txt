@@ -1,7 +1,7 @@
 더 빨리, 고장 나도 이어서 — 처음 읽는 교육자료
 
 이 자료는 앞으로 만들 기능을 설명합니다.
-2026-10-30 현재 Redis·Kafka와 새 엔진은 아직 구현 전입니다.
+2026-11-01 현재 구간별 시간 측정, 선택형 Redis 공개 시세, Kafka 확정 결과 전달·수신 보관을 구현했습니다. 새 엔진과 HA는 후속입니다. 최신 구현은 26~28절과 진행표를 함께 읽으세요.
 현재 상태는 development/performance-ha/progress.md에서 확인합니다.
 
 1. 왜 다음 개발을 하나요?
@@ -318,7 +318,7 @@ DB를 나누면 쉬워지는 일도 있지만 서로 다른 DB의 돈을 맞추�
 한 컴퓨터에서 성공한 실습을 전체 시스템의 모든 장애에 대한 보장으로 쓰지 않습니다.
 
 자세한 설계는 development/performance-ha/scale-design.md에 있습니다.
-이 자료의 내용은 계획과 설계 초안이며, 새 확장 기능 구현은 아직 시작하지 않았습니다.
+이 절의 대규모 확장 내용은 설계 초안입니다. 현재 구현한 조회 한도·Kafka 전달 경계는 27~28절에 구분하며 다중 서버의 대규모 확장 완료를 뜻하지 않습니다.
 
 상세 교육자료 추가 (2026-10-30)
 Rust·매칭·지갑·GC·동시성·복구·VASP는 handbook/README.md와 handbook/handbook.txt에 별도 정리했습니다. 구현 상태는 development/performance-ha/progress.md를 따릅니다.
@@ -382,3 +382,41 @@ Redis가 꺼졌을 때 모든 고객을 DB로 보내면 DB도 쓰러질 수 있�
 → RedisMarketSnapshotStore → market-snapshot.lua.
 쉬운 상세 설명과 실행 방법은 development/performance-ha/redis-market-cache.md 입니다.
 이번에는 공유 조회 기능을 만들었습니다. Redis가 무조건 더 빠르거나 고가용성이 완성됐다는 뜻은 아닙니다.
+
+
+28. Kafka에는 끝난 거래의 소식을 보냅니다 (2026-11-01)
+
+고객이 100원에 코인 1개를 샀습니다. 돈 기록은 DB에 먼저 확정합니다.
+같은 DB 저장 안에 '이 결과를 Kafka에도 보낼 것'이라는 할 일을 적습니다.
+Kafka가 꺼졌다고 이미 확정된 돈 기록을 되돌리지는 않습니다.
+
+기존 HTTP 알림과 Kafka 완료 표시는 별개입니다. 우편과 택배를 둘 다 보내는 것처럼 생각하세요.
+우편이 도착했다고 택배까지 도착한 것은 아닙니다.
+Kafka 발행자는 아직 안 보낸 것 중 가장 낮은 순번을 한 건씩 보냅니다.
+맨 앞에서 실패하면 뒤의 소식을 먼저 보내지 않습니다.
+
+Kafka는 받았는데 DB 완료 표시를 못 남겼다면 같은 소식을 다시 보냅니다.
+그래서 받는 쪽은 eventId라는 소식 번호를 확인합니다.
+같은 소식이면 두 번 돈을 바꾸는 대신 이미 받았다고 확인만 합니다.
+이번 받는 쪽은 주문 결과를 보관할 뿐 금융 원장을 다시 정산하지 않습니다.
+
+책의 10쪽을 읽고 '다음은 11쪽'이라고 꽂는 책갈피가 offset입니다.
+받은 내용을 DB에 저장한 뒤에만 책갈피를 넘깁니다.
+책갈피부터 넘겼다가 저장에 실패하면 아직 못 한 일을 건너뛸 수 있습니다.
+반대로 저장 후 책갈피 변경이 실패하면 다시 읽지만 소식 번호로 중복을 막을 수 있습니다.
+
+같은 소식 번호인데 내용이 다르면 이상한 상황입니다. 조용히 통과시키지 않고 멈춥니다.
+잘못된 메시지도 무조건 버리고 다음으로 가지 않습니다. 순서가 필요한 업무이기 때문입니다.
+
+root_uuid는 원래 요청의 줄기입니다. 발행 시도와 수신 실행은 각각 새 uuid를 만듭니다.
+재전송의 eventId는 같지만 실행 uuid는 다릅니다. parent_uuid로 앞 실행을 찾습니다.
+Kibana에서 한 실행의 sequence를 정렬해 읽습니다. Kafka offset과 금융 순번은 별개입니다.
+
+실행: dev/kafka/start.sh → 앱 환경 KAFKA_ENABLED=true → dev/start.sh.
+기본은 꺼져 있습니다. 켠 뒤 생성한 해당 주문 결과부터 대상으로 삼습니다.
+수신 DB 보관까지 만들었고, Redis 시세를 이벤트로 갱신하는 작업은 다음입니다.
+한 대의 로컬 Kafka가 생긴 것이지, 고가용성 거래소가 완성된 것은 아닙니다.
+
+읽을 순서: OrderTransactionService.saveResult → KafkaOrderPublisher
+→ KafkaOrderReceiver → KafkaOrderInbox → KafkaOrderWorker.
+설치·테이블·실패 예시·검증은 development/performance-ha/kafka-order-results.md에 있습니다.
