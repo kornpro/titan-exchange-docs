@@ -27,7 +27,8 @@
 | 로그 서버 | Elasticsearch·Kibana·Filebeat·Logstash 9.5.5 | 별도 Docker 구성으로 실행 |
 | 로컬 블록체인 | Bitcoin Core 30.2 | 공식 ARM64 배포본 + 전용 실행 도구 |
 | 선택 도구 | Node.js | 화면 JavaScript 확인 명령을 쓸 때만 |
-| 후속 계획 | Redis, Kafka, Rust, Disruptor | 현재 설치·적용 전, 기본 실행에 필요 없음 |
+| 선택 시세 캐시 | Redis 8.2.3 | Docker Compose redis 프로필, localhost:16379, 앱 옵션으로 활성화 |
+| 후속 계획 | Kafka, Rust, Disruptor | 현재 설치·적용 전, 기본 실행에 필요 없음 |
 
 Spring Boot나 MyBatis 설치 파일을 찾아 더블클릭하지 않습니다. PostgreSQL을 Mac에 직접 설치할 필요도 없습니다. 프로젝트에 맞는 서버 이미지를 Docker가 실행합니다. Tomcat도 별도 설치하지 않습니다. 내장 웹 서버가 Java 앱과 함께 실행됩니다.
 

@@ -355,3 +355,30 @@ Kibana의 UUID는 한 주문을 따라가는 실마리입니다. 이번 지표�
 읽을 코드: TradingEngine → executeTransaction → OrderTransactionService의 matching.plan → TradingMetrics.
 검증 안내와 실제 수치는 development/performance-ha/latency-measurement.md 에 둡니다.
 이 결과를 대규모 시스템 성능이나 운영 고가용성 달성으로 해석하지 마세요.
+
+
+27. Redis는 돈 금고가 아니라 공개 시세 전광판입니다 (2026-11-01)
+
+앱 A와 앱 B가 있습니다. 고객 100명이 같은 가격을 물어봅니다.
+각 앱이 DB에 계속 물어보지 않고 같은 Redis 복사본을 읽도록 만들었습니다.
+고객의 실제 잔고와 체결 결정은 여전히 DB와 거래 엔진이 담당합니다.
+
+MARKET_REDIS_ENABLED=true이면 Redis 경로, false이면 기존 앱 내부 캐시입니다.
+Redis 경로는 관측한 지 1초가 되면 그 시세를 쓰지 않습니다.
+복사본을 읽었다고 관측 시간을 새로 찍으면 안 됩니다. 옛 뉴스를 오늘 뉴스라고 붙이는 것과 같습니다.
+
+A가 순번 10을 읽다가 늦었습니다. B가 순번 11을 먼저 게시했습니다.
+A는 10으로 덮어쓸 수 없습니다. Redis의 작은 비교 절차가 막습니다.
+내용이 만료돼도 가장 높은 순번 메모는 남깁니다. 이 메모를 watermark라고 부릅니다.
+하지만 Redis 전체가 재시작해 메모까지 없어지면 그 경계를 넘는 순번 보존은 보장하지 않습니다.
+DB에서 다시 읽어 채우며 고객 돈 기록은 없어지지 않습니다.
+
+Redis가 꺼졌을 때 모든 고객을 DB로 보내면 DB도 쓰러질 수 있습니다.
+그래서 앱 한 대에서 동시에 DB를 읽는 것은 2건, 1초 구간당 시작은 20건까지 허용합니다.
+넘으면 503으로 지금 조회가 어렵다고 답합니다. 실패한 조회도 한도에 포함합니다.
+앱이 10대면 동시 20건이 될 수 있습니다. 앱을 늘리면 DB 예산도 계산해야 합니다.
+
+읽을 순서: MarketSnapshotCache → RedisMarketSnapshotCache → MarketSnapshotService
+→ RedisMarketSnapshotStore → market-snapshot.lua.
+쉬운 상세 설명과 실행 방법은 development/performance-ha/redis-market-cache.md 입니다.
+이번에는 공유 조회 기능을 만들었습니다. Redis가 무조건 더 빠르거나 고가용성이 완성됐다는 뜻은 아닙니다.
