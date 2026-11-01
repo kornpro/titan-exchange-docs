@@ -62,7 +62,7 @@ Redis는 단일 선택 서비스이며 HA나 운영 보안 구성이 아닙니�
 
 ## B. 현재 Kafka 결과 전달과 후속 조회·알림 분리
 
-2026-11-01 현재 구현은 `OrderTransactionService.saveResult` → Kafka 대기 행 → 단일 파티션 발행 → 수신 DB 보관입니다. HTTP 알림은 기존 작업자를 유지합니다. 아래 그림의 Redis 이벤트 갱신·Kafka 알림·검색 작업자는 후속입니다. [구현 범위와 실패 처리](kafka-order-results.md)
+2026-11-01 현재 구현은 `OrderTransactionService.saveResult` → Kafka 대기 행 → 단일 파티션 발행 → 수신 DB 보관 → Redis 사용 시 현재 시세 게시 → offset 확정입니다. HTTP 알림은 기존 작업자를 유지합니다. Redis 갱신은 현재 수신 작업자에 연결했고, 별도 Kafka 알림·검색 작업자는 후속입니다. [구현 범위와 실패 처리](kafka-order-results.md)
 
 ```mermaid
 flowchart LR
@@ -70,7 +70,8 @@ flowchart LR
     Q --> P[순번대로 한 건 발행]
     P --> K[Kafka 커밋]
     K --> I[중복 확인과 결과 보관 DB 커밋]
-    I --> O[offset 확정]
+    I --> R[Redis 사용 시 현재 DB 시세 게시]
+    R --> O[offset 확정]
     K --> D[DB 발송 완료 기록]
 ```
 
