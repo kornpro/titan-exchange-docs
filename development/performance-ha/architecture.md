@@ -246,3 +246,6 @@ B~D의 구조는 확장 설계의 출발점입니다. 단일 엔진에서 분할
 
 
 2026-11-02: 관리자 `/admin/kafka` → AdminKafkaService → PostgreSQL 전달 대기/수신 checkpoint로 이어지는 읽기 전용 조회를 추가했습니다. Kafka·Redis에 직접 연결하지 않습니다. 수신 보관 순번을 Redis 반영 완료나 offset 커밋 완료로 표시하지 않습니다. [화면 설명](kafka-order-results.md#관리자-화면에서-어디가-밀렸는지-보기)
+
+
+2026-11-02 추가: 관리자 DB 조회가 종료된 뒤 KafkaConsumerProgress가 브로커 메타데이터와 그룹 offset을 읽습니다. 구독·poll·commit은 하지 않으며 앱당 5초 캐시, 조회 API 3초 예산을 사용합니다. DB 수신 checkpoint와 Kafka offset을 구분합니다. [설명](kafka-order-results.md#브로커에-직접-물어보는-소비-지연)

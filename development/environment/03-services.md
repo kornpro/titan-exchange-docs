@@ -245,3 +245,6 @@ Kafka만 정지하려면 다음을 실행합니다.
 
 
 Kafka와 Redis를 함께 사용할 때는 앱에 `KAFKA_ENABLED=true`, `MARKET_REDIS_ENABLED=true`를 함께 지정합니다. 이제 수신 작업자가 공개 시세까지 갱신한 뒤 처리 위치를 확정합니다. 같은 소비 그룹의 앱들은 같은 Redis 설정을 사용해야 합니다. Redis 장애 시 소비는 재시도하며 거래 확정은 별도로 진행됩니다. [상세 설명](../performance-ha/kafka-order-results.md#주문-결과로-전광판도-갱신하기)
+
+
+관리자 Kafka 화면의 offset 거리 주의 기준은 `KAFKA_LAG_WARNING_OFFSETS`로 지정합니다(기본 1000, 1 이상). IntelliJ 환경 변수 변경 후 앱을 재시작하세요. 화면 주의이며 외부 알림은 아닙니다. 앱당 5초 캐시를 사용합니다. [상태 해석](../performance-ha/kafka-order-results.md#브로커에-직접-물어보는-소비-지연)
