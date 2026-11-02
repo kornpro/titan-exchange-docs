@@ -248,3 +248,6 @@ Kafka와 Redis를 함께 사용할 때는 앱에 `KAFKA_ENABLED=true`, `MARKET_R
 
 
 관리자 Kafka 화면의 offset 거리 주의 기준은 `KAFKA_LAG_WARNING_OFFSETS`로 지정합니다(기본 1000, 1 이상). IntelliJ 환경 변수 변경 후 앱을 재시작하세요. 화면 주의이며 외부 알림은 아닙니다. 앱당 5초 캐시를 사용합니다. [상태 해석](../performance-ha/kafka-order-results.md#브로커에-직접-물어보는-소비-지연)
+
+
+Kafka 신규 주문 제한 기준은 `KAFKA_PENDING_ORDER_LIMIT`(기본 10000, 1~100000)입니다. `KAFKA_MONITOR_ENABLED=true`로 10초 간격 자동 로그 점검을 켭니다(기본 false). 둘 다 Kafka 활성 구성에서 사용하며 IntelliJ 환경 변수 변경 후 앱 재시작이 필요합니다. 취소·기존 요청 재조회는 제한하지 않습니다. [설명과 한계](../performance-ha/kafka-order-results.md#발송-대기가-꽉-차면-신규-주문을-잠시-쉬기)

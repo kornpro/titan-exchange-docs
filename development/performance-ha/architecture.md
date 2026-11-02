@@ -249,3 +249,6 @@ B~D의 구조는 확장 설계의 출발점입니다. 단일 엔진에서 분할
 
 
 2026-11-02 추가: 관리자 DB 조회가 종료된 뒤 KafkaConsumerProgress가 브로커 메타데이터와 그룹 offset을 읽습니다. 구독·poll·commit은 하지 않으며 앱당 5초 캐시, 조회 API 3초 예산을 사용합니다. DB 수신 checkpoint와 Kafka offset을 구분합니다. [설명](kafka-order-results.md#브로커에-직접-물어보는-소비-지연)
+
+
+2026-11-02 추가: 신규 주문의 엔진 DB 잠금 → 기존 요청 재조회 → KafkaBacklog 한도 확인 → 명령 생성 순서입니다. Kafka 네트워크를 주문 경로에서 호출하지 않습니다. 취소는 제한 대상이 아닙니다. 별도 KafkaHealthMonitor는 10초마다 DB/브로커를 확인해 로그를 남깁니다. [동작 안내](kafka-order-results.md#발송-대기가-꽉-차면-신규-주문을-잠시-쉬기)
