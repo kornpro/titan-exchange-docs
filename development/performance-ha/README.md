@@ -60,3 +60,5 @@
 추가 실습: [로그의 불필요한 순번 할당 줄이기](logging-allocation.md).
 
 5단계 첫 구현: [주문 상태 Snapshot·Journal 재생 비교](order-replay.md).
+
+5단계 추가: [기록을 보존하며 Snapshot 기준점 교체](snapshot-rotation.md).
