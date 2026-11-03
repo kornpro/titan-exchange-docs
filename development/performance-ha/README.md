@@ -56,3 +56,5 @@
 
 
 4단계 진입: [Disruptor 주문 전달 구조](disruptor-command-queue.md). 기본 큐는 array이며, 금융 결과 검증과 성능 개선 측정은 구분합니다.
+
+추가 실습: [로그의 불필요한 순번 할당 줄이기](logging-allocation.md).

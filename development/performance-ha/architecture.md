@@ -266,3 +266,5 @@ B~D의 구조는 확장 설계의 출발점입니다. 단일 엔진에서 분할
 2026-11-03 추가: 실행 구조 변경 없이 별도 JVM의 QueueComparison이 CommandQueue 두 구현을 측정합니다. 실제 금융 엔진·DB·HTTP·MDC는 제외하며 운영 기본 설정도 변경하지 않았습니다. [측정 방법과 결과](queue-comparison.md)
 
 2026-11-03 할당 조사: 선택형 테스트 JFR로 HTTP 거래 경로를 관찰하고, 10의 거듭제곱 최소 단위 검사를 소수 자릿수 비교로 개선했습니다. 금융 규칙·DB 최종 기록·큐 용량·서버 소유권은 유지합니다. 전체 Zero-allocation·성능·증설 달성은 아니며 [결과와 한계](trading-allocation.md)를 따릅니다. 다음은 남은 할당 스택 분석입니다.
+
+2026-11-03 로그 할당: 비활성 레벨의 순번 문자열·MDC 갱신을 생략합니다. 현재 단일 TurboFilter 구성이 전제이며 UUID/JSON/Logstash 경로는 유지합니다. 전체 Zero-allocation·처리량 향상·HA를 주장하지 않습니다. [범위와 측정](logging-allocation.md). 다음 구현은 DB를 기준으로 유지하는 Journal·Snapshot 재생 비교입니다.

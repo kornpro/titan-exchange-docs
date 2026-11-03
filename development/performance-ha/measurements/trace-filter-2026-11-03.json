@@ -1,0 +1,72 @@
+{
+  "scope": "filter only; no JSON, event creation or I/O",
+  "hardware": "Apple M3 Pro, 12 logical processors, 36GiB; background services not isolated",
+  "warmupCallsPerScenario": 100000,
+  "measurementCallsPerScenario": 1000000,
+  "heap": "512MiB",
+  "gc": "G1",
+  "before": {
+    "results": [
+      {
+        "bytesPerCall": 48.0,
+        "allocatedBytes": 48000000,
+        "calls": 1000000,
+        "nanosPerCall": 21.415667,
+        "scenario": "enabled-probe"
+      },
+      {
+        "bytesPerCall": 48.0,
+        "allocatedBytes": 48000000,
+        "calls": 1000000,
+        "nanosPerCall": 21.514917,
+        "scenario": "disabled-debug"
+      },
+      {
+        "bytesPerCall": 48.0,
+        "allocatedBytes": 48000000,
+        "calls": 1000000,
+        "nanosPerCall": 16.753125,
+        "scenario": "enabled-info"
+      }
+    ],
+    "scope": "direct trace filter calls, no encoder or I/O",
+    "java": "25.0.3+9-LTS"
+  },
+  "after": {
+    "scope": "direct trace filter calls, no encoder or I/O",
+    "results": [
+      {
+        "allocatedBytes": 48000000,
+        "bytesPerCall": 48.0,
+        "scenario": "enabled-probe",
+        "nanosPerCall": 21.476917,
+        "calls": 1000000
+      },
+      {
+        "allocatedBytes": 0,
+        "bytesPerCall": 0.0,
+        "scenario": "disabled-debug",
+        "nanosPerCall": 7.143583,
+        "calls": 1000000
+      },
+      {
+        "allocatedBytes": 48000000,
+        "bytesPerCall": 48.0,
+        "scenario": "enabled-info",
+        "nanosPerCall": 17.250583,
+        "calls": 1000000
+      }
+    ],
+    "java": "25.0.3+9-LTS"
+  },
+  "sourceSha256": {
+    "src/main/java/com/titanexchange/logging/TraceSequenceFilter.java": "8fe8b7240dde98d35aba32c350b5f841f506db1bf06724b9b1c37d2f8ea5fcf0",
+    "src/test/java/com/titanexchange/logging/TraceFilterAllocation.java": "e7e6b2c974cac8f8151e2c2f4473970d6fa74b460cb23a9d2fe36973af94e109"
+  },
+  "httpValidation": {
+    "jsonLines": 11629,
+    "uuidGroups": 3490,
+    "childLines": 6375,
+    "increasingUniqueSequencePerUuid": true
+  }
+}

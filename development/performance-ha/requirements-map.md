@@ -102,3 +102,5 @@ Redis·Kafka는 공고에 직접 명시된 필수 기술이 아니라 이 프로
 2026-11-03 대기 개선: 선택형 Disruptor의 주기적 park를 게시 알림/모니터 대기로 변경했습니다. 기존 금융 순서와 유한 용량을 유지합니다. 전체 Lock-Free·Zero-allocation 달성은 아니며, [대기 비교](queue-comparison.md)에 전달 지연·CPU·할당의 관측 범위를 구분합니다.
 
 2026-11-03 할당 조사: 선택형 테스트 JFR로 HTTP 거래 경로를 관찰하고, 10의 거듭제곱 최소 단위 검사를 소수 자릿수 비교로 개선했습니다. 금융 규칙·DB 최종 기록·큐 용량·서버 소유권은 유지합니다. 전체 Zero-allocation·성능·증설 달성은 아니며 [결과와 한계](trading-allocation.md)를 따릅니다. 다음은 남은 할당 스택 분석입니다.
+
+2026-11-03 로그 할당: 비활성 레벨의 순번 문자열·MDC 갱신을 생략합니다. 현재 단일 TurboFilter 구성이 전제이며 UUID/JSON/Logstash 경로는 유지합니다. 전체 Zero-allocation·처리량 향상·HA를 주장하지 않습니다. [범위와 측정](logging-allocation.md). 다음 구현은 DB를 기준으로 유지하는 Journal·Snapshot 재생 비교입니다.

@@ -727,3 +727,34 @@ JFR은 작업 중 일부 장면을 찍는 카메라라고 생각하세요.
 결과: build/reports/trading-allocation/allocation.json
 자세한 조건과 숫자: development/performance-ha/trading-allocation.md
 원본 JFR은 로컬에만 보관하며, 재실행하면 기존 측정 파일을 덮어씁니다.
+
+
+39. 버릴 메모에는 스티커를 붙이지 않기
+
+INFO 이상만 기록할 때 DEBUG 메시지는 나오지 않습니다.
+그런데 이전에는 DEBUG 호출에도 로그 줄 번호를 문자열로 만들고 MDC에
+넣었습니다. 출력하지 않을 메모에 일련번호 스티커부터 붙였던 것입니다.
+이제 현재 설정보다 낮은 레벨이면 이 작업을 생략합니다.
+
+MDC는 UUID 등 로그에 붙일 실행 정보를 담는 공간입니다.
+실제 출력할 로그의 UUID, 부모 UUID, 줄 번호는 기존대로 유지합니다.
+로그 형식이나 Filebeat → Logstash → Elasticsearch → Kibana 경로도 같습니다.
+
+“로그를 쓸 수 있나?” 확인할 때도 로그 필터가 호출됩니다. 활성 레벨의
+확인 호출과 실제 null 메시지는 확실히 구분하기 어려워 기존 처리를
+유지합니다. 따라서 순번에는 빈 번호가 있을 수 있습니다. 순번은 같은
+UUID 안에서 앞뒤를 구별하는 번호이지 정확한 로그 줄 개수가 아닙니다.
+
+코드는 logging/TraceSequenceFilter.decide의 첫 조건문입니다.
+레벨은 상위 로거에서 상속한 값도 반영합니다. 나중에 다른 필터가 낮은
+레벨 로그를 강제로 허용하게 만들면 이 조건도 함께 검토해야 합니다.
+
+필터만100만 번 호출한 실험에서 꺼진 DEBUG의 할당은48MB에서0으로 줄었습니다.
+활성 로그의 할당은 그대로였습니다. JSON 인코딩, 파일 출력, DB 처리는
+포함하지 않은 숫자입니다. 시스템 전체가 객체를 만들지 않는다는 뜻은 아닙니다.
+
+JDK25 준비 후 ./gradlew traceFilterAllocation으로 다시 측정할 수 있습니다.
+자세한 숫자와 실제 HTTP 로그 검증은
+  development/performance-ha/logging-allocation.md
+에 있습니다. 다음에는 장애 뒤 기록을 읽어 상태를 다시 만드는
+Journal·Snapshot으로 넘어갑니다. 처음에는 DB를 최종 기준으로 유지합니다.
