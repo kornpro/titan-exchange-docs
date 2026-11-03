@@ -267,3 +267,6 @@ Disruptor는 서버 설치 없이 Gradle 의존성으로 사용합니다. Intell
 실제 거래 할당 조사는 JDK25와 Docker 준비 후 `python3 dev/performance/trading_allocation.py`로 실행합니다. 별도 JFR 설치는 필요 없습니다. 새 임시 PostgreSQL만 만들고 삭제하며 기존 앱은 건드리지 않습니다. 보고서와 JFR은 build/reports/trading-allocation에 저장되고 재실행 시 덮어씁니다. 다른 Gradle 실행과 겹치지 마세요. [해석·실행·한계](../performance-ha/trading-allocation.md)
 
 로그 순번 필터만 비교하려면 JDK25에서 `./gradlew traceFilterAllocation`을 실행합니다. Docker나 추가 설치는 필요 없으며 결과는 build/reports/trace-filter/allocation.json에 저장됩니다. 재실행 시 덮어쓰며 다른 Gradle 실행과 겹치지 마세요. [측정 범위](../performance-ha/logging-allocation.md)
+
+
+주문장 기록 재생 실습은 JDK25와 Docker 준비 후 `python3 dev/recovery/order_replay.py`로 실행합니다. 새 임시 DB만 사용·삭제합니다. 개발 앱에는 V31과 `TRADING_INITIALIZE_REPLAY_SNAPSHOT=true`로 최초 기준점을 만들 수 있으며 관리자 ORDER_READ 권한으로 `/admin/order-replay` JSON을 조회합니다. 옵션은 생성만 제어하므로 이미 기준점이 있으면 false로 바꿔도 기록을 계속합니다. 안전한 교체·정리는 후속이므로 우선 임시 DB에서 실습하세요. [범위·한도·검증](../performance-ha/order-replay.md)
