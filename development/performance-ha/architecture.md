@@ -258,3 +258,6 @@ B~D의 구조는 확장 설계의 출발점입니다. 단일 엔진에서 분할
 
 
 2026-11-03 추가: KafkaRetentionSchedule → KafkaRetentionService → 완료 발송 이력 삭제/실행 이력 원자 저장을 추가했습니다. 관리자 미리보기는 읽기 전용입니다. KafkaOrderInbox 수신 기록을 유지하므로 삭제 뒤 중복 재수신 경로는 그대로입니다. [정리 설명](kafka-order-results.md#오래된-발송-이력만-작게-정리하기)
+
+
+2026-11-03 추가: TradingEngine → CommandQueue(array 또는 disruptor) → 기존 단일 거래 스레드 → DB 커밋 → 주문장 적용입니다. Disruptor는 RingBuffer/EventPoller만 작은 어댑터 안에서 사용합니다. 접수·종료 잠금은 유지하고 슬롯은 요청 참조를 꺼낸 뒤 재사용합니다. [구조와 실행](disruptor-command-queue.md)

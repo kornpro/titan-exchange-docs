@@ -85,6 +85,6 @@ Disruptor는 같은 프로세스의 스레드 사이에서 이벤트를 전달�
 | Virtual Thread | 기다리는 동시 작업을 표현 | CPU 계산 자체의 가속 |
 | 단일 엔진 소유자 | 공유 금융 상태의 변경 순서 | 서버 장애 후 데이터 보존 |
 
-Titan 현재 큐는 `ArrayBlockingQueue`이며 Disruptor는 아직 도입 전입니다. 단일 거래 처리의 쉬운 구조를 유지하며 큐 구현을 비교할 계획입니다. Kafka 도입이 거래 큐를 Kafka로 무조건 바꾼다는 뜻도 아닙니다.
+Titan 기본 큐는 `ArrayBlockingQueue`입니다. 2026-11-03부터 Disruptor 4.0.0 RingBuffer/EventPoller를 선택하는 어댑터를 추가했습니다. 접수·종료 잠금과 단일 거래 스레드를 유지합니다. 같은 금융 결과·실패 처리는 검증했으며 성능·할당량 비교는 아직 후속입니다. [구조와 실행](../../development/performance-ha/disruptor-command-queue.md) Kafka 도입이 거래 큐를 Kafka로 무조건 바꾼다는 뜻도 아닙니다.
 
 **기억할 문장:** 동시에 일하는 사람 수를 늘리는 일보다, 같은 장부를 누가 고칠지 정하는 일이 먼저입니다. Lock-Free는 그 경계를 정한 뒤 사용할 수 있는 도구입니다.

@@ -35,7 +35,8 @@ README.md
 | 선택 도구 | Node.js | 화면 JavaScript 확인 명령을 쓸 때만 |
 | 선택 시세 캐시 | Redis 8.2.3 | Docker Compose redis 프로필, localhost:16379, 앱 옵션으로 활성화 |
 | 선택 결과 전달 | Kafka 4.1.1 | Docker Compose kafka 프로필, localhost:19092, KRaft 단일 노드 |
-| 후속 계획 | Rust, Disruptor | 현재 설치·적용 전, 기본 실행에 필요 없음 |
+| 선택형 엔진 전달 | Disruptor 4.0.0 | Gradle 의존성, 기본 array 유지. 별도 서버 설치 없음 |
+| 후속 계획 | Rust | 현재 설치·적용 전, 기본 실행에 필요 없음 |
 
 Spring Boot나 MyBatis 설치 파일을 찾아 더블클릭하지 않습니다. PostgreSQL을 Mac에 직접 설치할 필요도 없습니다. 프로젝트에 맞는 서버 이미지를 Docker가 실행합니다. Tomcat도 별도 설치하지 않습니다. 내장 웹 서버가 Java 앱과 함께 실행됩니다.
 
@@ -552,6 +553,9 @@ Kafka 장애/복구를 기존 운영 수신처로 보내려면 `KAFKA_ENABLED=tr
 
 
 Kafka 완료 발송 이력 정리는 기본 꺼져 있습니다. `KAFKA_RETENTION_ENABLED=true`, `KAFKA_RETENTION_DRY_RUN=true`로 먼저 후보만 기록합니다. 실제 삭제는 dry-run을 false로 설정해야 합니다. `KAFKA_RETENTION_DAYS`는 기본 30(7~3650)이며 60초마다 최대 100건을 처리합니다. 관리자 `/admin/kafka/retention`에서 조회할 수 있습니다. 중단은 retention-enabled=false 후 재시작입니다. 보호 대상과 한계 (../performance-ha/kafka-order-results.md#오래된-발송-이력만-작게-정리하기)
+
+
+Disruptor는 서버 설치 없이 Gradle 의존성으로 사용합니다. IntelliJ 환경 변수에 `TRADING_QUEUE_TYPE=disruptor`, `TRADING_QUEUE_CAPACITY=1024`를 함께 넣고 앱을 재시작합니다. 기본 array의 1000은 Disruptor에서 허용하지 않습니다. 되돌릴 때는 정상 종료 후 queue-type=array로 바꾸세요. 원리와 한계 (../performance-ha/disruptor-command-queue.md)
 
 
 ========================================================================

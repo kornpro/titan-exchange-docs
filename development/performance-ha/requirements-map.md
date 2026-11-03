@@ -62,7 +62,7 @@ Redis·Kafka는 공고에 직접 명시된 필수 기술이 아니라 이 프로
 | Core Matching Engine·금융 업무 | [주문·예약·체결·결제](../../learning/handbook/02-matching.md) | 기존 현물 코드 연결, 증권 전체 구현 아님 |
 | 네트워크·지갑·온체인 | [주소·UTXO·입출금](../../learning/handbook/03-blockchain-wallet.md) | 기존 regtest 연결, 운영 자산 미연동 |
 | GC·Zero-allocation | [할당과 측정](../../learning/handbook/04-gc-allocation.md) | 교육 작성, 새 측정 미실행 |
-| Atomic·Lock-Free·Disruptor | [동시성 원리](../../learning/handbook/05-concurrency.md) | 교육 작성, 큐 대체 미구현 |
+| Atomic·Lock-Free·Disruptor | [동시성 원리](../../learning/handbook/05-concurrency.md) | 교육 작성, Disruptor 선택형 어댑터 구현·성능 비교 후속 |
 | Sequencing·Journaling·Snapshot | [상태와 복구](../../learning/handbook/06-recovery.md) | DB 복구와 향후 저널 설계 구분 |
 | VASP·규제·보안 | [한국 규제 업무](../../learning/handbook/07-vasp.md) | 공식 출처·시행 확인 한계 표시, 운영 통제 미완성 |
 | 대규모 설계와 장애 설명 | [연결 사례](../../learning/handbook/08-connected-examples.md) | 숫자는 설계 예시, 성능 결과 아님 |
@@ -92,3 +92,6 @@ Redis·Kafka는 공고에 직접 명시된 필수 기술이 아니라 이 프로
 
 
 2026-11-03 추가: 데이터 증가 대응에 완료 발송 이력의 제한된 정리를 추가했습니다. 재전송 안전을 위해 수신 중복 방지 기록은 보존합니다. 전체 보관·파기 정책과 운영 규모 검증은 미완료입니다. [정리 설명](kafka-order-results.md#오래된-발송-이력만-작게-정리하기)
+
+
+2026-11-03 추가: LMAX Disruptor를 실제 주문 전달에 선택형으로 연결했습니다. Atomic/CAS 내부는 검증된 라이브러리를 사용하며 직접 Lock-Free 알고리즘을 만들지 않았습니다. 전체 Lock-Free·Zero-allocation·성능 개선 완료가 아닙니다. [구조와 실행](disruptor-command-queue.md)

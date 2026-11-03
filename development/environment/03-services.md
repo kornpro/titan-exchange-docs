@@ -257,3 +257,6 @@ Kafka 장애/복구를 기존 운영 수신처로 보내려면 `KAFKA_ENABLED=tr
 
 
 Kafka 완료 발송 이력 정리는 기본 꺼져 있습니다. `KAFKA_RETENTION_ENABLED=true`, `KAFKA_RETENTION_DRY_RUN=true`로 먼저 후보만 기록합니다. 실제 삭제는 dry-run을 false로 설정해야 합니다. `KAFKA_RETENTION_DAYS`는 기본 30(7~3650)이며 60초마다 최대 100건을 처리합니다. 관리자 `/admin/kafka/retention`에서 조회할 수 있습니다. 중단은 retention-enabled=false 후 재시작입니다. [보호 대상과 한계](../performance-ha/kafka-order-results.md#오래된-발송-이력만-작게-정리하기)
+
+
+Disruptor는 서버 설치 없이 Gradle 의존성으로 사용합니다. IntelliJ 환경 변수에 `TRADING_QUEUE_TYPE=disruptor`, `TRADING_QUEUE_CAPACITY=1024`를 함께 넣고 앱을 재시작합니다. 기본 array의 1000은 Disruptor에서 허용하지 않습니다. 되돌릴 때는 정상 종료 후 queue-type=array로 바꾸세요. [원리와 한계](../performance-ha/disruptor-command-queue.md)
