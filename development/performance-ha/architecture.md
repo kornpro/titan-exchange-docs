@@ -255,3 +255,6 @@ B~D의 구조는 확장 설계의 출발점입니다. 단일 엔진에서 분할
 
 
 2026-11-03: KafkaHealthMonitor → KafkaIncidentService → 사건/checkpoint + operational_alerts 원자 저장 → 기존 OperationalAlertSchedule/Delivery → HTTPS 수신처 경로를 추가했습니다. 조회 네트워크는 DB 트랜잭션 전에, 알림 HTTP는 커밋 뒤 실행합니다. [쉬운 설명](kafka-order-results.md#장애와-복구를-같은-사건-번호로-알리기)
+
+
+2026-11-03 추가: KafkaRetentionSchedule → KafkaRetentionService → 완료 발송 이력 삭제/실행 이력 원자 저장을 추가했습니다. 관리자 미리보기는 읽기 전용입니다. KafkaOrderInbox 수신 기록을 유지하므로 삭제 뒤 중복 재수신 경로는 그대로입니다. [정리 설명](kafka-order-results.md#오래된-발송-이력만-작게-정리하기)

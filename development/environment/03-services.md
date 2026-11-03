@@ -254,3 +254,6 @@ Kafka 신규 주문 제한 기준은 `KAFKA_PENDING_ORDER_LIMIT`(기본 10000, 1
 
 
 Kafka 장애/복구를 기존 운영 수신처로 보내려면 `KAFKA_ENABLED=true`, `KAFKA_MONITOR_ENABLED=true`, `KAFKA_EXTERNAL_ALERTS_ENABLED=true`와 기존 `OPERATIONAL_ALERTS_ENABLED=true`·`OPERATIONAL_ALERTS_URL`(HTTPS)를 함께 설정합니다. 인증 토큰은 환경 변수로만 주입합니다. 저장만 켜면 큐에 쌓이며 발송을 나중에 켤 때 과거 알림도 전송됩니다. [설정·중단·검증 범위](../performance-ha/kafka-order-results.md#장애와-복구를-같은-사건-번호로-알리기)
+
+
+Kafka 완료 발송 이력 정리는 기본 꺼져 있습니다. `KAFKA_RETENTION_ENABLED=true`, `KAFKA_RETENTION_DRY_RUN=true`로 먼저 후보만 기록합니다. 실제 삭제는 dry-run을 false로 설정해야 합니다. `KAFKA_RETENTION_DAYS`는 기본 30(7~3650)이며 60초마다 최대 100건을 처리합니다. 관리자 `/admin/kafka/retention`에서 조회할 수 있습니다. 중단은 retention-enabled=false 후 재시작입니다. [보호 대상과 한계](../performance-ha/kafka-order-results.md#오래된-발송-이력만-작게-정리하기)
