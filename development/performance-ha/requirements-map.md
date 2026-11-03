@@ -98,3 +98,5 @@ Redis·Kafka는 공고에 직접 명시된 필수 기술이 아니라 이 프로
 
 
 2026-11-03 추가: Disruptor·할당 개선 범위에 반복 가능한 전달 구간 측정 도구와 실제 관측을 추가했습니다. p99 개선은 관측하지 않았고 24B/시도 등 측정값은 전체 서비스 Zero-allocation 달성이 아닙니다. [측정 방법과 결과](queue-comparison.md)
+
+2026-11-03 대기 개선: 선택형 Disruptor의 주기적 park를 게시 알림/모니터 대기로 변경했습니다. 기존 금융 순서와 유한 용량을 유지합니다. 전체 Lock-Free·Zero-allocation 달성은 아니며, [대기 비교](queue-comparison.md)에 전달 지연·CPU·할당의 관측 범위를 구분합니다.
