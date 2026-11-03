@@ -261,3 +261,6 @@ B~D의 구조는 확장 설계의 출발점입니다. 단일 엔진에서 분할
 
 
 2026-11-03 추가: TradingEngine → CommandQueue(array 또는 disruptor) → 기존 단일 거래 스레드 → DB 커밋 → 주문장 적용입니다. Disruptor는 RingBuffer/EventPoller만 작은 어댑터 안에서 사용합니다. 접수·종료 잠금은 유지하고 슬롯은 요청 참조를 꺼낸 뒤 재사용합니다. [구조와 실행](disruptor-command-queue.md)
+
+
+2026-11-03 추가: 실행 구조 변경 없이 별도 JVM의 QueueComparison이 CommandQueue 두 구현을 측정합니다. 실제 금융 엔진·DB·HTTP·MDC는 제외하며 운영 기본 설정도 변경하지 않았습니다. [측정 방법과 결과](queue-comparison.md)

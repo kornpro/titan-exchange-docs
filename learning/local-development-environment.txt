@@ -558,6 +558,9 @@ Kafka 완료 발송 이력 정리는 기본 꺼져 있습니다. `KAFKA_RETENTIO
 Disruptor는 서버 설치 없이 Gradle 의존성으로 사용합니다. IntelliJ 환경 변수에 `TRADING_QUEUE_TYPE=disruptor`, `TRADING_QUEUE_CAPACITY=1024`를 함께 넣고 앱을 재시작합니다. 기본 array의 1000은 Disruptor에서 허용하지 않습니다. 되돌릴 때는 정상 종료 후 queue-type=array로 바꾸세요. 원리와 한계 (../performance-ha/disruptor-command-queue.md)
 
 
+큐 전달 비교는 JDK25 JAVA_HOME 설정 후 `python3 dev/performance/queue_compare.py`로 실행합니다. DB·추가 서버 설치 없이 별도 JVM 12회를 순차 실행하며 결과는 build/reports/queue-comparison 아래에 저장합니다. 다른 Gradle 실행과 겹치지 마세요. 구간·누락·결과 해석 (../performance-ha/queue-comparison.md)
+
+
 ========================================================================
 04-troubleshooting.md
 

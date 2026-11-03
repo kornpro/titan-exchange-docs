@@ -95,3 +95,6 @@ Redis·Kafka는 공고에 직접 명시된 필수 기술이 아니라 이 프로
 
 
 2026-11-03 추가: LMAX Disruptor를 실제 주문 전달에 선택형으로 연결했습니다. Atomic/CAS 내부는 검증된 라이브러리를 사용하며 직접 Lock-Free 알고리즘을 만들지 않았습니다. 전체 Lock-Free·Zero-allocation·성능 개선 완료가 아닙니다. [구조와 실행](disruptor-command-queue.md)
+
+
+2026-11-03 추가: Disruptor·할당 개선 범위에 반복 가능한 전달 구간 측정 도구와 실제 관측을 추가했습니다. p99 개선은 관측하지 않았고 24B/시도 등 측정값은 전체 서비스 Zero-allocation 달성이 아닙니다. [측정 방법과 결과](queue-comparison.md)
