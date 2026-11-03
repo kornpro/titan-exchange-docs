@@ -252,3 +252,6 @@ B~D의 구조는 확장 설계의 출발점입니다. 단일 엔진에서 분할
 
 
 2026-11-02 추가: 신규 주문의 엔진 DB 잠금 → 기존 요청 재조회 → KafkaBacklog 한도 확인 → 명령 생성 순서입니다. Kafka 네트워크를 주문 경로에서 호출하지 않습니다. 취소는 제한 대상이 아닙니다. 별도 KafkaHealthMonitor는 10초마다 DB/브로커를 확인해 로그를 남깁니다. [동작 안내](kafka-order-results.md#발송-대기가-꽉-차면-신규-주문을-잠시-쉬기)
+
+
+2026-11-03: KafkaHealthMonitor → KafkaIncidentService → 사건/checkpoint + operational_alerts 원자 저장 → 기존 OperationalAlertSchedule/Delivery → HTTPS 수신처 경로를 추가했습니다. 조회 네트워크는 DB 트랜잭션 전에, 알림 HTTP는 커밋 뒤 실행합니다. [쉬운 설명](kafka-order-results.md#장애와-복구를-같은-사건-번호로-알리기)

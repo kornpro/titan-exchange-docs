@@ -251,3 +251,6 @@ Kafka와 Redis를 함께 사용할 때는 앱에 `KAFKA_ENABLED=true`, `MARKET_R
 
 
 Kafka 신규 주문 제한 기준은 `KAFKA_PENDING_ORDER_LIMIT`(기본 10000, 1~100000)입니다. `KAFKA_MONITOR_ENABLED=true`로 10초 간격 자동 로그 점검을 켭니다(기본 false). 둘 다 Kafka 활성 구성에서 사용하며 IntelliJ 환경 변수 변경 후 앱 재시작이 필요합니다. 취소·기존 요청 재조회는 제한하지 않습니다. [설명과 한계](../performance-ha/kafka-order-results.md#발송-대기가-꽉-차면-신규-주문을-잠시-쉬기)
+
+
+Kafka 장애/복구를 기존 운영 수신처로 보내려면 `KAFKA_ENABLED=true`, `KAFKA_MONITOR_ENABLED=true`, `KAFKA_EXTERNAL_ALERTS_ENABLED=true`와 기존 `OPERATIONAL_ALERTS_ENABLED=true`·`OPERATIONAL_ALERTS_URL`(HTTPS)를 함께 설정합니다. 인증 토큰은 환경 변수로만 주입합니다. 저장만 켜면 큐에 쌓이며 발송을 나중에 켤 때 과거 알림도 전송됩니다. [설정·중단·검증 범위](../performance-ha/kafka-order-results.md#장애와-복구를-같은-사건-번호로-알리기)
