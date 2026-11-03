@@ -560,6 +560,8 @@ Disruptor는 서버 설치 없이 Gradle 의존성으로 사용합니다. Intell
 
 큐 전달 비교는 JDK25 JAVA_HOME 설정 후 `python3 dev/performance/queue_compare.py`로 실행합니다. DB·추가 서버 설치 없이 별도 JVM 12회를 순차 실행하며 결과는 build/reports/queue-comparison 아래에 저장합니다. 다른 Gradle 실행과 겹치지 마세요. 구간·누락·결과 해석 (../performance-ha/queue-comparison.md)
 
+실제 거래 할당 조사는 JDK25와 Docker 준비 후 `python3 dev/performance/trading_allocation.py`로 실행합니다. 별도 JFR 설치는 필요 없습니다. 새 임시 PostgreSQL만 만들고 삭제하며 기존 앱은 건드리지 않습니다. 보고서와 JFR은 build/reports/trading-allocation에 저장되고 재실행 시 덮어씁니다. 다른 Gradle 실행과 겹치지 마세요. 해석·실행·한계 (../performance-ha/trading-allocation.md)
+
 
 ========================================================================
 04-troubleshooting.md

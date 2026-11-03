@@ -1,0 +1,2312 @@
+{
+  "scope": "two single 10s closed-loop local HTTP runs; JFR samples, not exact allocation totals",
+  "hardware": {
+    "cpu": "Apple M3 Pro",
+    "logicalProcessors": 12,
+    "memoryGiB": 36,
+    "backgroundServices": "not isolated"
+  },
+  "sourceSha256": {
+    "src/main/java/com/titanexchange/matching/DecimalValues.java": "8f1da2e10f90e1a878e849880a984f9248218c93ffa3ba066b48ca671952f07f",
+    "src/test/java/com/titanexchange/trading/TradingAllocationRecording.java": "a215ee77539338af55abf97acd104358ebcb6e9a4535b4ac7dfd39693a0553cd",
+    "src/test/java/com/titanexchange/trading/HttpTradingLoadDatabaseTest.java": "24976e98c1ecba88bd5baca44d69d67df6a1670b212e93a08631907a6b22557c"
+  },
+  "before": {
+    "allocationSamples": 1433,
+    "garbageCollections": 3,
+    "gcPauseMillis": 12.493999,
+    "engineAllocationRanking": [
+      {
+        "threadClassFrame": "titan-trading | [C | com.titanexchange.trading.TradingEngine.run:180",
+        "sampleWeightBytes": 30075200
+      },
+      {
+        "threadClassFrame": "titan-trading | [C | com.titanexchange.trading.TradingEngine.run:200",
+        "sampleWeightBytes": 29102360
+      },
+      {
+        "threadClassFrame": "titan-trading | [C | com.titanexchange.trading.OrderTransactionService.execute:579",
+        "sampleWeightBytes": 15977504
+      },
+      {
+        "threadClassFrame": "titan-trading | [C | com.titanexchange.trading.OrderTransactionService.execute:560",
+        "sampleWeightBytes": 11412224
+      },
+      {
+        "threadClassFrame": "titan-trading | [I | com.titanexchange.matching.DecimalValues.requireMultiple:34",
+        "sampleWeightBytes": 10998696
+      },
+      {
+        "threadClassFrame": "titan-trading | [I | com.titanexchange.trading.OrderTransactionService.execute:589",
+        "sampleWeightBytes": 9293920
+      },
+      {
+        "threadClassFrame": "titan-trading | java.math.MutableBigInteger | com.titanexchange.matching.DecimalValues.requireMultiple:34",
+        "sampleWeightBytes": 8367168
+      },
+      {
+        "threadClassFrame": "titan-trading | [C | com.titanexchange.trading.OrderTransactionService.execute:471",
+        "sampleWeightBytes": 8070584
+      },
+      {
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.loadMatchedOrders:713",
+        "sampleWeightBytes": 7746648
+      },
+      {
+        "threadClassFrame": "titan-trading | [S | com.titanexchange.trading.LedgerWriter.post:56",
+        "sampleWeightBytes": 7149320
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.HashMap$Node | com.titanexchange.trading.TradingEngine.run:180",
+        "sampleWeightBytes": 6527064
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.property.PropertyTokenizer | com.titanexchange.trading.LedgerWriter.post:59",
+        "sampleWeightBytes": 6242528
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.math.BigInteger; | com.titanexchange.trading.LedgerWriter.post:59",
+        "sampleWeightBytes": 5883128
+      },
+      {
+        "threadClassFrame": "titan-trading | java.math.MutableBigInteger | com.titanexchange.trading.OrderTransactionService.execute:589",
+        "sampleWeightBytes": 5860984
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.LinkedHashMap$Entry | com.titanexchange.trading.LedgerWriter.post:49",
+        "sampleWeightBytes": 5784648
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.lang.Object; | com.titanexchange.matching.MatchingEngine.plan:43",
+        "sampleWeightBytes": 5704568
+      },
+      {
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.PgResultSet | com.titanexchange.trading.OrderTransactionService.execute:465",
+        "sampleWeightBytes": 5631240
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.property.PropertyTokenizer | com.titanexchange.trading.LedgerWriter.post:56",
+        "sampleWeightBytes": 5411472
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.lang.Object; | com.titanexchange.trading.TradingEngine.run:200",
+        "sampleWeightBytes": 5251088
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.ArrayList | com.titanexchange.trading.OrderTransactionService.execute:494",
+        "sampleWeightBytes": 4565896
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.ArrayList$Itr | com.titanexchange.trading.OrderTransactionService.loadMatchedOrders:713",
+        "sampleWeightBytes": 4089920
+      },
+      {
+        "threadClassFrame": "titan-trading | [C | com.titanexchange.trading.OrderTransactionService.execute:621",
+        "sampleWeightBytes": 4003352
+      },
+      {
+        "threadClassFrame": "titan-trading | org.postgresql.core.v3.ExecuteRequest | com.titanexchange.trading.OrderTransactionService.cancel:234",
+        "sampleWeightBytes": 3945872
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.ArrayList$Itr | com.titanexchange.trading.OrderTransactionService.saveResult:692",
+        "sampleWeightBytes": 3660928
+      },
+      {
+        "threadClassFrame": "titan-trading | java.time.Instant | com.titanexchange.trading.OrderTransactionService.cancel:328",
+        "sampleWeightBytes": 3614432
+      },
+      {
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.TradingEngine.run:200",
+        "sampleWeightBytes": 3217128
+      },
+      {
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.LedgerWriter.post:59",
+        "sampleWeightBytes": 3139512
+      },
+      {
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.cancel:234",
+        "sampleWeightBytes": 2868200
+      },
+      {
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.TradingEngine.run:180",
+        "sampleWeightBytes": 2615560
+      },
+      {
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.execute:494",
+        "sampleWeightBytes": 2592680
+      },
+      {
+        "threadClassFrame": "titan-trading | org.springframework.boot.json.JsonValueWriter | com.titanexchange.trading.TradingEngine.run:180",
+        "sampleWeightBytes": 2573976
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.LinkedHashMap | com.titanexchange.trading.OrderTransactionService.execute:621",
+        "sampleWeightBytes": 2505592
+      },
+      {
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.ResultWrapper | com.titanexchange.trading.LedgerWriter.post:56",
+        "sampleWeightBytes": 2467368
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.HashMap$Node | com.titanexchange.trading.OrderTransactionService.execute:562",
+        "sampleWeightBytes": 2443376
+      },
+      {
+        "threadClassFrame": "titan-trading | java.lang.String | com.titanexchange.trading.LedgerWriter.post:59",
+        "sampleWeightBytes": 2269664
+      },
+      {
+        "threadClassFrame": "titan-trading | [C | com.titanexchange.trading.OrderTransactionService.cancel:328",
+        "sampleWeightBytes": 2093016
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.HashMap | com.titanexchange.trading.LedgerWriter.post:59",
+        "sampleWeightBytes": 2019992
+      },
+      {
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.execute:564",
+        "sampleWeightBytes": 1991768
+      },
+      {
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.LedgerWriter.post:56",
+        "sampleWeightBytes": 1904760
+      },
+      {
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.cancel:328",
+        "sampleWeightBytes": 1842408
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.MetaClass | com.titanexchange.trading.LedgerWriter.post:59",
+        "sampleWeightBytes": 1801080
+      },
+      {
+        "threadClassFrame": "titan-trading | java.math.MutableBigInteger | com.titanexchange.matching.DecimalValues.requireStorable:13",
+        "sampleWeightBytes": 1785408
+      },
+      {
+        "threadClassFrame": "titan-trading | java.math.BigInteger | com.titanexchange.matching.DecimalValues.requireMultiple:34",
+        "sampleWeightBytes": 1720616
+      },
+      {
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.PgPreparedStatement | com.titanexchange.trading.OrderTransactionService.execute:564",
+        "sampleWeightBytes": 1694992
+      },
+      {
+        "threadClassFrame": "titan-trading | [I | com.titanexchange.matching.DecimalValues.requireStorable:13",
+        "sampleWeightBytes": 1655512
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.lang.Object; | com.titanexchange.trading.OrderTransactionService.execute:590",
+        "sampleWeightBytes": 1616184
+      },
+      {
+        "threadClassFrame": "titan-trading | java.math.MutableBigInteger | com.titanexchange.trading.LedgerWriter.post:59",
+        "sampleWeightBytes": 1569768
+      },
+      {
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.execute:462",
+        "sampleWeightBytes": 1569752
+      },
+      {
+        "threadClassFrame": "titan-trading | org.springframework.boot.logging.structured.ContextPairs$Pairs$$Lambda.0x00001f8001418000 | com.titanexchange.trading.TradingEngine.run:200",
+        "sampleWeightBytes": 1569728
+      },
+      {
+        "threadClassFrame": "titan-trading | java.lang.String | com.titanexchange.trading.OrderTransactionService.execute:564",
+        "sampleWeightBytes": 1519616
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.util.HashMap$Node; | com.titanexchange.trading.TradingEngine.run:200",
+        "sampleWeightBytes": 1482200
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.HashMap$Node | com.titanexchange.trading.OrderTransactionService.execute:579",
+        "sampleWeightBytes": 1429232
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.util.HashMap$Node; | com.titanexchange.trading.OrderTransactionService.execute:494",
+        "sampleWeightBytes": 1276872
+      },
+      {
+        "threadClassFrame": "titan-trading | [I | com.titanexchange.trading.LedgerWriter.post:59",
+        "sampleWeightBytes": 1271416
+      },
+      {
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.StatementCancelTimerTask | com.titanexchange.trading.LedgerWriter.post:53",
+        "sampleWeightBytes": 1090536
+      },
+      {
+        "threadClassFrame": "titan-trading | java.lang.String | com.titanexchange.trading.OrderTransactionService.execute:457",
+        "sampleWeightBytes": 1046528
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.HashMap | com.titanexchange.trading.LedgerWriter.post:53",
+        "sampleWeightBytes": 1046520
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.MetaObject | com.titanexchange.trading.LedgerWriter.post:59",
+        "sampleWeightBytes": 1046520
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.HashMap$EntryIterator | com.titanexchange.trading.TradingEngine.run:200",
+        "sampleWeightBytes": 1046512
+      },
+      {
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.LedgerWriter.post:49",
+        "sampleWeightBytes": 1046512
+      },
+      {
+        "threadClassFrame": "titan-trading | org.springframework.boot.json.JsonWriter$MemberPath | com.titanexchange.trading.TradingEngine.run:200",
+        "sampleWeightBytes": 1046512
+      },
+      {
+        "threadClassFrame": "titan-trading | org.postgresql.core.NativeQuery | com.titanexchange.trading.OrderTransactionService.placeOnEngine:132",
+        "sampleWeightBytes": 1046512
+      },
+      {
+        "threadClassFrame": "titan-trading | java.math.MutableBigInteger | com.titanexchange.matching.DecimalValues.requireScale:28",
+        "sampleWeightBytes": 1046504
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.property.PropertyTokenizer | com.titanexchange.trading.OrderTransactionService.saveResult:689",
+        "sampleWeightBytes": 1046504
+      },
+      {
+        "threadClassFrame": "titan-trading | java.lang.String | com.titanexchange.trading.OrderTransactionService.execute:589",
+        "sampleWeightBytes": 1046504
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.HashMap$Node | com.titanexchange.trading.OrderTransactionService.execute:494",
+        "sampleWeightBytes": 1046504
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.scripting.defaults.DefaultParameterHandler | com.titanexchange.trading.LedgerWriter.post:56",
+        "sampleWeightBytes": 1046504
+      },
+      {
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.execute:470",
+        "sampleWeightBytes": 1046496
+      },
+      {
+        "threadClassFrame": "titan-trading | [I | com.titanexchange.trading.OrderTransactionService.execute:494",
+        "sampleWeightBytes": 1046496
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.MetaObject | com.titanexchange.trading.LedgerWriter.post:56",
+        "sampleWeightBytes": 1046496
+      },
+      {
+        "threadClassFrame": "titan-trading | java.math.BigInteger | com.titanexchange.matching.DecimalValues.requireScale:28",
+        "sampleWeightBytes": 1046488
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.property.PropertyTokenizer | com.titanexchange.trading.OrderTransactionService.execute:648",
+        "sampleWeightBytes": 1046488
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.lang.Object; | com.titanexchange.trading.OrderTransactionService.execute:457",
+        "sampleWeightBytes": 1046464
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.cache.CacheKey | com.titanexchange.trading.OrderTransactionService.execute:457",
+        "sampleWeightBytes": 1032096
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.lang.Object; | com.titanexchange.trading.OrderTransactionService.execute:462",
+        "sampleWeightBytes": 1004160
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.util.HashMap$Node; | com.titanexchange.trading.OrderTransactionService.execute:579",
+        "sampleWeightBytes": 981680
+      },
+      {
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.cancel:240",
+        "sampleWeightBytes": 927688
+      },
+      {
+        "threadClassFrame": "titan-trading | java.lang.String | com.titanexchange.logging.TraceSequenceFilter.decide:21",
+        "sampleWeightBytes": 895440
+      },
+      {
+        "threadClassFrame": "titan-trading | java.lang.String | com.titanexchange.trading.OrderTransactionService.execute:471",
+        "sampleWeightBytes": 740976
+      },
+      {
+        "threadClassFrame": "titan-trading | java.lang.ThreadLocal$ThreadLocalMap$Entry | com.titanexchange.trading.LedgerWriter.post:56",
+        "sampleWeightBytes": 709024
+      },
+      {
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.cancel:276",
+        "sampleWeightBytes": 693216
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.property.PropertyTokenizer | com.titanexchange.trading.OrderTransactionService.execute:564",
+        "sampleWeightBytes": 689384
+      },
+      {
+        "threadClassFrame": "titan-trading | java.math.BigInteger | com.titanexchange.trading.LedgerWriter.post:56",
+        "sampleWeightBytes": 663656
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.HashMap$Node | com.titanexchange.trading.OrderTransactionService.execute:457",
+        "sampleWeightBytes": 663264
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.HashMap | com.titanexchange.trading.OrderTransactionService.execute:457",
+        "sampleWeightBytes": 643152
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.util.HashMap$Node; | com.titanexchange.trading.OrderTransactionService.execute:560",
+        "sampleWeightBytes": 626832
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.binding.MapperMethod$ParamMap | com.titanexchange.trading.OrderTransactionService.execute:465",
+        "sampleWeightBytes": 594552
+      },
+      {
+        "threadClassFrame": "titan-trading | java.lang.String | com.titanexchange.trading.TradingEngine.run:200",
+        "sampleWeightBytes": 567648
+      },
+      {
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.PgPreparedStatement | com.titanexchange.trading.LedgerWriter.post:53",
+        "sampleWeightBytes": 523368
+      },
+      {
+        "threadClassFrame": "titan-trading | [[B | com.titanexchange.trading.OrderTransactionService.execute:590",
+        "sampleWeightBytes": 523264
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.lang.Object; | com.titanexchange.trading.LedgerWriter.post:59",
+        "sampleWeightBytes": 523264
+      },
+      {
+        "threadClassFrame": "titan-trading | java.lang.StringBuilder | com.titanexchange.trading.LedgerWriter.post:49",
+        "sampleWeightBytes": 523264
+      },
+      {
+        "threadClassFrame": "titan-trading | java.lang.String | com.titanexchange.trading.OrderTransactionService.digest:780",
+        "sampleWeightBytes": 523264
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.executor.statement.RoutingStatementHandler | com.titanexchange.trading.OrderTransactionService.execute:564",
+        "sampleWeightBytes": 523264
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.HashMap | com.titanexchange.trading.LedgerWriter.post:49",
+        "sampleWeightBytes": 523264
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.property.PropertyTokenizer | com.titanexchange.trading.OrderTransactionService.cancel:276",
+        "sampleWeightBytes": 523264
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.property.PropertyTokenizer | com.titanexchange.trading.OrderTransactionService.execute:563",
+        "sampleWeightBytes": 523264
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.property.PropertyTokenizer | com.titanexchange.trading.OrderTransactionService.execute:562",
+        "sampleWeightBytes": 523264
+      },
+      {
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.execute:471",
+        "sampleWeightBytes": 523264
+      },
+      {
+        "threadClassFrame": "titan-trading | org.springframework.boot.json.JsonWriter$MemberPath | com.titanexchange.trading.OrderTransactionService.execute:579",
+        "sampleWeightBytes": 523264
+      },
+      {
+        "threadClassFrame": "titan-trading | java.lang.StringBuilder | com.titanexchange.trading.EngineLease.verifyConnection:55",
+        "sampleWeightBytes": 523264
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.math.BigInteger; | com.titanexchange.matching.DecimalValues.requireScale:28",
+        "sampleWeightBytes": 523264
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.concurrent.CopyOnWriteArrayList$COWIterator | com.titanexchange.trading.OrderTransactionService.placeOnEngine:132",
+        "sampleWeightBytes": 523264
+      },
+      {
+        "threadClassFrame": "titan-trading | java.lang.StringBuilder | com.titanexchange.trading.OrderTransactionService.execute:579",
+        "sampleWeightBytes": 523264
+      },
+      {
+        "threadClassFrame": "titan-trading | [[B | com.titanexchange.trading.OrderTransactionService.cancelOnEngine:175",
+        "sampleWeightBytes": 523264
+      },
+      {
+        "threadClassFrame": "titan-trading | org.gradle.internal.remote.internal.hub.protocol.ChannelMessage | com.titanexchange.trading.TradingEngine.run:200",
+        "sampleWeightBytes": 523264
+      },
+      {
+        "threadClassFrame": "titan-trading | java.lang.String | com.titanexchange.trading.LedgerWriter.post:53",
+        "sampleWeightBytes": 523264
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.Collections$SingletonList | com.titanexchange.trading.OrderTransactionService.placeOnEngine:132",
+        "sampleWeightBytes": 523264
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.MetaObject | com.titanexchange.trading.LedgerWriter.post:53",
+        "sampleWeightBytes": 523264
+      },
+      {
+        "threadClassFrame": "titan-trading | java.math.BigInteger | com.titanexchange.trading.OrderTransactionService.execute:564",
+        "sampleWeightBytes": 523264
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.ArrayList$Itr | com.titanexchange.trading.OrderTransactionService.execute:462",
+        "sampleWeightBytes": 523264
+      },
+      {
+        "threadClassFrame": "titan-trading | java.math.BigInteger | com.titanexchange.trading.OrderTransactionService.execute:521",
+        "sampleWeightBytes": 523264
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.HashMap$Node | com.titanexchange.trading.OrderTransactionService.loadMatchedOrders:713",
+        "sampleWeightBytes": 523264
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.TreeMap$EntryIterator | com.titanexchange.trading.LedgerWriter.post:56",
+        "sampleWeightBytes": 523264
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.executor.result.DefaultResultContext | com.titanexchange.trading.OrderTransactionService.execute:457",
+        "sampleWeightBytes": 523264
+      },
+      {
+        "threadClassFrame": "titan-trading | org.springframework.boot.json.JsonWriter$Member$$Lambda.0x00001f8001411560 | com.titanexchange.trading.TradingEngine.run:200",
+        "sampleWeightBytes": 523264
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.builder.ParameterExpression | com.titanexchange.trading.OrderTransactionService.cancel:276",
+        "sampleWeightBytes": 523264
+      },
+      {
+        "threadClassFrame": "titan-trading | com.zaxxer.hikari.pool.HikariProxyPreparedStatement | com.titanexchange.trading.LedgerWriter.post:59",
+        "sampleWeightBytes": 523264
+      },
+      {
+        "threadClassFrame": "titan-trading | org.postgresql.core.v3.ExecuteRequest | com.titanexchange.trading.LedgerWriter.post:53",
+        "sampleWeightBytes": 523264
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.HashMap$Node | com.titanexchange.trading.LedgerWriter.post:59",
+        "sampleWeightBytes": 523264
+      },
+      {
+        "threadClassFrame": "titan-trading | org.springframework.boot.json.WritableJson$1 | com.titanexchange.trading.TradingEngine.run:180",
+        "sampleWeightBytes": 523264
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.LinkedHashMap$Entry | com.titanexchange.trading.LedgerWriter.post:56",
+        "sampleWeightBytes": 523256
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.Collections$1 | com.titanexchange.trading.OrderTransactionService.placeOnEngine:132",
+        "sampleWeightBytes": 523256
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.property.PropertyTokenizer | com.titanexchange.trading.OrderTransactionService.loadMatchedOrders:713",
+        "sampleWeightBytes": 523256
+      },
+      {
+        "threadClassFrame": "titan-trading | java.lang.Long | com.titanexchange.trading.OrderTransactionService.execute:579",
+        "sampleWeightBytes": 523256
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.UUID | com.titanexchange.trading.OrderTransactionService.configuredFeeAccount:701",
+        "sampleWeightBytes": 523256
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.util.HashMap$Node; | com.titanexchange.trading.OrderTransactionService.configuredFeeAccount:702",
+        "sampleWeightBytes": 523256
+      },
+      {
+        "threadClassFrame": "titan-trading | ch.qos.logback.classic.spi.LoggingEvent | com.titanexchange.trading.OrderTransactionService.execute:471",
+        "sampleWeightBytes": 523256
+      },
+      {
+        "threadClassFrame": "titan-trading | java.lang.String | com.titanexchange.trading.OrderTransactionService.execute:560",
+        "sampleWeightBytes": 523256
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.HashMap | com.titanexchange.trading.OrderTransactionService.configuredFeeAccount:702",
+        "sampleWeightBytes": 523256
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.HashSet | com.titanexchange.trading.OrderTransactionService.loadMatchedOrders:713",
+        "sampleWeightBytes": 523256
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.GregorianCalendar | com.titanexchange.trading.OrderTransactionService.saveResult:689",
+        "sampleWeightBytes": 523256
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.ArrayList | com.titanexchange.trading.OrderTransactionService.execute:470",
+        "sampleWeightBytes": 523256
+      },
+      {
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.TimestampUtils | com.titanexchange.trading.OrderTransactionService.execute:648",
+        "sampleWeightBytes": 523256
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.executor.resultset.DefaultResultSetHandler | com.titanexchange.trading.OrderTransactionService.saveResult:692",
+        "sampleWeightBytes": 523256
+      },
+      {
+        "threadClassFrame": "titan-trading | org.postgresql.core.CachedQuery | com.titanexchange.trading.OrderTransactionService.placeOnEngine:132",
+        "sampleWeightBytes": 523256
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.Collections$UnmodifiableMap$UnmodifiableEntrySet$UnmodifiableEntry | com.titanexchange.trading.TradingEngine.run:180",
+        "sampleWeightBytes": 523256
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.mapping.BoundSql | com.titanexchange.trading.OrderTransactionService.saveResult:691",
+        "sampleWeightBytes": 523256
+      },
+      {
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.PgResultSetMetaData | com.titanexchange.trading.OrderTransactionService.cancel:234",
+        "sampleWeightBytes": 523256
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.lang.Object; | com.titanexchange.trading.OrderTransactionService.execute:465",
+        "sampleWeightBytes": 523256
+      },
+      {
+        "threadClassFrame": "titan-trading | [I | com.titanexchange.trading.LedgerWriter.post:49",
+        "sampleWeightBytes": 523256
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.concurrent.CopyOnWriteArrayList$COWIterator | com.titanexchange.trading.OrderTransactionService.cancel:215",
+        "sampleWeightBytes": 523256
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.lang.Class; | com.titanexchange.trading.OrderTransactionService.execute:465",
+        "sampleWeightBytes": 523256
+      },
+      {
+        "threadClassFrame": "titan-trading | java.lang.StringBuilder | com.titanexchange.trading.OrderTransactionService.execute:457",
+        "sampleWeightBytes": 523256
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.LinkedHashMap$Entry | com.titanexchange.trading.TradingEngine.run:180",
+        "sampleWeightBytes": 523256
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.concurrent.CopyOnWriteArrayList$COWIterator | com.titanexchange.trading.OrderTransactionService.execute:563",
+        "sampleWeightBytes": 523256
+      },
+      {
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.saveResult:691",
+        "sampleWeightBytes": 523256
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.lang.Object; | com.titanexchange.matching.MatchPlan.<init>:18",
+        "sampleWeightBytes": 523248
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.wrapper.MapWrapper | com.titanexchange.trading.OrderTransactionService.execute:562",
+        "sampleWeightBytes": 523248
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.lang.Object; | com.titanexchange.trading.OrderTransactionService.saveResult:689",
+        "sampleWeightBytes": 523248
+      },
+      {
+        "threadClassFrame": "titan-trading | [S | com.titanexchange.trading.LedgerWriter.post:59",
+        "sampleWeightBytes": 523248
+      },
+      {
+        "threadClassFrame": "titan-trading | sun.util.calendar.ZoneInfo | com.titanexchange.trading.OrderTransactionService.execute:562",
+        "sampleWeightBytes": 523248
+      },
+      {
+        "threadClassFrame": "titan-trading | org.springframework.boot.json.JsonWriter$Member$$Lambda.0x00001f8001411000 | com.titanexchange.trading.TradingEngine.run:180",
+        "sampleWeightBytes": 523248
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.lang.Object; | com.titanexchange.trading.OrderTransactionService.execute:589",
+        "sampleWeightBytes": 523248
+      },
+      {
+        "threadClassFrame": "titan-trading | java.lang.String | com.titanexchange.trading.OrderTransactionService.cancel:314",
+        "sampleWeightBytes": 523248
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.MetaObject | com.titanexchange.trading.OrderTransactionService.execute:564",
+        "sampleWeightBytes": 523248
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.property.PropertyTokenizer | com.titanexchange.trading.OrderTransactionService.cancel:287",
+        "sampleWeightBytes": 523248
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.wrapper.MapWrapper | com.titanexchange.trading.LedgerWriter.post:53",
+        "sampleWeightBytes": 523248
+      },
+      {
+        "threadClassFrame": "titan-trading | java.math.BigInteger | com.titanexchange.matching.DecimalValues.requireStorable:13",
+        "sampleWeightBytes": 523248
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.HashMap$Node | com.titanexchange.trading.OrderTransactionService.execute:589",
+        "sampleWeightBytes": 523248
+      },
+      {
+        "threadClassFrame": "titan-trading | java.lang.String | com.titanexchange.trading.OrderTransactionService.hash:772",
+        "sampleWeightBytes": 523248
+      },
+      {
+        "threadClassFrame": "titan-trading | org.postgresql.core.Tuple | com.titanexchange.trading.OrderTransactionService.execute:457",
+        "sampleWeightBytes": 523248
+      },
+      {
+        "threadClassFrame": "titan-trading | java.math.BigDecimal | com.titanexchange.trading.OrderTransactionService.execute:577",
+        "sampleWeightBytes": 523248
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.executor.resultset.DefaultResultSetHandler | com.titanexchange.trading.OrderTransactionService.configuredFeeAccount:702",
+        "sampleWeightBytes": 523248
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.mapping.BoundSql | com.titanexchange.trading.LedgerWriter.post:49",
+        "sampleWeightBytes": 523248
+      },
+      {
+        "threadClassFrame": "titan-trading | java.math.BigInteger | com.titanexchange.trading.OrderTransactionService.execute:589",
+        "sampleWeightBytes": 523248
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.math.BigInteger; | com.titanexchange.matching.DecimalValues.requireMultiple:34",
+        "sampleWeightBytes": 523248
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.MetaObject | com.titanexchange.trading.LedgerWriter.post:49",
+        "sampleWeightBytes": 523248
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.ArrayList$Itr | com.titanexchange.trading.OrderTransactionService.execute:465",
+        "sampleWeightBytes": 523248
+      },
+      {
+        "threadClassFrame": "titan-trading | java.nio.HeapCharBuffer | com.titanexchange.trading.OrderTransactionService.execute:560",
+        "sampleWeightBytes": 523248
+      },
+      {
+        "threadClassFrame": "titan-trading | java.security.MessageDigest$Delegate$CloneableDelegate | com.titanexchange.trading.OrderTransactionService.digest:780",
+        "sampleWeightBytes": 523248
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.HashMap$Node | com.titanexchange.trading.OrderTransactionService.execute:465",
+        "sampleWeightBytes": 523248
+      },
+      {
+        "threadClassFrame": "titan-trading | [I | com.titanexchange.trading.OrderTransactionService.execute:564",
+        "sampleWeightBytes": 523248
+      },
+      {
+        "threadClassFrame": "titan-trading | org.postgresql.core.v3.SimpleParameterList | com.titanexchange.trading.OrderTransactionService.execute:462",
+        "sampleWeightBytes": 523248
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.wrapper.MapWrapper | com.titanexchange.trading.OrderTransactionService.saveResult:691",
+        "sampleWeightBytes": 523248
+      },
+      {
+        "threadClassFrame": "titan-trading | [I | com.titanexchange.trading.LedgerWriter.post:56",
+        "sampleWeightBytes": 523248
+      },
+      {
+        "threadClassFrame": "titan-trading | org.springframework.boot.json.JsonValueWriter$ActiveSeries | com.titanexchange.trading.TradingEngine.run:200",
+        "sampleWeightBytes": 523240
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.mapping.BoundSql | com.titanexchange.trading.LedgerWriter.post:56",
+        "sampleWeightBytes": 523240
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.lang.Object; | com.titanexchange.trading.OrderTransactionService.cancel:215",
+        "sampleWeightBytes": 523240
+      },
+      {
+        "threadClassFrame": "titan-trading | java.sql.Timestamp | com.titanexchange.trading.LedgerWriter.post:59",
+        "sampleWeightBytes": 523240
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.lang.Object; | com.titanexchange.trading.OrderTransactionService.execute:471",
+        "sampleWeightBytes": 523240
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.lang.Object; | com.titanexchange.trading.OrderTransactionService.execute:494",
+        "sampleWeightBytes": 523240
+      },
+      {
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.PgPreparedStatement | com.titanexchange.trading.OrderTransactionService.execute:648",
+        "sampleWeightBytes": 523240
+      },
+      {
+        "threadClassFrame": "titan-trading | sun.util.calendar.Gregorian$Date | com.titanexchange.trading.OrderTransactionService.saveResult:691",
+        "sampleWeightBytes": 523240
+      },
+      {
+        "threadClassFrame": "titan-trading | java.nio.HeapByteBuffer | com.titanexchange.trading.TradingEngine.run:200",
+        "sampleWeightBytes": 523240
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.executor.SimpleExecutor | com.titanexchange.trading.OrderTransactionService.cancel:215",
+        "sampleWeightBytes": 523232
+      },
+      {
+        "threadClassFrame": "titan-trading | java.math.BigInteger | com.titanexchange.trading.OrderTransactionService.execute:494",
+        "sampleWeightBytes": 523232
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.util.HashMap$Node; | com.titanexchange.trading.TradingEngine.run:180",
+        "sampleWeightBytes": 523232
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.executor.ErrorContext | com.titanexchange.trading.LedgerWriter.post:56",
+        "sampleWeightBytes": 523232
+      },
+      {
+        "threadClassFrame": "titan-trading | com.titanexchange.trading.TradingRows$ActiveOrder | com.titanexchange.trading.OrderTransactionService.loadMatchedOrders:713",
+        "sampleWeightBytes": 523232
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.HashMap | com.titanexchange.trading.OrderTransactionService.saveResult:689",
+        "sampleWeightBytes": 523232
+      },
+      {
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.ResultWrapper | com.titanexchange.trading.OrderTransactionService.configuredFeeAccount:702",
+        "sampleWeightBytes": 523232
+      },
+      {
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.TimestampUtils | com.titanexchange.trading.LedgerWriter.post:59",
+        "sampleWeightBytes": 523232
+      },
+      {
+        "threadClassFrame": "titan-trading | java.lang.reflect.Constructor | com.titanexchange.trading.OrderTransactionService.cancel:276",
+        "sampleWeightBytes": 523232
+      },
+      {
+        "threadClassFrame": "titan-trading | com.titanexchange.matching.MatchPlan$Trade | com.titanexchange.matching.MatchingEngine.plan:43",
+        "sampleWeightBytes": 523232
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.HashMap | com.titanexchange.trading.OrderTransactionService.execute:462",
+        "sampleWeightBytes": 523224
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.HashMap | com.titanexchange.trading.LedgerWriter.post:56",
+        "sampleWeightBytes": 523224
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.HashMap | com.titanexchange.trading.OrderTransactionService.saveResult:694",
+        "sampleWeightBytes": 523224
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.util.HashMap$Node; | com.titanexchange.trading.OrderTransactionService.execute:462",
+        "sampleWeightBytes": 523224
+      },
+      {
+        "threadClassFrame": "titan-trading | java.nio.HeapCharBuffer | com.titanexchange.trading.TradingEngine.run:200",
+        "sampleWeightBytes": 523224
+      },
+      {
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.digest:780",
+        "sampleWeightBytes": 523224
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.LinkedHashMap | com.titanexchange.trading.OrderTransactionService.execute:579",
+        "sampleWeightBytes": 523216
+      },
+      {
+        "threadClassFrame": "titan-trading | java.net.URL | com.titanexchange.trading.OrderTransactionService.cancel:276",
+        "sampleWeightBytes": 523216
+      },
+      {
+        "threadClassFrame": "titan-trading | java.nio.HeapCharBuffer | com.titanexchange.trading.OrderTransactionService.execute:471",
+        "sampleWeightBytes": 523216
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.lang.Object; | com.titanexchange.trading.OrderTransactionService.execute:621",
+        "sampleWeightBytes": 523216
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.regex.Pattern | com.titanexchange.trading.OrderTransactionService.cancel:276",
+        "sampleWeightBytes": 523216
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.lang.Object; | com.titanexchange.trading.OrderTransactionService.loadMatchedOrders:713",
+        "sampleWeightBytes": 523216
+      },
+      {
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.PgPreparedStatement | com.titanexchange.trading.OrderTransactionService.saveResult:691",
+        "sampleWeightBytes": 523208
+      },
+      {
+        "threadClassFrame": "titan-trading | tools.jackson.databind.deser.DeserializationContextExt$Impl | com.titanexchange.trading.OrderTransactionService.cancel:240",
+        "sampleWeightBytes": 523208
+      },
+      {
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.PgPreparedStatement | com.titanexchange.trading.LedgerWriter.post:59",
+        "sampleWeightBytes": 523192
+      },
+      {
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.cancel:215",
+        "sampleWeightBytes": 523184
+      },
+      {
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.PgPreparedStatement | com.titanexchange.trading.OrderTransactionService.execute:494",
+        "sampleWeightBytes": 523176
+      },
+      {
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.PgResultSet | com.titanexchange.trading.OrderTransactionService.configuredFeeAccount:702",
+        "sampleWeightBytes": 523168
+      },
+      {
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.saveResult:686",
+        "sampleWeightBytes": 523064
+      },
+      {
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.cancel:238",
+        "sampleWeightBytes": 523016
+      },
+      {
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.saveResult:689",
+        "sampleWeightBytes": 522920
+      },
+      {
+        "threadClassFrame": "titan-trading | [C | com.titanexchange.trading.OrderTransactionService.loadMatchedOrders:713",
+        "sampleWeightBytes": 522568
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.lang.classfile.constantpool.PoolEntry; | com.titanexchange.trading.OrderTransactionService.cancel:276",
+        "sampleWeightBytes": 521096
+      },
+      {
+        "threadClassFrame": "titan-trading | [I | no application frame in captured stack",
+        "sampleWeightBytes": 520352
+      },
+      {
+        "threadClassFrame": "titan-trading | [I | com.titanexchange.trading.OrderTransactionService.saveResult:686",
+        "sampleWeightBytes": 515600
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.HashMap$Node | com.titanexchange.trading.OrderTransactionService.configuredFeeAccount:702",
+        "sampleWeightBytes": 493800
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.lang.Object; | com.titanexchange.trading.TradingEngine.run:180",
+        "sampleWeightBytes": 484056
+      },
+      {
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.logging.TraceSequenceFilter.decide:21",
+        "sampleWeightBytes": 483544
+      },
+      {
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.PgResultSet | com.titanexchange.trading.OrderTransactionService.execute:462",
+        "sampleWeightBytes": 476512
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.MetaObject | com.titanexchange.trading.OrderTransactionService.execute:562",
+        "sampleWeightBytes": 463112
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.executor.ErrorContext | com.titanexchange.trading.OrderTransactionService.execute:462",
+        "sampleWeightBytes": 463072
+      },
+      {
+        "threadClassFrame": "titan-trading | [J | com.titanexchange.trading.OrderTransactionService.loadMatchedOrders:713",
+        "sampleWeightBytes": 462824
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.LinkedHashMap$Entry | com.titanexchange.trading.TradingEngine.run:200",
+        "sampleWeightBytes": 461712
+      },
+      {
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.execute:560",
+        "sampleWeightBytes": 461696
+      },
+      {
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.saveResult:692",
+        "sampleWeightBytes": 459856
+      },
+      {
+        "threadClassFrame": "titan-trading | org.springframework.boot.json.JsonWriter$MemberPath | com.titanexchange.trading.OrderTransactionService.execute:471",
+        "sampleWeightBytes": 439136
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.HashMap | com.titanexchange.trading.OrderTransactionService.execute:521",
+        "sampleWeightBytes": 435832
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.util.HashMap$Node; | com.titanexchange.trading.OrderTransactionService.placeOnEngine:132",
+        "sampleWeightBytes": 435800
+      },
+      {
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.execute:457",
+        "sampleWeightBytes": 434384
+      },
+      {
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.PgResultSet | com.titanexchange.trading.OrderTransactionService.execute:521",
+        "sampleWeightBytes": 433896
+      },
+      {
+        "threadClassFrame": "titan-trading | java.lang.ThreadLocal$ThreadLocalMap$Entry | com.titanexchange.trading.OrderTransactionService.cancel:215",
+        "sampleWeightBytes": 430416
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.HashMap$Node | com.titanexchange.trading.OrderTransactionService.execute:471",
+        "sampleWeightBytes": 430328
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.HashMap | com.titanexchange.trading.TradingEngine.run:200",
+        "sampleWeightBytes": 426960
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.HashSet | com.titanexchange.trading.OrderTransactionService.execute:579",
+        "sampleWeightBytes": 406624
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.ArrayList$Itr | com.titanexchange.trading.OrderTransactionService.cancel:314",
+        "sampleWeightBytes": 398456
+      },
+      {
+        "threadClassFrame": "titan-trading | java.lang.StringBuilder | com.titanexchange.trading.OrderTransactionService.loadMatchedOrders:713",
+        "sampleWeightBytes": 382752
+      },
+      {
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.PgStatement | com.titanexchange.trading.OrderTransactionService.cancelOnEngine:175",
+        "sampleWeightBytes": 325216
+      },
+      {
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.ResultWrapper | com.titanexchange.trading.OrderTransactionService.execute:589",
+        "sampleWeightBytes": 279936
+      },
+      {
+        "threadClassFrame": "titan-trading | java.math.MutableBigInteger | com.titanexchange.trading.LedgerWriter.post:56",
+        "sampleWeightBytes": 255112
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.concurrent.locks.ReentrantLock$NonfairSync | com.titanexchange.trading.OrderTransactionService.execute:462",
+        "sampleWeightBytes": 247896
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.HashMap$Node | com.titanexchange.trading.OrderTransactionService.execute:560",
+        "sampleWeightBytes": 234624
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.wrapper.BeanWrapper | com.titanexchange.trading.OrderTransactionService.execute:589",
+        "sampleWeightBytes": 232152
+      },
+      {
+        "threadClassFrame": "titan-trading | [I | com.titanexchange.trading.OrderTransactionService.digest:781",
+        "sampleWeightBytes": 231512
+      },
+      {
+        "threadClassFrame": "titan-trading | java.lang.invoke.MethodType | com.titanexchange.trading.OrderTransactionService.execute:470",
+        "sampleWeightBytes": 229792
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.wrapper.BeanWrapper | com.titanexchange.trading.OrderTransactionService.execute:562",
+        "sampleWeightBytes": 225536
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.lang.Object; | com.titanexchange.trading.OrderTransactionService.execute:560",
+        "sampleWeightBytes": 225464
+      },
+      {
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.execute:465",
+        "sampleWeightBytes": 225016
+      },
+      {
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.execute:579",
+        "sampleWeightBytes": 221448
+      },
+      {
+        "threadClassFrame": "titan-trading | org.postgresql.core.v3.SimpleParameterList | com.titanexchange.trading.OrderTransactionService.configuredFeeAccount:702",
+        "sampleWeightBytes": 220408
+      },
+      {
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.PgStatement$StatementResultHandler | com.titanexchange.trading.OrderTransactionService.cancel:234",
+        "sampleWeightBytes": 219880
+      },
+      {
+        "threadClassFrame": "titan-trading | java.math.BigDecimal | com.titanexchange.matching.MarketRules.calculateFee:78",
+        "sampleWeightBytes": 219528
+      },
+      {
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.placeOnEngine:132",
+        "sampleWeightBytes": 217640
+      },
+      {
+        "threadClassFrame": "titan-trading | org.postgresql.core.v3.SimpleParameterList | com.titanexchange.trading.LedgerWriter.post:53",
+        "sampleWeightBytes": 215400
+      },
+      {
+        "threadClassFrame": "titan-trading | java.lang.StringBuilder | com.titanexchange.trading.LedgerWriter.post:56",
+        "sampleWeightBytes": 211688
+      },
+      {
+        "threadClassFrame": "titan-trading | org.springframework.transaction.support.AbstractPlatformTransactionManager$$Lambda.0x00001f8001bdb318 | com.titanexchange.trading.OrderTransactionService.placeOnEngine:132",
+        "sampleWeightBytes": 198232
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.executor.statement.PreparedStatementHandler | com.titanexchange.trading.LedgerWriter.post:56",
+        "sampleWeightBytes": 185736
+      },
+      {
+        "threadClassFrame": "titan-trading | org.postgresql.core.Tuple | com.titanexchange.trading.OrderTransactionService.loadMatchedOrders:713",
+        "sampleWeightBytes": 183752
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.MetaClass | com.titanexchange.trading.OrderTransactionService.cancel:287",
+        "sampleWeightBytes": 180072
+      },
+      {
+        "threadClassFrame": "titan-trading | java.lang.String | com.titanexchange.trading.OrderTransactionService.execute:590",
+        "sampleWeightBytes": 173208
+      },
+      {
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.PgStatement$StatementResultHandler | com.titanexchange.trading.OrderTransactionService.placeOnEngine:132",
+        "sampleWeightBytes": 170960
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.executor.ErrorContext | com.titanexchange.trading.LedgerWriter.post:59",
+        "sampleWeightBytes": 170072
+      },
+      {
+        "threadClassFrame": "titan-trading | org.springframework.boot.json.JsonWriter$Member$$Lambda.0x00001f8001411000 | com.titanexchange.trading.TradingEngine.run:200",
+        "sampleWeightBytes": 148808
+      },
+      {
+        "threadClassFrame": "titan-trading | [C | com.titanexchange.trading.OrderTransactionService.cancel:238",
+        "sampleWeightBytes": 131856
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.lang.reflect.Type; | com.titanexchange.trading.OrderTransactionService.cancel:276",
+        "sampleWeightBytes": 130464
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.HashMap | com.titanexchange.trading.OrderTransactionService.execute:494",
+        "sampleWeightBytes": 122496
+      },
+      {
+        "threadClassFrame": "titan-trading | org.apache.ibatis.executor.resultset.DefaultResultSetHandler | com.titanexchange.trading.OrderTransactionService.cancel:314",
+        "sampleWeightBytes": 80800
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.util.HashMap$Node; | com.titanexchange.trading.OrderTransactionService.execute:465",
+        "sampleWeightBytes": 50832
+      },
+      {
+        "threadClassFrame": "titan-trading | java.math.BigDecimal | com.titanexchange.matching.DecimalValues.requireStorable:13",
+        "sampleWeightBytes": 50376
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.LinkedHashMap$Entry | com.titanexchange.trading.OrderTransactionService.execute:563",
+        "sampleWeightBytes": 45056
+      },
+      {
+        "threadClassFrame": "titan-trading | [I | com.titanexchange.matching.DecimalValues.requireScale:28",
+        "sampleWeightBytes": 41600
+      },
+      {
+        "threadClassFrame": "titan-trading | [Ljava.util.HashMap$Node; | com.titanexchange.trading.LedgerWriter.post:59",
+        "sampleWeightBytes": 36752
+      },
+      {
+        "threadClassFrame": "titan-trading | java.util.HashMap | com.titanexchange.trading.OrderTransactionService.cancel:259",
+        "sampleWeightBytes": 24368
+      }
+    ],
+    "load": {
+      "scope": "loopback_http_signed_jwt_engine_database_closed_loop",
+      "clients": "8",
+      "queue_capacity": "100",
+      "response_wait_millis": "100",
+      "generation_seconds": "10",
+      "max_cycles_per_client": "1000",
+      "java_version": "25.0.3",
+      "postgres_version": "18.1 (Debian 18.1-1.pgdg13+2)",
+      "os_arch": "aarch64",
+      "max_heap_bytes": "536870912",
+      "matched_orders": "535",
+      "canceled_orders": "184",
+      "elapsed_with_drain_seconds": "10.042",
+      "new_commands_per_second": "89.918",
+      "http_status_200": "1806",
+      "http_status_202": "20",
+      "http_status_404": "3",
+      "http_count": "1829",
+      "http_p50_ms": "40.517",
+      "http_p95_ms": "78.305",
+      "http_p99_ms": "104.494",
+      "http_max_ms": "110.442",
+      "completion_count": "1806",
+      "completion_p50_ms": "40.661",
+      "completion_p95_ms": "78.387",
+      "completion_p99_ms": "128.734",
+      "completion_max_ms": "171.597",
+      "client_0_matched": "67",
+      "client_0_canceled": "23",
+      "client_0_completion_count": "226",
+      "client_0_completion_p50_ms": "42.116",
+      "client_0_completion_p95_ms": "74.333",
+      "client_0_completion_p99_ms": "99.664",
+      "client_0_completion_max_ms": "138.556",
+      "client_1_matched": "67",
+      "client_1_canceled": "23",
+      "client_1_completion_count": "226",
+      "client_1_completion_p50_ms": "40.703",
+      "client_1_completion_p95_ms": "75.270",
+      "client_1_completion_p99_ms": "94.276",
+      "client_1_completion_max_ms": "137.106",
+      "client_2_matched": "67",
+      "client_2_canceled": "23",
+      "client_2_completion_count": "226",
+      "client_2_completion_p50_ms": "40.091",
+      "client_2_completion_p95_ms": "81.791",
+      "client_2_completion_p99_ms": "131.809",
+      "client_2_completion_max_ms": "155.277",
+      "client_3_matched": "66",
+      "client_3_canceled": "23",
+      "client_3_completion_count": "224",
+      "client_3_completion_p50_ms": "40.790",
+      "client_3_completion_p95_ms": "70.316",
+      "client_3_completion_p99_ms": "132.639",
+      "client_3_completion_max_ms": "171.597",
+      "client_4_matched": "67",
+      "client_4_canceled": "23",
+      "client_4_completion_count": "226",
+      "client_4_completion_p50_ms": "41.131",
+      "client_4_completion_p95_ms": "73.389",
+      "client_4_completion_p99_ms": "105.072",
+      "client_4_completion_max_ms": "141.042",
+      "client_5_matched": "67",
+      "client_5_canceled": "23",
+      "client_5_completion_count": "226",
+      "client_5_completion_p50_ms": "39.554",
+      "client_5_completion_p95_ms": "72.170",
+      "client_5_completion_p99_ms": "98.906",
+      "client_5_completion_max_ms": "130.286",
+      "client_6_matched": "67",
+      "client_6_canceled": "23",
+      "client_6_completion_count": "226",
+      "client_6_completion_p50_ms": "39.856",
+      "client_6_completion_p95_ms": "80.927",
+      "client_6_completion_p99_ms": "129.750",
+      "client_6_completion_max_ms": "139.016",
+      "client_7_matched": "67",
+      "client_7_canceled": "23",
+      "client_7_completion_count": "226",
+      "client_7_completion_p50_ms": "40.620",
+      "client_7_completion_p95_ms": "75.766",
+      "client_7_completion_p99_ms": "101.039",
+      "client_7_completion_max_ms": "153.112",
+      "final_consistency": "passed"
+    }
+  },
+  "after": {
+    "allocationSamples": 1432,
+    "garbageCollections": 3,
+    "gcPauseMillis": 13.919083,
+    "engineAllocationRanking": [
+      {
+        "sampleWeightBytes": 37339992,
+        "threadClassFrame": "titan-trading | [C | com.titanexchange.trading.TradingEngine.run:180"
+      },
+      {
+        "sampleWeightBytes": 34471616,
+        "threadClassFrame": "titan-trading | [C | com.titanexchange.trading.TradingEngine.run:200"
+      },
+      {
+        "sampleWeightBytes": 13063400,
+        "threadClassFrame": "titan-trading | [C | com.titanexchange.trading.OrderTransactionService.execute:471"
+      },
+      {
+        "sampleWeightBytes": 10556016,
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.execute:494"
+      },
+      {
+        "sampleWeightBytes": 9926952,
+        "threadClassFrame": "titan-trading | [C | com.titanexchange.trading.OrderTransactionService.execute:621"
+      },
+      {
+        "sampleWeightBytes": 6658280,
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.execute:562"
+      },
+      {
+        "sampleWeightBytes": 6583584,
+        "threadClassFrame": "titan-trading | [I | com.titanexchange.matching.DecimalValues.requireStorable:14"
+      },
+      {
+        "sampleWeightBytes": 6495536,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.property.PropertyTokenizer | com.titanexchange.trading.LedgerWriter.post:59"
+      },
+      {
+        "sampleWeightBytes": 6483352,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.property.PropertyTokenizer | com.titanexchange.trading.OrderTransactionService.execute:465"
+      },
+      {
+        "sampleWeightBytes": 6474912,
+        "threadClassFrame": "titan-trading | [C | com.titanexchange.trading.OrderTransactionService.execute:579"
+      },
+      {
+        "sampleWeightBytes": 5927584,
+        "threadClassFrame": "titan-trading | [Ljava.util.HashMap$Node; | com.titanexchange.trading.TradingEngine.run:200"
+      },
+      {
+        "sampleWeightBytes": 5866112,
+        "threadClassFrame": "titan-trading | java.util.HashMap | com.titanexchange.trading.OrderTransactionService.execute:494"
+      },
+      {
+        "sampleWeightBytes": 5526232,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.MetaObject | com.titanexchange.trading.LedgerWriter.post:59"
+      },
+      {
+        "sampleWeightBytes": 5416800,
+        "threadClassFrame": "titan-trading | org.postgresql.core.v3.ExecuteRequest | com.titanexchange.trading.OrderTransactionService.execute:521"
+      },
+      {
+        "sampleWeightBytes": 5399720,
+        "threadClassFrame": "titan-trading | [I | com.titanexchange.trading.OrderTransactionService.loadMatchedOrders:713"
+      },
+      {
+        "sampleWeightBytes": 5302608,
+        "threadClassFrame": "titan-trading | [Ljava.util.HashMap$Node; | com.titanexchange.trading.OrderTransactionService.execute:465"
+      },
+      {
+        "sampleWeightBytes": 4999264,
+        "threadClassFrame": "titan-trading | java.math.BigInteger | com.titanexchange.matching.DecimalValues.requireStorable:14"
+      },
+      {
+        "sampleWeightBytes": 4892520,
+        "threadClassFrame": "titan-trading | sun.util.calendar.ZoneInfo | com.titanexchange.trading.LedgerWriter.post:49"
+      },
+      {
+        "sampleWeightBytes": 4892192,
+        "threadClassFrame": "titan-trading | org.postgresql.util.ByteConverter$PositiveShorts | com.titanexchange.trading.LedgerWriter.post:59"
+      },
+      {
+        "sampleWeightBytes": 4646976,
+        "threadClassFrame": "titan-trading | [Ljava.util.HashMap$Node; | com.titanexchange.trading.OrderTransactionService.configuredFeeAccount:702"
+      },
+      {
+        "sampleWeightBytes": 4613640,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.MetaObject | com.titanexchange.trading.OrderTransactionService.saveResult:689"
+      },
+      {
+        "sampleWeightBytes": 4592096,
+        "threadClassFrame": "titan-trading | org.springframework.boot.json.JsonWriter$MemberPath | com.titanexchange.trading.TradingEngine.run:180"
+      },
+      {
+        "sampleWeightBytes": 4460096,
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.LedgerWriter.post:48"
+      },
+      {
+        "sampleWeightBytes": 4425328,
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.execute:579"
+      },
+      {
+        "sampleWeightBytes": 4294680,
+        "threadClassFrame": "titan-trading | [Ljava.lang.Object; | com.titanexchange.trading.OrderTransactionService.loadMatchedOrders:713"
+      },
+      {
+        "sampleWeightBytes": 4270960,
+        "threadClassFrame": "titan-trading | java.math.BigDecimal | com.titanexchange.matching.DecimalValues.requireScale:29"
+      },
+      {
+        "sampleWeightBytes": 4207472,
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.LedgerWriter.post:59"
+      },
+      {
+        "sampleWeightBytes": 4060736,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.executor.resultset.DefaultResultSetHandler | com.titanexchange.trading.OrderTransactionService.execute:457"
+      },
+      {
+        "sampleWeightBytes": 4033064,
+        "threadClassFrame": "titan-trading | org.springframework.boot.json.JsonValueWriter$$Lambda.0x00000f000141a118 | com.titanexchange.trading.OrderTransactionService.execute:579"
+      },
+      {
+        "sampleWeightBytes": 3784648,
+        "threadClassFrame": "titan-trading | [C | com.titanexchange.trading.OrderTransactionService.execute:560"
+      },
+      {
+        "sampleWeightBytes": 3743656,
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.TradingEngine.run:180"
+      },
+      {
+        "sampleWeightBytes": 3617584,
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.execute:465"
+      },
+      {
+        "sampleWeightBytes": 3580512,
+        "threadClassFrame": "titan-trading | java.math.BigInteger | com.titanexchange.trading.LedgerWriter.post:56"
+      },
+      {
+        "sampleWeightBytes": 3547816,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.property.PropertyTokenizer | com.titanexchange.trading.LedgerWriter.post:56"
+      },
+      {
+        "sampleWeightBytes": 3487264,
+        "threadClassFrame": "titan-trading | sun.security.provider.SHA2$SHA256 | com.titanexchange.trading.OrderTransactionService.digest:780"
+      },
+      {
+        "sampleWeightBytes": 3106976,
+        "threadClassFrame": "titan-trading | java.math.MutableBigInteger | com.titanexchange.trading.LedgerWriter.post:56"
+      },
+      {
+        "sampleWeightBytes": 2962672,
+        "threadClassFrame": "titan-trading | [C | com.titanexchange.trading.OrderTransactionService.cancel:238"
+      },
+      {
+        "sampleWeightBytes": 2616240,
+        "threadClassFrame": "titan-trading | java.util.HashMap | com.titanexchange.trading.LedgerWriter.post:59"
+      },
+      {
+        "sampleWeightBytes": 2558096,
+        "threadClassFrame": "titan-trading | [Ljava.util.HashMap$Node; | com.titanexchange.trading.TradingEngine.run:180"
+      },
+      {
+        "sampleWeightBytes": 2469440,
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.LedgerWriter.post:56"
+      },
+      {
+        "sampleWeightBytes": 2357336,
+        "threadClassFrame": "titan-trading | [Ljava.lang.Class; | com.titanexchange.trading.OrderTransactionService.execute:462"
+      },
+      {
+        "sampleWeightBytes": 2208264,
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.execute:471"
+      },
+      {
+        "sampleWeightBytes": 2079336,
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.logging.TraceSequenceFilter.decide:21"
+      },
+      {
+        "sampleWeightBytes": 1832584,
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.execute:648"
+      },
+      {
+        "sampleWeightBytes": 1741792,
+        "threadClassFrame": "titan-trading | [I | com.titanexchange.trading.LedgerWriter.post:56"
+      },
+      {
+        "sampleWeightBytes": 1717480,
+        "threadClassFrame": "titan-trading | java.lang.String | com.titanexchange.logging.TraceSequenceFilter.decide:21"
+      },
+      {
+        "sampleWeightBytes": 1569760,
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.placeOnEngine:132"
+      },
+      {
+        "sampleWeightBytes": 1569752,
+        "threadClassFrame": "titan-trading | [C | com.titanexchange.trading.OrderTransactionService.cancel:328"
+      },
+      {
+        "sampleWeightBytes": 1569752,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.property.PropertyTokenizer | com.titanexchange.trading.LedgerWriter.post:49"
+      },
+      {
+        "sampleWeightBytes": 1569736,
+        "threadClassFrame": "titan-trading | java.util.HashMap$Node | com.titanexchange.trading.OrderTransactionService.execute:457"
+      },
+      {
+        "sampleWeightBytes": 1569480,
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.loadMatchedOrders:713"
+      },
+      {
+        "sampleWeightBytes": 1564040,
+        "threadClassFrame": "titan-trading | [Ljava.lang.Object; | com.titanexchange.trading.OrderTransactionService.execute:465"
+      },
+      {
+        "sampleWeightBytes": 1524864,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.property.PropertyTokenizer | com.titanexchange.trading.OrderTransactionService.execute:562"
+      },
+      {
+        "sampleWeightBytes": 1482664,
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.cancel:276"
+      },
+      {
+        "sampleWeightBytes": 1477424,
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.TradingEngine.run:200"
+      },
+      {
+        "sampleWeightBytes": 1475184,
+        "threadClassFrame": "titan-trading | java.util.HashMap$Node | com.titanexchange.trading.TradingEngine.run:200"
+      },
+      {
+        "sampleWeightBytes": 1331816,
+        "threadClassFrame": "titan-trading | java.util.HashMap$Node | com.titanexchange.trading.LedgerWriter.post:56"
+      },
+      {
+        "sampleWeightBytes": 1291424,
+        "threadClassFrame": "titan-trading | [Ljava.lang.Object; | com.titanexchange.trading.TradingEngine.run:200"
+      },
+      {
+        "sampleWeightBytes": 1263472,
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.execute:457"
+      },
+      {
+        "sampleWeightBytes": 1124968,
+        "threadClassFrame": "titan-trading | java.util.HashMap | com.titanexchange.trading.OrderTransactionService.saveResult:692"
+      },
+      {
+        "sampleWeightBytes": 1046520,
+        "threadClassFrame": "titan-trading | org.springframework.boot.json.WritableJson$1 | com.titanexchange.trading.TradingEngine.run:200"
+      },
+      {
+        "sampleWeightBytes": 1046520,
+        "threadClassFrame": "titan-trading | java.lang.String | com.titanexchange.trading.OrderTransactionService.execute:589"
+      },
+      {
+        "sampleWeightBytes": 1046520,
+        "threadClassFrame": "titan-trading | java.lang.String | com.titanexchange.trading.LedgerWriter.post:56"
+      },
+      {
+        "sampleWeightBytes": 1046512,
+        "threadClassFrame": "titan-trading | java.util.HashMap | com.titanexchange.trading.LedgerWriter.post:53"
+      },
+      {
+        "sampleWeightBytes": 1046512,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.MetaClass | com.titanexchange.trading.LedgerWriter.post:49"
+      },
+      {
+        "sampleWeightBytes": 1046504,
+        "threadClassFrame": "titan-trading | java.util.HashMap$Node | com.titanexchange.trading.OrderTransactionService.execute:462"
+      },
+      {
+        "sampleWeightBytes": 1046496,
+        "threadClassFrame": "titan-trading | java.lang.String | com.titanexchange.trading.OrderTransactionService.execute:560"
+      },
+      {
+        "sampleWeightBytes": 1046496,
+        "threadClassFrame": "titan-trading | org.gradle.internal.remote.internal.hub.protocol.ChannelMessage | com.titanexchange.trading.TradingEngine.run:180"
+      },
+      {
+        "sampleWeightBytes": 1046464,
+        "threadClassFrame": "titan-trading | java.math.BigInteger | com.titanexchange.trading.LedgerWriter.post:59"
+      },
+      {
+        "sampleWeightBytes": 1046440,
+        "threadClassFrame": "titan-trading | sun.util.calendar.Gregorian$Date | com.titanexchange.trading.LedgerWriter.post:49"
+      },
+      {
+        "sampleWeightBytes": 1046216,
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.saveResult:686"
+      },
+      {
+        "sampleWeightBytes": 1045736,
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.execute:560"
+      },
+      {
+        "sampleWeightBytes": 1045432,
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.execute:564"
+      },
+      {
+        "sampleWeightBytes": 999672,
+        "threadClassFrame": "titan-trading | org.gradle.internal.dispatch.MethodInvocation | com.titanexchange.trading.OrderTransactionService.execute:579"
+      },
+      {
+        "sampleWeightBytes": 974800,
+        "threadClassFrame": "titan-trading | [Ljava.util.HashMap$Node; | com.titanexchange.trading.OrderTransactionService.execute:621"
+      },
+      {
+        "sampleWeightBytes": 954256,
+        "threadClassFrame": "titan-trading | java.math.BigDecimal | com.titanexchange.matching.DecimalValues.requireStorable:14"
+      },
+      {
+        "sampleWeightBytes": 945304,
+        "threadClassFrame": "titan-trading | java.lang.String | com.titanexchange.trading.OrderTransactionService.execute:564"
+      },
+      {
+        "sampleWeightBytes": 781648,
+        "threadClassFrame": "titan-trading | org.springframework.boot.json.JsonWriter$MemberPath | com.titanexchange.trading.OrderTransactionService.execute:621"
+      },
+      {
+        "sampleWeightBytes": 750744,
+        "threadClassFrame": "titan-trading | [Ljava.util.HashMap$Node; | com.titanexchange.trading.OrderTransactionService.execute:462"
+      },
+      {
+        "sampleWeightBytes": 748248,
+        "threadClassFrame": "titan-trading | java.math.MutableBigInteger | com.titanexchange.trading.OrderTransactionService.execute:648"
+      },
+      {
+        "sampleWeightBytes": 688864,
+        "threadClassFrame": "titan-trading | java.util.HashMap | com.titanexchange.trading.OrderTransactionService.execute:457"
+      },
+      {
+        "sampleWeightBytes": 684256,
+        "threadClassFrame": "titan-trading | java.math.MutableBigInteger | com.titanexchange.matching.DecimalValues.requireStorable:14"
+      },
+      {
+        "sampleWeightBytes": 541656,
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.saveResult:687"
+      },
+      {
+        "sampleWeightBytes": 539528,
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.execute:589"
+      },
+      {
+        "sampleWeightBytes": 523336,
+        "threadClassFrame": "titan-trading | [Ljava.util.HashMap$Node; | com.titanexchange.trading.OrderTransactionService.cancel:328"
+      },
+      {
+        "sampleWeightBytes": 523264,
+        "threadClassFrame": "titan-trading | [S | com.titanexchange.trading.LedgerWriter.post:56"
+      },
+      {
+        "sampleWeightBytes": 523264,
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.StatementCancelTimerTask | com.titanexchange.trading.OrderTransactionService.cancel:221"
+      },
+      {
+        "sampleWeightBytes": 523264,
+        "threadClassFrame": "titan-trading | java.util.HashMap | com.titanexchange.trading.OrderTransactionService.execute:465"
+      },
+      {
+        "sampleWeightBytes": 523264,
+        "threadClassFrame": "titan-trading | java.util.HashMap | com.titanexchange.trading.OrderTransactionService.execute:471"
+      },
+      {
+        "sampleWeightBytes": 523264,
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.PgStatement$StatementResultHandler | com.titanexchange.trading.LedgerWriter.post:53"
+      },
+      {
+        "sampleWeightBytes": 523264,
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.PgStatement$StatementResultHandler | com.titanexchange.trading.LedgerWriter.post:56"
+      },
+      {
+        "sampleWeightBytes": 523264,
+        "threadClassFrame": "titan-trading | java.lang.String | com.titanexchange.trading.OrderTransactionService.execute:579"
+      },
+      {
+        "sampleWeightBytes": 523264,
+        "threadClassFrame": "titan-trading | java.util.HashMap$Node | com.titanexchange.logging.MdcScope.<init>:17"
+      },
+      {
+        "sampleWeightBytes": 523264,
+        "threadClassFrame": "titan-trading | java.lang.Integer | com.titanexchange.trading.OrderTransactionService.cancel:221"
+      },
+      {
+        "sampleWeightBytes": 523264,
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.StatementCancelTimerTask | com.titanexchange.trading.LedgerWriter.post:49"
+      },
+      {
+        "sampleWeightBytes": 523264,
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.ResourceLock | com.titanexchange.trading.OrderTransactionService.execute:648"
+      },
+      {
+        "sampleWeightBytes": 523264,
+        "threadClassFrame": "titan-trading | [Ljava.math.BigInteger; | com.titanexchange.trading.LedgerWriter.post:56"
+      },
+      {
+        "sampleWeightBytes": 523264,
+        "threadClassFrame": "titan-trading | tools.jackson.core.util.TextBuffer | com.titanexchange.trading.OrderTransactionService.saveResult:686"
+      },
+      {
+        "sampleWeightBytes": 523264,
+        "threadClassFrame": "titan-trading | java.util.LinkedHashMap$LinkedKeyIterator | com.titanexchange.trading.OrderTransactionService.placeOnEngine:132"
+      },
+      {
+        "sampleWeightBytes": 523264,
+        "threadClassFrame": "titan-trading | java.lang.Object | com.titanexchange.trading.LedgerWriter.post:56"
+      },
+      {
+        "sampleWeightBytes": 523264,
+        "threadClassFrame": "titan-trading | java.lang.String | com.titanexchange.trading.OrderTransactionService.cancel:276"
+      },
+      {
+        "sampleWeightBytes": 523264,
+        "threadClassFrame": "titan-trading | java.util.HashMap$Node | com.titanexchange.trading.TradingEngine.run:180"
+      },
+      {
+        "sampleWeightBytes": 523264,
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.LedgerWriter.post:53"
+      },
+      {
+        "sampleWeightBytes": 523264,
+        "threadClassFrame": "titan-trading | java.util.Collections$UnmodifiableMap | com.titanexchange.trading.TradingEngine.run:200"
+      },
+      {
+        "sampleWeightBytes": 523264,
+        "threadClassFrame": "titan-trading | java.util.ArrayList | com.titanexchange.trading.OrderTransactionService.configuredFeeAccount:702"
+      },
+      {
+        "sampleWeightBytes": 523264,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.executor.statement.RoutingStatementHandler | com.titanexchange.trading.OrderTransactionService.execute:465"
+      },
+      {
+        "sampleWeightBytes": 523264,
+        "threadClassFrame": "titan-trading | org.postgresql.core.AsciiStringInterner$TempKey | com.titanexchange.trading.OrderTransactionService.execute:494"
+      },
+      {
+        "sampleWeightBytes": 523264,
+        "threadClassFrame": "titan-trading | java.util.HashMap$Node | com.titanexchange.trading.OrderTransactionService.execute:471"
+      },
+      {
+        "sampleWeightBytes": 523264,
+        "threadClassFrame": "titan-trading | [I | com.titanexchange.trading.OrderTransactionService.execute:589"
+      },
+      {
+        "sampleWeightBytes": 523264,
+        "threadClassFrame": "titan-trading | com.titanexchange.trading.LedgerWriter$Entry | com.titanexchange.trading.OrderTransactionService.entry:760"
+      },
+      {
+        "sampleWeightBytes": 523264,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.property.PropertyTokenizer | com.titanexchange.trading.OrderTransactionService.configuredFeeAccount:702"
+      },
+      {
+        "sampleWeightBytes": 523264,
+        "threadClassFrame": "titan-trading | java.lang.StringBuilder | com.titanexchange.trading.OrderTransactionService.execute:462"
+      },
+      {
+        "sampleWeightBytes": 523264,
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.ResourceLock | com.titanexchange.trading.OrderTransactionService.placeOnEngine:132"
+      },
+      {
+        "sampleWeightBytes": 523256,
+        "threadClassFrame": "titan-trading | java.util.HashMap$Node | com.titanexchange.trading.OrderTransactionService.saveResult:692"
+      },
+      {
+        "sampleWeightBytes": 523256,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.wrapper.BeanWrapper | com.titanexchange.trading.LedgerWriter.post:59"
+      },
+      {
+        "sampleWeightBytes": 523256,
+        "threadClassFrame": "titan-trading | [I | com.titanexchange.trading.OrderTransactionService.execute:521"
+      },
+      {
+        "sampleWeightBytes": 523256,
+        "threadClassFrame": "titan-trading | java.util.ArrayList | com.titanexchange.trading.OrderTransactionService.loadMatchedOrders:713"
+      },
+      {
+        "sampleWeightBytes": 523256,
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.PgStatement$StatementResultHandler | com.titanexchange.trading.LedgerWriter.post:49"
+      },
+      {
+        "sampleWeightBytes": 523256,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.executor.resultset.DefaultResultSetHandler | com.titanexchange.trading.LedgerWriter.post:59"
+      },
+      {
+        "sampleWeightBytes": 523256,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.property.PropertyTokenizer | com.titanexchange.trading.OrderTransactionService.cancel:287"
+      },
+      {
+        "sampleWeightBytes": 523256,
+        "threadClassFrame": "titan-trading | org.springframework.boot.json.JsonWriter$MemberPath | com.titanexchange.trading.OrderTransactionService.execute:579"
+      },
+      {
+        "sampleWeightBytes": 523256,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.binding.MapperMethod$ParamMap | com.titanexchange.trading.LedgerWriter.post:53"
+      },
+      {
+        "sampleWeightBytes": 523256,
+        "threadClassFrame": "titan-trading | java.lang.String | com.titanexchange.trading.LedgerWriter.post:49"
+      },
+      {
+        "sampleWeightBytes": 523256,
+        "threadClassFrame": "titan-trading | [B | no application frame in captured stack"
+      },
+      {
+        "sampleWeightBytes": 523256,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.mapping.BoundSql | com.titanexchange.trading.OrderTransactionService.execute:562"
+      },
+      {
+        "sampleWeightBytes": 523256,
+        "threadClassFrame": "titan-trading | java.lang.String | com.titanexchange.trading.OrderTransactionService.saveResult:689"
+      },
+      {
+        "sampleWeightBytes": 523256,
+        "threadClassFrame": "titan-trading | java.lang.String | com.titanexchange.trading.OrderTransactionService.saveResult:687"
+      },
+      {
+        "sampleWeightBytes": 523256,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.executor.result.DefaultResultContext | com.titanexchange.trading.OrderTransactionService.cancel:221"
+      },
+      {
+        "sampleWeightBytes": 523256,
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.LedgerWriter.post:49"
+      },
+      {
+        "sampleWeightBytes": 523256,
+        "threadClassFrame": "titan-trading | [I | com.titanexchange.trading.OrderTransactionService.execute:648"
+      },
+      {
+        "sampleWeightBytes": 523256,
+        "threadClassFrame": "titan-trading | java.lang.StringBuilder | com.titanexchange.trading.OrderTransactionService.cancel:215"
+      },
+      {
+        "sampleWeightBytes": 523256,
+        "threadClassFrame": "titan-trading | java.util.concurrent.locks.ReentrantLock$NonfairSync | com.titanexchange.trading.LedgerWriter.post:56"
+      },
+      {
+        "sampleWeightBytes": 523256,
+        "threadClassFrame": "titan-trading | [Ljava.lang.Class; | com.titanexchange.trading.OrderTransactionService.execute:465"
+      },
+      {
+        "sampleWeightBytes": 523256,
+        "threadClassFrame": "titan-trading | [I | com.titanexchange.trading.OrderTransactionService.execute:564"
+      },
+      {
+        "sampleWeightBytes": 523256,
+        "threadClassFrame": "titan-trading | [[B | com.titanexchange.trading.LedgerWriter.post:53"
+      },
+      {
+        "sampleWeightBytes": 523256,
+        "threadClassFrame": "titan-trading | java.util.ArrayList$Itr | com.titanexchange.trading.TradingEngine.run:200"
+      },
+      {
+        "sampleWeightBytes": 523256,
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.saveResult:689"
+      },
+      {
+        "sampleWeightBytes": 523248,
+        "threadClassFrame": "titan-trading | java.util.concurrent.locks.ReentrantLock$NonfairSync | com.titanexchange.trading.EngineLease.verifyConnection:55"
+      },
+      {
+        "sampleWeightBytes": 523248,
+        "threadClassFrame": "titan-trading | java.util.ArrayList$Itr | com.titanexchange.trading.OrderTransactionService.cancel:328"
+      },
+      {
+        "sampleWeightBytes": 523248,
+        "threadClassFrame": "titan-trading | org.springframework.boot.json.JsonWriter$MemberPath | com.titanexchange.trading.OrderTransactionService.cancel:238"
+      },
+      {
+        "sampleWeightBytes": 523248,
+        "threadClassFrame": "titan-trading | org.springframework.boot.logging.structured.ContextPairs$Pairs$$Lambda.0x00000f000141aa18 | com.titanexchange.trading.OrderTransactionService.execute:560"
+      },
+      {
+        "sampleWeightBytes": 523248,
+        "threadClassFrame": "titan-trading | java.lang.String | com.titanexchange.trading.OrderTransactionService.execute:648"
+      },
+      {
+        "sampleWeightBytes": 523248,
+        "threadClassFrame": "titan-trading | org.postgresql.core.v3.SimpleParameterList | com.titanexchange.trading.OrderTransactionService.execute:521"
+      },
+      {
+        "sampleWeightBytes": 523248,
+        "threadClassFrame": "titan-trading | java.lang.String | com.titanexchange.trading.LedgerWriter.post:59"
+      },
+      {
+        "sampleWeightBytes": 523248,
+        "threadClassFrame": "titan-trading | java.lang.ThreadLocal$ThreadLocalMap$Entry | com.titanexchange.trading.OrderTransactionService.placeOnEngine:132"
+      },
+      {
+        "sampleWeightBytes": 523248,
+        "threadClassFrame": "titan-trading | java.util.TreeMap$Entry | com.titanexchange.matching.IndexedOrderBook.restore:47"
+      },
+      {
+        "sampleWeightBytes": 523248,
+        "threadClassFrame": "titan-trading | java.util.ArrayList | com.titanexchange.trading.OrderTransactionService.execute:465"
+      },
+      {
+        "sampleWeightBytes": 523248,
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.ResultWrapper | com.titanexchange.trading.OrderTransactionService.execute:564"
+      },
+      {
+        "sampleWeightBytes": 523248,
+        "threadClassFrame": "titan-trading | java.util.HashMap | com.titanexchange.trading.OrderTransactionService.execute:589"
+      },
+      {
+        "sampleWeightBytes": 523248,
+        "threadClassFrame": "titan-trading | java.util.ArrayList$Itr | com.titanexchange.trading.LedgerWriter.post:49"
+      },
+      {
+        "sampleWeightBytes": 523248,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.MetaClass | com.titanexchange.trading.OrderTransactionService.execute:457"
+      },
+      {
+        "sampleWeightBytes": 523248,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.MetaClass | com.titanexchange.trading.OrderTransactionService.execute:462"
+      },
+      {
+        "sampleWeightBytes": 523248,
+        "threadClassFrame": "titan-trading | com.titanexchange.trading.OrderTransactionService$$Lambda.0x00000f0001c91a80 | com.titanexchange.trading.OrderTransactionService.placeOnEngine:132"
+      },
+      {
+        "sampleWeightBytes": 523248,
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.saveResult:692"
+      },
+      {
+        "sampleWeightBytes": 523248,
+        "threadClassFrame": "titan-trading | java.util.HashMap$Node | com.titanexchange.trading.LedgerWriter.post:53"
+      },
+      {
+        "sampleWeightBytes": 523240,
+        "threadClassFrame": "titan-trading | [Z | com.titanexchange.trading.OrderTransactionService.execute:590"
+      },
+      {
+        "sampleWeightBytes": 523240,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.MetaObject | com.titanexchange.trading.OrderTransactionService.execute:521"
+      },
+      {
+        "sampleWeightBytes": 523240,
+        "threadClassFrame": "titan-trading | java.util.HashMap | com.titanexchange.trading.LedgerWriter.post:56"
+      },
+      {
+        "sampleWeightBytes": 523240,
+        "threadClassFrame": "titan-trading | tools.jackson.core.json.WriterBasedJsonGenerator | com.titanexchange.trading.OrderTransactionService.saveResult:686"
+      },
+      {
+        "sampleWeightBytes": 523240,
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.cancel:238"
+      },
+      {
+        "sampleWeightBytes": 523240,
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.ResultWrapper | com.titanexchange.trading.OrderTransactionService.execute:494"
+      },
+      {
+        "sampleWeightBytes": 523240,
+        "threadClassFrame": "titan-trading | [[B | com.titanexchange.trading.OrderTransactionService.loadMatchedOrders:713"
+      },
+      {
+        "sampleWeightBytes": 523240,
+        "threadClassFrame": "titan-trading | org.springframework.boot.json.JsonValueWriter$ActiveSeries | com.titanexchange.trading.OrderTransactionService.execute:579"
+      },
+      {
+        "sampleWeightBytes": 523240,
+        "threadClassFrame": "titan-trading | com.zaxxer.hikari.pool.HikariProxyPreparedStatement | com.titanexchange.trading.OrderTransactionService.saveResult:687"
+      },
+      {
+        "sampleWeightBytes": 523240,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.MetaObject | com.titanexchange.trading.LedgerWriter.post:56"
+      },
+      {
+        "sampleWeightBytes": 523240,
+        "threadClassFrame": "titan-trading | java.util.ArrayList$Itr | com.titanexchange.trading.OrderTransactionService.execute:457"
+      },
+      {
+        "sampleWeightBytes": 523240,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.property.PropertyTokenizer | com.titanexchange.trading.OrderTransactionService.cancel:314"
+      },
+      {
+        "sampleWeightBytes": 523240,
+        "threadClassFrame": "titan-trading | java.util.HashMap | com.titanexchange.trading.OrderTransactionService.cancel:234"
+      },
+      {
+        "sampleWeightBytes": 523240,
+        "threadClassFrame": "titan-trading | java.util.HashMap | com.titanexchange.trading.OrderTransactionService.execute:564"
+      },
+      {
+        "sampleWeightBytes": 523240,
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.PgStatement$StatementResultHandler | com.titanexchange.trading.OrderTransactionService.execute:563"
+      },
+      {
+        "sampleWeightBytes": 523240,
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.cancel:328"
+      },
+      {
+        "sampleWeightBytes": 523240,
+        "threadClassFrame": "titan-trading | java.util.TreeMap$EntryIterator | com.titanexchange.trading.LedgerWriter.post:59"
+      },
+      {
+        "sampleWeightBytes": 523240,
+        "threadClassFrame": "titan-trading | [Ljava.lang.Object; | com.titanexchange.trading.OrderTransactionService.cancel:221"
+      },
+      {
+        "sampleWeightBytes": 523240,
+        "threadClassFrame": "titan-trading | java.math.BigDecimal | com.titanexchange.matching.MarketRules.calculateFee:78"
+      },
+      {
+        "sampleWeightBytes": 523232,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.binding.MapperMethod$ParamMap | com.titanexchange.trading.OrderTransactionService.execute:648"
+      },
+      {
+        "sampleWeightBytes": 523232,
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.cancel:314"
+      },
+      {
+        "sampleWeightBytes": 523232,
+        "threadClassFrame": "titan-trading | [I | com.titanexchange.trading.OrderTransactionService.cancel:314"
+      },
+      {
+        "sampleWeightBytes": 523232,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.binding.MapperMethod$ParamMap | com.titanexchange.trading.LedgerWriter.post:56"
+      },
+      {
+        "sampleWeightBytes": 523232,
+        "threadClassFrame": "titan-trading | java.math.BigInteger | com.titanexchange.trading.OrderTransactionService.execute:589"
+      },
+      {
+        "sampleWeightBytes": 523232,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.executor.statement.PreparedStatementHandler | com.titanexchange.trading.OrderTransactionService.execute:462"
+      },
+      {
+        "sampleWeightBytes": 523232,
+        "threadClassFrame": "titan-trading | [Ljava.lang.Object; | com.titanexchange.trading.OrderTransactionService.execute:457"
+      },
+      {
+        "sampleWeightBytes": 523232,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.executor.ErrorContext | com.titanexchange.trading.OrderTransactionService.saveResult:692"
+      },
+      {
+        "sampleWeightBytes": 523224,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.binding.MapperMethod$ParamMap | com.titanexchange.trading.OrderTransactionService.execute:462"
+      },
+      {
+        "sampleWeightBytes": 523224,
+        "threadClassFrame": "titan-trading | [Ljava.util.HashMap$Node; | com.titanexchange.trading.OrderTransactionService.execute:471"
+      },
+      {
+        "sampleWeightBytes": 523224,
+        "threadClassFrame": "titan-trading | [Ljava.lang.Object; | com.titanexchange.trading.OrderTransactionService.cancel:215"
+      },
+      {
+        "sampleWeightBytes": 523224,
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.PgResultSet | com.titanexchange.trading.OrderTransactionService.execute:521"
+      },
+      {
+        "sampleWeightBytes": 523216,
+        "threadClassFrame": "titan-trading | [I | com.titanexchange.trading.OrderTransactionService.saveResult:691"
+      },
+      {
+        "sampleWeightBytes": 523216,
+        "threadClassFrame": "titan-trading | com.titanexchange.trading.OrderOutcome | com.titanexchange.trading.OrderTransactionService.execute:470"
+      },
+      {
+        "sampleWeightBytes": 523200,
+        "threadClassFrame": "titan-trading | [S | com.titanexchange.trading.OrderTransactionService.cancel:276"
+      },
+      {
+        "sampleWeightBytes": 523192,
+        "threadClassFrame": "titan-trading | [[B | com.titanexchange.trading.OrderTransactionService.cancel:287"
+      },
+      {
+        "sampleWeightBytes": 523192,
+        "threadClassFrame": "titan-trading | ch.qos.logback.classic.spi.LoggingEvent | com.titanexchange.trading.TradingEngine.run:180"
+      },
+      {
+        "sampleWeightBytes": 523184,
+        "threadClassFrame": "titan-trading | java.util.GregorianCalendar | com.titanexchange.trading.LedgerWriter.post:59"
+      },
+      {
+        "sampleWeightBytes": 523176,
+        "threadClassFrame": "titan-trading | java.util.GregorianCalendar | com.titanexchange.trading.LedgerWriter.post:56"
+      },
+      {
+        "sampleWeightBytes": 523168,
+        "threadClassFrame": "titan-trading | java.util.GregorianCalendar | com.titanexchange.trading.OrderTransactionService.saveResult:691"
+      },
+      {
+        "sampleWeightBytes": 523160,
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.PgPreparedStatement | com.titanexchange.trading.LedgerWriter.post:59"
+      },
+      {
+        "sampleWeightBytes": 523088,
+        "threadClassFrame": "titan-trading | [I | com.titanexchange.trading.OrderTransactionService.digest:781"
+      },
+      {
+        "sampleWeightBytes": 522976,
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.execute:621"
+      },
+      {
+        "sampleWeightBytes": 522256,
+        "threadClassFrame": "titan-trading | [Ljava.lang.classfile.constantpool.PoolEntry; | com.titanexchange.trading.OrderTransactionService.execute:648"
+      },
+      {
+        "sampleWeightBytes": 520856,
+        "threadClassFrame": "titan-trading | [Ljava.lang.classfile.constantpool.PoolEntry; | com.titanexchange.trading.OrderTransactionService.cancel:276"
+      },
+      {
+        "sampleWeightBytes": 517328,
+        "threadClassFrame": "titan-trading | [I | com.titanexchange.trading.OrderTransactionService.execute:470"
+      },
+      {
+        "sampleWeightBytes": 517072,
+        "threadClassFrame": "titan-trading | [I | com.titanexchange.trading.OrderTransactionService.saveResult:686"
+      },
+      {
+        "sampleWeightBytes": 481784,
+        "threadClassFrame": "titan-trading | sun.util.calendar.Gregorian$Date | com.titanexchange.trading.LedgerWriter.post:59"
+      },
+      {
+        "sampleWeightBytes": 480768,
+        "threadClassFrame": "titan-trading | java.lang.ThreadLocal$ThreadLocalMap$Entry | com.titanexchange.trading.LedgerWriter.post:59"
+      },
+      {
+        "sampleWeightBytes": 469224,
+        "threadClassFrame": "titan-trading | [Ljava.lang.Class; | com.titanexchange.trading.OrderTransactionService.cancel:259"
+      },
+      {
+        "sampleWeightBytes": 465808,
+        "threadClassFrame": "titan-trading | java.lang.invoke.MethodType | com.titanexchange.matching.LimitOrder.equals:8"
+      },
+      {
+        "sampleWeightBytes": 464960,
+        "threadClassFrame": "titan-trading | org.mybatis.spring.SqlSessionUtils$SqlSessionSynchronization$$Lambda.0x00000f0001bd5f38 | com.titanexchange.trading.OrderTransactionService.placeOnEngine:132"
+      },
+      {
+        "sampleWeightBytes": 453640,
+        "threadClassFrame": "titan-trading | java.util.HashMap$Node | com.titanexchange.trading.OrderTransactionService.saveResult:689"
+      },
+      {
+        "sampleWeightBytes": 450496,
+        "threadClassFrame": "titan-trading | java.util.concurrent.locks.ReentrantLock$NonfairSync | com.titanexchange.trading.OrderTransactionService.cancel:221"
+      },
+      {
+        "sampleWeightBytes": 445888,
+        "threadClassFrame": "titan-trading | java.util.ArrayList$Itr | com.titanexchange.trading.OrderTransactionService.execute:589"
+      },
+      {
+        "sampleWeightBytes": 443184,
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.ResultWrapper | com.titanexchange.trading.EngineLease.verifyConnection:55"
+      },
+      {
+        "sampleWeightBytes": 434400,
+        "threadClassFrame": "titan-trading | java.time.LocalTime | com.titanexchange.trading.OrderTransactionService.execute:560"
+      },
+      {
+        "sampleWeightBytes": 434016,
+        "threadClassFrame": "titan-trading | org.postgresql.core.BaseQueryKey | com.titanexchange.trading.OrderTransactionService.placeOnEngine:132"
+      },
+      {
+        "sampleWeightBytes": 432736,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.ognl.OgnlContext | com.titanexchange.trading.OrderTransactionService.cancel:276"
+      },
+      {
+        "sampleWeightBytes": 431144,
+        "threadClassFrame": "titan-trading | org.postgresql.core.Field | com.titanexchange.trading.OrderTransactionService.cancel:259"
+      },
+      {
+        "sampleWeightBytes": 429400,
+        "threadClassFrame": "titan-trading | java.util.UUID | com.titanexchange.trading.LedgerWriter.post:48"
+      },
+      {
+        "sampleWeightBytes": 429096,
+        "threadClassFrame": "titan-trading | com.titanexchange.trading.TradingRows$EngineState | com.titanexchange.trading.OrderTransactionService.execute:457"
+      },
+      {
+        "sampleWeightBytes": 422592,
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.StatementCancelTimerTask | com.titanexchange.trading.LedgerWriter.post:59"
+      },
+      {
+        "sampleWeightBytes": 422152,
+        "threadClassFrame": "titan-trading | java.math.BigDecimal | com.titanexchange.trading.OrderTransactionService.execute:613"
+      },
+      {
+        "sampleWeightBytes": 419464,
+        "threadClassFrame": "titan-trading | jdk.internal.constant.MethodTypeDescImpl | no application frame in captured stack"
+      },
+      {
+        "sampleWeightBytes": 417280,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.reflection.MetaObject | com.titanexchange.trading.OrderTransactionService.saveResult:694"
+      },
+      {
+        "sampleWeightBytes": 414608,
+        "threadClassFrame": "titan-trading | java.lang.String | com.titanexchange.trading.OrderTransactionService.hash:772"
+      },
+      {
+        "sampleWeightBytes": 382632,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.executor.resultset.DefaultResultSetHandler | com.titanexchange.trading.OrderTransactionService.saveResult:691"
+      },
+      {
+        "sampleWeightBytes": 373120,
+        "threadClassFrame": "titan-trading | [I | com.titanexchange.matching.DecimalValues.requireScale:29"
+      },
+      {
+        "sampleWeightBytes": 364464,
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.PgStatement$StatementResultHandler | com.titanexchange.trading.OrderTransactionService.saveResult:694"
+      },
+      {
+        "sampleWeightBytes": 348752,
+        "threadClassFrame": "titan-trading | org.postgresql.util.ByteConverter$PositiveShorts | com.titanexchange.trading.OrderTransactionService.execute:648"
+      },
+      {
+        "sampleWeightBytes": 288144,
+        "threadClassFrame": "titan-trading | [I | com.titanexchange.trading.LedgerWriter.post:49"
+      },
+      {
+        "sampleWeightBytes": 283120,
+        "threadClassFrame": "titan-trading | java.util.HashMap$Node | com.titanexchange.trading.OrderTransactionService.execute:521"
+      },
+      {
+        "sampleWeightBytes": 275600,
+        "threadClassFrame": "titan-trading | java.util.HashMap$Node | com.titanexchange.trading.LedgerWriter.post:59"
+      },
+      {
+        "sampleWeightBytes": 268616,
+        "threadClassFrame": "titan-trading | java.util.Collections$UnmodifiableCollection$1 | com.titanexchange.trading.OrderTransactionService.execute:462"
+      },
+      {
+        "sampleWeightBytes": 266152,
+        "threadClassFrame": "titan-trading | java.util.HashMap | com.titanexchange.trading.OrderTransactionService.execute:462"
+      },
+      {
+        "sampleWeightBytes": 265320,
+        "threadClassFrame": "titan-trading | java.util.HashMap | com.titanexchange.trading.OrderTransactionService.cancel:215"
+      },
+      {
+        "sampleWeightBytes": 242480,
+        "threadClassFrame": "titan-trading | java.nio.HeapCharBuffer | com.titanexchange.trading.OrderTransactionService.execute:560"
+      },
+      {
+        "sampleWeightBytes": 226728,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.ognl.OgnlContext | com.titanexchange.trading.OrderTransactionService.loadMatchedOrders:713"
+      },
+      {
+        "sampleWeightBytes": 225488,
+        "threadClassFrame": "titan-trading | java.nio.HeapByteBuffer | com.titanexchange.trading.TradingEngine.run:200"
+      },
+      {
+        "sampleWeightBytes": 220096,
+        "threadClassFrame": "titan-trading | [Ljava.util.HashMap$Node; | com.titanexchange.trading.OrderTransactionService.cancel:276"
+      },
+      {
+        "sampleWeightBytes": 218184,
+        "threadClassFrame": "titan-trading | org.springframework.boot.json.JsonValueWriter | com.titanexchange.trading.TradingEngine.run:180"
+      },
+      {
+        "sampleWeightBytes": 216976,
+        "threadClassFrame": "titan-trading | [I | com.titanexchange.trading.LedgerWriter.post:59"
+      },
+      {
+        "sampleWeightBytes": 215088,
+        "threadClassFrame": "titan-trading | [Ljava.lang.Object; | com.titanexchange.trading.OrderTransactionService.execute:462"
+      },
+      {
+        "sampleWeightBytes": 194712,
+        "threadClassFrame": "titan-trading | org.springframework.boot.json.JsonWriter$MemberPath | com.titanexchange.trading.OrderTransactionService.execute:471"
+      },
+      {
+        "sampleWeightBytes": 182456,
+        "threadClassFrame": "titan-trading | java.util.HashMap$Node | com.titanexchange.trading.OrderTransactionService.execute:648"
+      },
+      {
+        "sampleWeightBytes": 180528,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.executor.statement.PreparedStatementHandler | com.titanexchange.trading.OrderTransactionService.execute:648"
+      },
+      {
+        "sampleWeightBytes": 175032,
+        "threadClassFrame": "titan-trading | java.util.HashMap$Node | com.titanexchange.trading.OrderTransactionService.execute:579"
+      },
+      {
+        "sampleWeightBytes": 170064,
+        "threadClassFrame": "titan-trading | org.postgresql.core.v3.ExecuteRequest | com.titanexchange.trading.OrderTransactionService.cancel:215"
+      },
+      {
+        "sampleWeightBytes": 160776,
+        "threadClassFrame": "titan-trading | org.postgresql.jdbc.PgPreparedStatement | com.titanexchange.trading.OrderTransactionService.cancel:287"
+      },
+      {
+        "sampleWeightBytes": 155560,
+        "threadClassFrame": "titan-trading | java.lang.String | com.titanexchange.trading.OrderTransactionService.saveResult:691"
+      },
+      {
+        "sampleWeightBytes": 124960,
+        "threadClassFrame": "titan-trading | [B | com.titanexchange.trading.OrderTransactionService.execute:462"
+      },
+      {
+        "sampleWeightBytes": 120640,
+        "threadClassFrame": "titan-trading | org.apache.ibatis.mapping.BoundSql | com.titanexchange.trading.OrderTransactionService.saveResult:694"
+      },
+      {
+        "sampleWeightBytes": 107424,
+        "threadClassFrame": "titan-trading | org.postgresql.core.CachedQuery | com.titanexchange.trading.OrderTransactionService.placeOnEngine:132"
+      },
+      {
+        "sampleWeightBytes": 93088,
+        "threadClassFrame": "titan-trading | java.lang.String | com.titanexchange.trading.OrderTransactionService.cancel:287"
+      },
+      {
+        "sampleWeightBytes": 40136,
+        "threadClassFrame": "titan-trading | org.springframework.boot.logging.structured.ContextPairs$Pairs$$Lambda.0x00000f000141a358 | com.titanexchange.trading.OrderTransactionService.execute:471"
+      },
+      {
+        "sampleWeightBytes": 37088,
+        "threadClassFrame": "titan-trading | [[B | com.titanexchange.trading.OrderTransactionService.cancel:234"
+      }
+    ],
+    "load": {
+      "scope": "loopback_http_signed_jwt_engine_database_closed_loop",
+      "clients": "8",
+      "queue_capacity": "100",
+      "response_wait_millis": "100",
+      "generation_seconds": "10",
+      "max_cycles_per_client": "1000",
+      "java_version": "25.0.3",
+      "postgres_version": "18.1 (Debian 18.1-1.pgdg13+2)",
+      "os_arch": "aarch64",
+      "max_heap_bytes": "536870912",
+      "matched_orders": "576",
+      "canceled_orders": "197",
+      "elapsed_with_drain_seconds": "10.077",
+      "new_commands_per_second": "96.254",
+      "http_status_200": "1940",
+      "http_status_202": "20",
+      "http_status_404": "10",
+      "http_count": "1970",
+      "http_p50_ms": "38.271",
+      "http_p95_ms": "64.781",
+      "http_p99_ms": "105.506",
+      "http_max_ms": "157.343",
+      "completion_count": "1940",
+      "completion_p50_ms": "38.522",
+      "completion_p95_ms": "64.719",
+      "completion_p99_ms": "131.716",
+      "completion_max_ms": "283.568",
+      "client_0_matched": "72",
+      "client_0_canceled": "25",
+      "client_0_completion_count": "244",
+      "client_0_completion_p50_ms": "37.121",
+      "client_0_completion_p95_ms": "64.708",
+      "client_0_completion_p99_ms": "97.242",
+      "client_0_completion_max_ms": "270.211",
+      "client_1_matched": "72",
+      "client_1_canceled": "25",
+      "client_1_completion_count": "244",
+      "client_1_completion_p50_ms": "36.873",
+      "client_1_completion_p95_ms": "64.690",
+      "client_1_completion_p99_ms": "78.708",
+      "client_1_completion_max_ms": "225.036",
+      "client_2_matched": "72",
+      "client_2_canceled": "25",
+      "client_2_completion_count": "244",
+      "client_2_completion_p50_ms": "41.294",
+      "client_2_completion_p95_ms": "59.896",
+      "client_2_completion_p99_ms": "104.099",
+      "client_2_completion_max_ms": "195.708",
+      "client_3_matched": "72",
+      "client_3_canceled": "25",
+      "client_3_completion_count": "244",
+      "client_3_completion_p50_ms": "36.018",
+      "client_3_completion_p95_ms": "64.737",
+      "client_3_completion_p99_ms": "87.263",
+      "client_3_completion_max_ms": "211.914",
+      "client_4_matched": "72",
+      "client_4_canceled": "25",
+      "client_4_completion_count": "244",
+      "client_4_completion_p50_ms": "38.934",
+      "client_4_completion_p95_ms": "62.106",
+      "client_4_completion_p99_ms": "91.759",
+      "client_4_completion_max_ms": "211.451",
+      "client_5_matched": "72",
+      "client_5_canceled": "24",
+      "client_5_completion_count": "240",
+      "client_5_completion_p50_ms": "40.778",
+      "client_5_completion_p95_ms": "57.689",
+      "client_5_completion_p99_ms": "153.180",
+      "client_5_completion_max_ms": "161.021",
+      "client_6_matched": "72",
+      "client_6_canceled": "24",
+      "client_6_completion_count": "240",
+      "client_6_completion_p50_ms": "41.073",
+      "client_6_completion_p95_ms": "58.081",
+      "client_6_completion_p99_ms": "132.120",
+      "client_6_completion_max_ms": "283.568",
+      "client_7_matched": "72",
+      "client_7_canceled": "24",
+      "client_7_completion_count": "240",
+      "client_7_completion_p50_ms": "34.112",
+      "client_7_completion_p95_ms": "73.255",
+      "client_7_completion_p99_ms": "132.266",
+      "client_7_completion_max_ms": "189.572",
+      "final_consistency": "passed"
+    }
+  }
+}
