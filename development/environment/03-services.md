@@ -272,3 +272,6 @@ Disruptor는 서버 설치 없이 Gradle 의존성으로 사용합니다. Intell
 주문장 기록 재생 실습은 JDK25와 Docker 준비 후 `python3 dev/recovery/order_replay.py`로 실행합니다. 새 임시 DB만 사용·삭제합니다. 개발 앱에는 V31과 `TRADING_INITIALIZE_REPLAY_SNAPSHOT=true`로 최초 기준점을 만들 수 있으며 관리자 ORDER_READ 권한으로 `/admin/order-replay` JSON을 조회합니다. 옵션은 생성만 제어하므로 이미 기준점이 있으면 false로 바꿔도 기록을 계속합니다. 안전한 교체 API를 추가했으며 자동 교체·이력 정리는 후속이므로 우선 임시 DB에서 실습하세요. [범위·한도·검증](../performance-ha/order-replay.md)
 
 V32 적용 후 OPERATOR·SUPERADMIN의 REPLAY_SNAPSHOT_WRITE 권한으로 POST `/admin/order-replay/snapshot`을 요청할 수 있습니다. 관리자 세션·CSRF가 필요하며 기준 순번·요청 번호·이유를 함께 보냅니다. 기존 격리 실습 도구에 교체·경합·롤백·권한 검증이 포함됩니다. [요청 예시와 제한](../performance-ha/snapshot-rotation.md)
+
+
+V33은 기준점 복구 증거 테이블을 추가합니다. 기존 서비스 설치 구성은 동일합니다. 최신 앱을 재시작하면 마이그레이션이 적용되며, 관리자 세션·CSRF·REPLAY_SNAPSHOT_WRITE 권한으로 POST `/admin/order-replay/snapshot/restore`를 사용할 수 있습니다. [필수 순번·요청 예시·실패 시 행동](../performance-ha/snapshot-restoration.md). 실제 실행 앱 재시작은 이번 격리 검증에 포함하지 않았습니다.

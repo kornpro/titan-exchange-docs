@@ -570,6 +570,9 @@ Disruptor는 서버 설치 없이 Gradle 의존성으로 사용합니다. Intell
 V32 적용 후 OPERATOR·SUPERADMIN의 REPLAY_SNAPSHOT_WRITE 권한으로 POST `/admin/order-replay/snapshot`을 요청할 수 있습니다. 관리자 세션·CSRF가 필요하며 기준 순번·요청 번호·이유를 함께 보냅니다. 기존 격리 실습 도구에 교체·경합·롤백·권한 검증이 포함됩니다. 요청 예시와 제한 (../performance-ha/snapshot-rotation.md)
 
 
+V33은 기준점 복구 증거 테이블을 추가합니다. 기존 서비스 설치 구성은 동일합니다. 최신 앱을 재시작하면 마이그레이션이 적용되며, 관리자 세션·CSRF·REPLAY_SNAPSHOT_WRITE 권한으로 POST `/admin/order-replay/snapshot/restore`를 사용할 수 있습니다. 필수 순번·요청 예시·실패 시 행동 (../performance-ha/snapshot-restoration.md). 실제 실행 앱 재시작은 이번 격리 검증에 포함하지 않았습니다.
+
+
 ========================================================================
 04-troubleshooting.md
 
