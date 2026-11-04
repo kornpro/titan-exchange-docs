@@ -106,3 +106,6 @@ Redis·Kafka는 공고에 직접 명시된 필수 기술이 아니라 이 프로
 2026-11-03 로그 할당: 비활성 레벨의 순번 문자열·MDC 갱신을 생략합니다. 현재 단일 TurboFilter 구성이 전제이며 UUID/JSON/Logstash 경로는 유지합니다. 전체 Zero-allocation·처리량 향상·HA를 주장하지 않습니다. [범위와 측정](logging-allocation.md). 다음 구현은 DB를 기준으로 유지하는 Journal·Snapshot 재생 비교입니다.
 
 2026-11-03 Snapshot 교체: 같은 DB 시점의 재생 일치 검증 뒤 짧은 엔진 상태 잠금으로 순번·기준점 변화를 확인합니다. 이전 Snapshot과 관리자·사유·요청·로그 UUID를 보존하며 같은 요청 재시도는 저장된 결과를 반환합니다. Journal 삭제·자동 주기 실행·과거 기준점 복원·분산 HA는 후속입니다. 1만 명령/활성 주문 한도는 유지하며 잠금 시간과 보관 데이터 증가량은 미측정입니다. [실행과 경계](snapshot-rotation.md)
+
+
+2026-11-04: [보관 Snapshot 선택 비교](archived-snapshot-comparison.md)를 추가했습니다. 현재 기준점 손상과 독립된 읽기 검사이며 실제 금융 상태 복원은 아닙니다.

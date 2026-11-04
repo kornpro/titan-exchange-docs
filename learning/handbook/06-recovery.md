@@ -96,3 +96,6 @@ Kibana의 `uuid`와 실행별 `sequence`는 로그 추적용입니다. 엔진의
 2026-11-03에 DB 기준의 미체결 주문 Snapshot과 확정 상태 변경 Journal, 읽기 전용 비교를 추가했습니다. 거래와 같은 트랜잭션에 기록하고 순번·본문 해시를 검사합니다. 실제 매칭 입력의 재계산·잔고 전체 복구·파일 Journal·다른 서버 인수는 아직 아닙니다. [사진과 변경 메모 예시, 한도, 실행 방법](../../development/performance-ha/order-replay.md)을 참고하세요.
 
 추가로 재생 결과가 일치할 때 이전 Snapshot을 보관하고 기준점을 앞으로 옮기는 기능을 구현했습니다. 검증 동안 잠금을 잡지 않고 마지막 쓰기에서 순번·기준점을 재확인합니다. 과거 Journal은 남기며 자동 복원·정리는 아직 아닙니다. [쉬운 교체 설명](../../development/performance-ha/snapshot-rotation.md)
+
+
+2026-11-04: 현재 사진이 손상돼도 보관한 사진을 순번으로 골라 다시 비교할 수 있습니다. 예를 들어0번 사진에1번·2번 변경 기록을 반영해 현재 주문과 맞춥니다. 결과가 같아도 원래 사진·잔고·원장은 그대로입니다. [선택 비교 사용법](../../development/performance-ha/archived-snapshot-comparison.md)을 참고하세요.

@@ -62,3 +62,6 @@
 5단계 첫 구현: [주문 상태 Snapshot·Journal 재생 비교](order-replay.md).
 
 5단계 추가: [기록을 보존하며 Snapshot 기준점 교체](snapshot-rotation.md).
+
+
+2026-11-04: [보관 Snapshot 선택 비교](archived-snapshot-comparison.md)를 추가했습니다. 현재 기준점 손상과 독립된 읽기 검사이며 실제 금융 상태 복원은 아닙니다.
