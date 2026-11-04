@@ -275,3 +275,6 @@ V32 적용 후 OPERATOR·SUPERADMIN의 REPLAY_SNAPSHOT_WRITE 권한으로 POST `
 
 
 V33은 기준점 복구 증거 테이블을 추가합니다. 기존 서비스 설치 구성은 동일합니다. 최신 앱을 재시작하면 마이그레이션이 적용되며, 관리자 세션·CSRF·REPLAY_SNAPSHOT_WRITE 권한으로 POST `/admin/order-replay/snapshot/restore`를 사용할 수 있습니다. [필수 순번·요청 예시·실패 시 행동](../performance-ha/snapshot-restoration.md). 실제 실행 앱 재시작은 이번 격리 검증에 포함하지 않았습니다.
+
+
+최신 앱 재시작 후 관리자 메뉴의 **기준점 비교·복구** 또는 `https://localhost:18443/admin/replay`에서 보관본 선택·비교·복구 이력을 확인합니다. 기존 Thymeleaf를 사용하므로 추가 설치는 없습니다. [화면 순서와 오류 안내](../performance-ha/snapshot-admin-page.md).

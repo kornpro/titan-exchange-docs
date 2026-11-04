@@ -26,7 +26,7 @@
 }
 ```
 
-sourceSequence는 출발 사진 순번, expectedSequence는 도착할 현재 거래 순번입니다.0도 유효하므로 두 필드를 생략하면400으로 거절합니다. 관리자 HTML 복구 버튼은 아직 없고 JSON API입니다. 브라우저 주소창에서 POST 요청을 실행할 수는 없습니다.
+sourceSequence는 출발 사진 순번, expectedSequence는 도착할 현재 거래 순번입니다.0도 유효하므로 두 필드를 생략하면400으로 거절합니다. JSON API 외에 [관리자 비교·복구 화면](snapshot-admin-page.md)도 제공합니다. 화면에서는 사유를 입력해 제출하면 됩니다.
 
 ## 서버가 몰래 건너뛰는 것은 없나요?
 

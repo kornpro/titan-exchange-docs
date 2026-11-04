@@ -15,7 +15,7 @@
 4. 예를 들어 GET `/admin/order-replay/snapshots/0/compare`를 호출합니다.
 5. `status`가 MATCH이면 비교한 주문 상태가 같고, MISMATCH이면 다릅니다. `snapshotSequence`는 선택한 시작점, `comparedSequence`는 비교한 끝 순번, `replayedCommands`는 그 사이 확인한 명령 수입니다.
 
-최근20건 밖의 이력도 정확한 순번을 알면 지정할 수 있습니다. 아직 관리자 HTML 선택 화면은 없고 JSON API입니다. 종료할 작업이나 되돌릴 변경은 없습니다. 조회는 데이터를 바꾸지 않습니다.
+최근20건 밖의 이력도 정확한 순번을 알면 지정할 수 있습니다. [관리자 비교·복구 화면](snapshot-admin-page.md)에서도 보관본을 선택할 수 있습니다. 종료할 작업이나 되돌릴 변경은 없습니다. 조회는 데이터를 바꾸지 않습니다.
 
 ## 내부에서는 무엇을 하나요?
 

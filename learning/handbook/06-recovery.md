@@ -102,3 +102,6 @@ Kibana의 `uuid`와 실행별 `sequence`는 로그 추적용입니다. 엔진의
 
 
 보관본 비교가 일치하면 관리자가 명시적으로 현재 기준점만 복구할 수 있습니다. 손상 원본은 별도 증거 이력에 남깁니다. 검사 뒤 거래가 진행됐으면 저장하지 않고 재확인을 요구합니다. [사진만 다시 만드는 복구 설명](../../development/performance-ha/snapshot-restoration.md). 잔고·원장 복구와는 별개입니다.
+
+
+[관리자 화면 안내](../../development/performance-ha/snapshot-admin-page.md)에 따라 보관본을 고르고 비교한 뒤 사유를 적어 복구할 수 있습니다. 읽기 역할에는 복구 버튼이 없고, 서버도 쓰기 권한을 검사합니다.
