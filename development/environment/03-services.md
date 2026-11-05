@@ -278,3 +278,6 @@ V33은 기준점 복구 증거 테이블을 추가합니다. 기존 서비스 �
 
 
 최신 앱 재시작 후 관리자 메뉴의 **기준점 비교·복구** 또는 `https://localhost:18443/admin/replay`에서 보관본 선택·비교·복구 이력을 확인합니다. 기존 Thymeleaf를 사용하므로 추가 설치는 없습니다. [화면 순서와 오류 안내](../performance-ha/snapshot-admin-page.md).
+
+
+V34 매칭 입력 진단은 추가 서비스 없이 동작합니다. 기본 `TRADING_RECORD_MATCHING_REPLAY=false`이며 작은 진단 환경에서만true로 켭니다. 기록 비용과 실패 시 금융 롤백을 이해한 뒤 사용하세요. [설정·조회·중단 안내](../performance-ha/matching-input-replay.md).

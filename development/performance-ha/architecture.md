@@ -273,3 +273,6 @@ B~D의 구조는 확장 설계의 출발점입니다. 단일 엔진에서 분할
 
 
 관리자 화면 진입점은 GET `/admin/replay`입니다. Thymeleaf가 이력·선택 비교 결과를 표시하고 POST `/admin/replay/restore`가 기존 `restoreSnapshot`을 호출합니다. 별도 상태 저장/자동 실행을 추가하지 않았으며 기존 JSON API와 같은 금융·동시성 경계를 사용합니다.
+
+
+2026-11-05: 선택형 `MatchingReplayService.record`는 매칭 입력(신규 주문·시장 규칙·당시 시장 주문장)과 원래 MatchPlan을 거래와 같은 트랜잭션에 V34로 저장합니다. 기본false입니다. 관리자는 한 건씩 별도 메모리에서 MatchingEngine을 다시 실행하며 금융 쓰기는 하지 않습니다. 주문 상태 Journal과 달리 모든 명령을 연속 기록하지 않습니다. [구조·한도](matching-input-replay.md).
