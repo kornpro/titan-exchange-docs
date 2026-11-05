@@ -51,3 +51,6 @@ API는 `AdminOrderReplayController.matchingRange`, 화면은 `AdminReplayPageCon
 `python3 dev/recovery/order_replay.py`로 임시 PostgreSQL에서 부분 체결 범위 일치, 거절/미기록/미래 순번 구분, 전부 대상 아님, 손상·불일치 요약,100건 경계·큰 순번, 원장/Outbox 불변, 실제 Thymeleaf 렌더링·권한·요청 오류를 검사합니다.
 
 브라우저 시각 검사·실제 로그인·실행 앱 재시작·20MB 경계 부하/시간 측정은 별도입니다. 취소/거절의 업무 재실행, 잔고 검증, 연속 상태 복구, HA 완료는 아닙니다.
+
+
+추가 선택: 화면의 연속 재생 체크를 선택하면 [상태를 이어가는 검사](matching-chain-replay.md)를 실행합니다. 이 문서의 기본 독립 검사와 달리, 지원하지 않는 명령에서 멈춥니다.
