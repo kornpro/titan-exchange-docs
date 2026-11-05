@@ -290,3 +290,6 @@ V34 매칭 입력 진단은 추가 서비스 없이 동작합니다. 기본 `TRA
 
 
 V35가 활성 주문 취소 입력 테이블을 추가합니다. 기존 `TRADING_RECORD_MATCHING_REPLAY` 옵션을 공유하며 최신 앱 재시작이 필요합니다. 별도 설치는 없습니다. [취소 연속 검사 안내](../performance-ha/matching-cancel-replay.md).
+
+
+V36은 주문장 불변 기록 테이블을 추가합니다. 기존 기록 옵션과 관리자 연속 재생 화면을 그대로 사용하며 최신 앱 재시작이 필요합니다. [거절/재취소 지원 범위와 전체 활성 주문 한도](../performance-ha/matching-no-change-replay.md).

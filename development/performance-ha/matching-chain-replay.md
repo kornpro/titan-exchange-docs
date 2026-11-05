@@ -14,14 +14,14 @@
 
 API는 GET `/admin/matching-replay/chain?from=1&through=3`입니다. ORDER_READ 권한이 필요합니다. 기존 단건·독립 범위 검사는 그대로 있습니다.
 
-입력은 기존 `TRADING_RECORD_MATCHING_REPLAY=true`일 때 만들어집니다. 비교할 때는 설정을 켤 필요가 없습니다. 전체 범위가 같은 시장·같은 규칙의 성공한 신규 주문 또는 활성 주문 취소여야 합니다.1건만 지정하는 것도 가능하지만 연결 검증에는 여러 건이 필요합니다.
+입력은 기존 `TRADING_RECORD_MATCHING_REPLAY=true`일 때 만들어집니다. 비교할 때는 설정을 켤 필요가 없습니다. 같은 시장·같은 규칙의 신규 주문·활성 취소를 재생하며, 지원하는 거절/닫힌 주문 재취소는 주문장 불변을 확인해 이어갑니다.1건만 지정하는 것도 가능하지만 연결 검증에는 여러 건이 필요합니다.
 
 ## 결과 읽기
 
 - MATCH: 지정한 범위의 모든 신규 주문 계산과 중간 상태 연결이 일치했습니다.
 - STATE_MISMATCH: 앞 계산의 결과가 다음 기록의 시작 주문장과 다릅니다.
 - MISMATCH: 체결·수수료·주문 결과가 저장된 원래 계산과 다릅니다.
-- UNSUPPORTED_COMMAND: 이미 닫힌 주문의 재취소·거절·입출금 등 아직 연속 재생하지 못하는 명령을 만났습니다.
+- UNSUPPORTED_COMMAND: 입출금 등 아직 연속 재생하지 못하는 명령을 만났습니다.
 - RULES_CHANGED: 다른 시장 또는 다른 시장 규칙을 만났습니다.
 - NOT_RECORDED / COMMAND_NOT_FOUND: 필요한 입력 또는 명령이 없습니다.
 - RECORD_INVALID: 해시·형식·주문장·입력 순번 검사에 실패했습니다.
@@ -52,3 +52,6 @@ DB에서 읽으면100.000, 주문 요청에는100으로 들어올 수 있습니�
 
 
 활성 주문 취소 지원은 [취소 연결 설명](matching-cancel-replay.md)을 참고하세요. 취소 권한 판단·예약금 반환의 재계산은 아직 아닙니다.
+
+
+거절과 닫힌 주문 재취소 지원 범위는 [주문장 불변 확인](matching-no-change-replay.md)을 읽으세요. 시작 상태가 없으면 START_STATE_REQUIRED로 중단합니다.

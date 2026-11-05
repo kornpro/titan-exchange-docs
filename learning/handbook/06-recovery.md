@@ -117,3 +117,6 @@ Kibana의 `uuid`와 실행별 `sequence`는 로그 추적용입니다. 엔진의
 
 
 [활성 주문 취소 재생](../../development/performance-ha/matching-cancel-replay.md)은 당시 대상과 남은 수량을 확인해 진단용 주문장에서 제거합니다. 실제 예약금 반환/원장 쓰기를 다시 실행하지 않습니다.
+
+
+[거절/재취소 불변 확인](../../development/performance-ha/matching-no-change-replay.md)은 앞 주문장이 그대로인지 확인해 다음 명령으로 이어갑니다. 잔고 부족 판단 자체를 다시 내리지는 않습니다.
