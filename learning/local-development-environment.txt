@@ -607,6 +607,20 @@ TRADING_ENGINE_ENABLED=false인 정비용 앱에서 실행합니다.
 이번 작업은 실행 중인 로컬 앱을 재시작하거나 사용자 DB에 기준점을 생성하지 않았습니다.
 
 
+5단계 파일 보관과 정비 앱
+
+새 V39 마이그레이션과 FINANCIAL_ARCHIVE_DIRECTORY 설정을 추가했습니다.
+기본 경로는 소스 실행 위치의 dev/runtime/financial-archives입니다.
+다른 디렉터리에서 앱을 실행할 때도 같은 보관본을 찾으려면 절대 경로를 지정하세요.
+파일에는 금융 데이터가 있으므로 앱 계정만 접근할 수 있는 보관 위치를 사용합니다.
+
+관리자 /admin/replay/financial에 파일 보관·기준점 교체·DB 기록 정리·파일 기준점 복구를 추가했습니다.
+모든 거래 엔진과 입출금 작업자를 멈춘 뒤 정비 앱에서 실행합니다.
+읽기 ORDER_READ, 쓰기 FINANCIAL_RECOVERY_WRITE(기본 SUPERADMIN), CSRF 보호가 필요합니다.
+새 DB 복원 실습은 python3 dev/recovery/backup_restore.py로 실행하며 파일도 별도 폴더에 복사해 사용합니다.
+준비·실행·고장 시 행동·종료 (../performance-ha/stage5-completion.md).
+
+
 ========================================================================
 04-troubleshooting.md
 
