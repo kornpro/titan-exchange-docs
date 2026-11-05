@@ -182,6 +182,13 @@ Gradle 9.1.0과 JVM 25를 확인합니다. 최초 실행은 Gradle과 Spring Boo
 `BUILD SUCCESSFUL`과 `build/libs/titan-exchange-0.1.0-SNAPSHOT.jar`가 있으면 조립은 끝났습니다. 아직 DB·인증 서버·앱을 켠 것은 아닙니다. 다음 장에서 IntelliJ를 같은 JDK와 Gradle로 맞춥니다.
 
 
+6단계 선택 도구: HAProxy
+
+담당/대기 서버를 실습할 때 Docker 이미지 `haproxy:3.2-alpine`을 추가합니다.
+호스트에 직접 설치할 필요는 없습니다. 로컬 진입점은 HTTP 18480, 앱 두 개는 18481/18482입니다.
+평소의 HTTPS 18443 앱과는 별도 실습입니다. 준비·IntelliJ 설정·실행·종료 (03-services.md#담당대기-엔진-실습).
+
+
 ========================================================================
 02-intellij.md
 
@@ -619,6 +626,88 @@ TRADING_ENGINE_ENABLED=false인 정비용 앱에서 실행합니다.
 읽기 ORDER_READ, 쓰기 FINANCIAL_RECOVERY_WRITE(기본 SUPERADMIN), CSRF 보호가 필요합니다.
 새 DB 복원 실습은 python3 dev/recovery/backup_restore.py로 실행하며 파일도 별도 폴더에 복사해 사용합니다.
 준비·실행·고장 시 행동·종료 (../performance-ha/stage5-completion.md).
+
+
+담당·대기 엔진 실습
+
+HAProxy는 고객 대신 접속할 서버를 고르는 작은 프로그램입니다. IntelliJ에는 앱 실행 설정을 두 개 만듭니다.
+먼저 자동 격리 실험을 권합니다. 실제 개발 잔고나 지갑을 건드리지 않고 강제 종료를 재현합니다.
+
+준비와 자동 검증
+
+JDK 25, Docker Desktop, Python 3을 준비합니다. 소스 저장소 루트에서 실행합니다.
+
+
+docker pull postgres:18.1
+docker pull haproxy:3.2-alpine
+python3 dev/recovery/order_replay.py
+
+
+Docker 연결 주소가 별도인 Mac에서는 기존 안내의 DOCKER_HOST를 사용합니다.
+공개 이미지 다운로드에서 기존 Docker 로그인 오류가 나면 로그인 상태를 확인합니다.
+계정 설정을 바꾸지 않고 공개 미러를 사용하는 대안은 다음과 같습니다.
+
+
+docker pull mirror.gcr.io/library/haproxy:3.2-alpine
+docker tag mirror.gcr.io/library/haproxy:3.2-alpine haproxy:3.2-alpine
+
+
+결과는 `build/reports/tests/databaseTest/index.html`에 저장됩니다.
+종료하면 임시 DB·프록시 컨테이너와 자식 JVM을 정리합니다.
+이 실습은 고객 인증 주문 API 전체 검사가 아닙니다. 시험 파일로 엔진에 주문을 넣고
+진짜 HTTP 준비 상태와 프록시의 공개 시장 조회 연결을 검사합니다.
+
+IntelliJ에서 두 앱 보기
+
+기존 앱 실행 설정을 복사하여 `Titan-A`, `Titan-B`로 이름을 바꿉니다.
+평소 쓰는 개발 DB와 분리한 실습 DB에 기존 방식으로 마이그레이션·시험 계정·시장·잔고를 준비합니다.
+A/B는 같은 실습 DB와 수수료 계정 ID를 사용합니다. HA가 꺼진 세 번째 앱을 이 DB에 같이 연결하지 않습니다.
+
+| 환경 변수 | A | B |
+|---|---|---|
+| TRADING_ENGINE_ENABLED | true | true |
+| TRADING_HA_ENABLED | true | true |
+| TRADING_HA_POLL_MILLIS | 1000 | 1000 |
+| SERVER_PORT | 18481 | 18482 |
+| SERVER_ADDRESS | 0.0.0.0 | 0.0.0.0 |
+| SERVER_SSL_ENABLED | false | false |
+| DB_URL / DB_USER / DB_PASSWORD | 실습 DB 설정 | A와 같음 |
+| TITAN_TRADING_FEE_ACCOUNT_ID | 실습 수수료 계정 UUID | A와 같음 |
+
+로컬 HAProxy가 호스트 앱에 연결하려고 0.0.0.0을 사용합니다. 신뢰하는 로컬 개발망에서만 사용하고
+실제 운영에서는 내부 네트워크 접근 제어와 TLS를 별도 구성합니다. 프록시 포트는 127.0.0.1에만 노출합니다.
+기존 HTTPS 실행 인수를 복사했다면 SSL 설정을 확인하세요. 이번 프록시의 뒷단은 HTTP입니다.
+추가 외부 작업자는 기본 false를 유지합니다. 사용자 인증 API를 함께 사용하려면 두 앱의 issuer/JWK/audience를
+같게 구성해야 합니다. 인증을 끈 상태가 주문 API 사용 허용을 의미하지는 않습니다.
+
+A/B를 켜고 소스 루트에서 프록시를 실행합니다.
+
+
+docker compose -p titan-ha-local -f dev/ha/compose.yml up -d
+curl -i http://localhost:18480/v1/markets
+curl -i http://localhost:18481/actuator/health/readiness
+curl -i http://localhost:18482/actuator/health/readiness
+
+
+담당자는 200, 대기자는 503입니다. 프록시 응답의 X-Titan-Node가 연결된 앱을 알려줍니다.
+처음에는 상태 확인이 끝나지 않아 잠시 503일 수 있습니다.
+담당 앱을 종료하면 대기 앱이 DB 복구를 마친 뒤 200이 됩니다. 연결이 바뀌기까지 잠시 실패할 수 있습니다.
+고객 주문은 같은 요청 번호로 결과를 확인합니다. 새 번호로 무조건 다시 보내지 않습니다.
+
+관리자 로그인을 켠 구성에서는 ORDER_READ 권한으로 `/admin/engine/failover` JSON을 볼 수 있습니다.
+서버가 바뀌면 관리자 로그인이 다시 필요할 수 있습니다.
+
+종료와 원래 구성
+
+A/B를 모두 종료합니다. 한 앱만 종료하면 다른 앱이 업무를 이어갑니다.
+
+
+docker compose -p titan-ha-local -f dev/ha/compose.yml down
+
+
+TRADING_HA_ENABLED=false로 돌리고 기존 단일 앱 설정을 사용합니다.
+DB 복구 정비 때도 모든 HA 앱부터 종료합니다. DB를 삭제해서 원래대로 돌아가는 방식은 사용하지 않습니다.
+원리·실패 상황·검증 범위 (../performance-ha/engine-failover.md).
 
 
 ========================================================================

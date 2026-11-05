@@ -112,3 +112,10 @@ git -C titan-exchange-docs branch --show-current
 Gradle 9.1.0과 JVM 25를 확인합니다. 최초 실행은 Gradle과 Spring Boot·MyBatis 등의 라이브러리를 내려받으므로 인터넷이 필요합니다. 버전은 프로젝트에서 지정하므로 전역 Gradle이나 Spring CLI를 별도로 설치하지 않습니다.
 
 `BUILD SUCCESSFUL`과 `build/libs/titan-exchange-0.1.0-SNAPSHOT.jar`가 있으면 조립은 끝났습니다. 아직 DB·인증 서버·앱을 켠 것은 아닙니다. 다음 장에서 IntelliJ를 같은 JDK와 Gradle로 맞춥니다.
+
+
+### 6단계 선택 도구: HAProxy
+
+담당/대기 서버를 실습할 때 Docker 이미지 `haproxy:3.2-alpine`을 추가합니다.
+호스트에 직접 설치할 필요는 없습니다. 로컬 진입점은 HTTP 18480, 앱 두 개는 18481/18482입니다.
+평소의 HTTPS 18443 앱과는 별도 실습입니다. [준비·IntelliJ 설정·실행·종료](03-services.md#담당대기-엔진-실습).
