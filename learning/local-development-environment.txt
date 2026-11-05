@@ -585,6 +585,9 @@ V34 매칭 입력 진단은 추가 서비스 없이 동작합니다. 기본 `TRA
 같은 매칭 검사 화면의 연속 재생 체크로 상태를 이어 검사합니다. 추가 설치·마이그레이션 없이 최신 앱 재시작이 필요합니다. 지원 범위와 중단 결과 (../performance-ha/matching-chain-replay.md).
 
 
+V35가 활성 주문 취소 입력 테이블을 추가합니다. 기존 `TRADING_RECORD_MATCHING_REPLAY` 옵션을 공유하며 최신 앱 재시작이 필요합니다. 별도 설치는 없습니다. 취소 연속 검사 안내 (../performance-ha/matching-cancel-replay.md).
+
+
 ========================================================================
 04-troubleshooting.md
 

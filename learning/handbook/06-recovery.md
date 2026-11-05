@@ -114,3 +114,6 @@ Kibana의 `uuid`와 실행별 `sequence`는 로그 추적용입니다. 엔진의
 
 
 [연속 매칭 진단](../../development/performance-ha/matching-chain-replay.md)은 첫 사진에서 시작해 앞 계산의 상태를 다음 주문으로 넘깁니다. 취소 등 아직 지원하지 않는 명령은 건너뛰지 않고 중단합니다. 전체 금융 상태 복구와 구분합니다.
+
+
+[활성 주문 취소 재생](../../development/performance-ha/matching-cancel-replay.md)은 당시 대상과 남은 수량을 확인해 진단용 주문장에서 제거합니다. 실제 예약금 반환/원장 쓰기를 다시 실행하지 않습니다.
