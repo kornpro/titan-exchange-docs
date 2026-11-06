@@ -119,3 +119,8 @@ Gradle 9.1.0과 JVM 25를 확인합니다. 최초 실행은 Gradle과 Spring Boo
 담당/대기 서버를 실습할 때 Docker 이미지 `haproxy:3.2-alpine`을 추가합니다.
 호스트에 직접 설치할 필요는 없습니다. 로컬 진입점은 HTTP 18480, 앱 두 개는 18481/18482입니다.
 평소의 HTTPS 18443 앱과는 별도 실습입니다. [준비·IntelliJ 설정·실행·종료](03-services.md#담당대기-엔진-실습).
+
+
+6단계 추가 실습은 기존 PostgreSQL 18.1/Redis 8.2.3/Kafka 4.1.1 이미지를 여러 개 사용합니다.
+추가 호스트 설치는 없으며 JDK 25가 Kafka 검증용 작은 Java 프로그램도 컴파일합니다.
+[자원·실행·IntelliJ 클러스터 연결](03-services.md#6단계-인프라-실습).

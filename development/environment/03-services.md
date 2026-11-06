@@ -386,6 +386,7 @@ curl -i http://localhost:18481/actuator/health/readiness
 curl -i http://localhost:18482/actuator/health/readiness
 ```
 
+프록시는 18480과 예비 18483 두 주소로 실행됩니다. 하나가 꺼지면 다른 주소를 사용합니다. 단일 URL 전환은 별도입니다.
 담당자는 200, 대기자는 503입니다. 프록시 응답의 X-Titan-Node가 연결된 앱을 알려줍니다.
 처음에는 상태 확인이 끝나지 않아 잠시 503일 수 있습니다.
 담당 앱을 종료하면 대기 앱이 DB 복구를 마친 뒤 200이 됩니다. 연결이 바뀌기까지 잠시 실패할 수 있습니다.
@@ -405,3 +406,44 @@ docker compose -p titan-ha-local -f dev/ha/compose.yml down
 TRADING_HA_ENABLED=false로 돌리고 기존 단일 앱 설정을 사용합니다.
 DB 복구 정비 때도 모든 HA 앱부터 종료합니다. DB를 삭제해서 원래대로 돌아가는 방식은 사용하지 않습니다.
 [원리·실패 상황·검증 범위](../performance-ha/engine-failover.md).
+
+
+## 6단계 인프라 실습
+
+앱만 두 개 띄우는 것에서 더 나아가 장부(DB), 전광판(Redis), 전달함(Kafka)의 장애도 실습합니다.
+소스 루트에서 실행합니다.
+
+```sh
+python3 dev/ha/infrastructure/verify.py
+```
+
+JDK 25/JAVA_HOME, Python 3, Docker가 필요합니다. postgres:18.1, Redis 8.2.3,
+Kafka 4.1.1, HAProxy 3.2-alpine 이미지를 준비합니다. 정확한 이미지 이름은 소스의
+`dev/ha/infrastructure/README.md`에 있습니다.
+PostgreSQL → Redis → Kafka → 앱·DB 검증 → 빌드 순서로 진행하고 생성한 컨테이너만 종료합니다.
+`--section postgres`, `redis`, `kafka`, `exchange`로 나눠 실행할 수 있습니다.
+실습 로그·JSON 결과는 `dev/runtime/ha-infrastructure`, DB 상세 결과는 `build/reports/tests/databaseTest`입니다.
+실습이 끝나면 임시 클러스터는 사라집니다. 기존 개발 환경은 그대로입니다.
+
+### IntelliJ에서 별도 클러스터 연결을 사용할 때
+
+별도 클러스터를 이미 준비한 경우에만 실행 설정의 Active profiles에 `ha-infrastructure`를 추가합니다.
+기존 프로필을 사용 중이면 지우지 말고 함께 지정합니다.
+
+| 환경 변수 | 예시와 의미 |
+|---|---|
+| HA_DB_URL | `jdbc:postgresql://db-a:5432,db-b:5432/titan?targetServerType=primary&hostRecheckSeconds=1&connectTimeout=3&socketTimeout=10` |
+| HA_REDIS_MASTER | `titan-cache`: Sentinel이 감시하는 주 노드 그룹 이름 |
+| HA_REDIS_SENTINELS | `sentinel-a:26379,sentinel-b:26379,sentinel-c:26379` |
+| HA_KAFKA_BOOTSTRAP | `broker-a:9092,broker-b:9092,broker-c:9092` |
+
+위 호스트 이름은 예시입니다. 앱에서 실제로 접속 가능한 주소로 바꿉니다.
+DB_USER/DB_PASSWORD, 앱의 엔진·HA 활성화 옵션은 기존 안내대로 유지합니다.
+캐시와 Kafka 기능은 기존 MARKET_REDIS_ENABLED/KAFKA_ENABLED로 별도 활성화합니다.
+인증서·서비스 인증은 실제 환경 정책에 맞춰 별도 설정합니다.
+프로필은 DB 승격기나 클러스터 설치기가 아닙니다. 잘못된 DB 승격을 연결 URL로 해결할 수 없습니다.
+Docker 내부 Sentinel이 알려준 IP는 호스트 IntelliJ에서 접근하지 못할 수 있습니다.
+실습은 내부 네트워크의 클라이언트를 사용하며, 운영 연결은 서비스가 광고하는 주소까지 라우팅되어야 합니다.
+원래 구성으로 돌아갈 때는 추가한 프로필과 HA_* 환경 변수만 제거합니다. DB 데이터는 지우지 않습니다.
+
+[숫자로 설명하는 6단계와 검증 범위](../performance-ha/stage6-completion.md).
