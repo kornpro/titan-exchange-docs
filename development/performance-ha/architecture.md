@@ -348,7 +348,7 @@ DB가 계속 최종 기준입니다. 주문/출금/원장/Outbox는 복구에서
 ## 6단계 인프라 및 분할 실습 구조
 
 ```text
-접속 주소 A / B → HAProxy A / B → 준비된 엔진 → DB 주 노드
+단일 VIP → Keepalived + HAProxy A / B → 준비된 엔진 → DB 주 노드
                                              ↘ 동기 대기 DB
 시세 → Redis 주 노드 + 복제본 2개 ← Sentinel 3개(장애 판정 quorum 2)
 결과 → Kafka 3개 브로커/제어자: 복제 3, min ISR 2, acks=all
@@ -358,4 +358,14 @@ DB가 계속 최종 기준입니다. 주문/출금/원장/Outbox는 복구에서
 DB 승격은 옛 주 노드 차단 확인 이후에만 수행합니다. 동기 복제본을 재구성한 뒤 쓰기를 재개합니다.
 앱 연결은 선택형 ha-infrastructure 프로필로 다중 DB 주소/Sentinel/복수 Kafka 주소를 받습니다.
 이 프로필만으로 인프라를 생성하거나 승격하지 않습니다.
-[코드와 업무 흐름](stage6-completion.md). 실제 운영의 단일 URL 이중화와 독립 호스트 배치는 별도 승인 조건입니다.
+[코드와 업무 흐름](stage6-completion.md). 로컬 단일 VIP를 구현했고 운영망 VIP 검증과 독립 호스트 배치는 별도 조건입니다.
+
+
+## 2026-11-06 제품 앱과 인프라 통합 반영
+
+[실제 구성과 업무 흐름](integrated-ha.md): 제품 앱 두 개를 동기 복제 PostgreSQL,
+Redis/Sentinel, Kafka 3대에 동시에 연결했습니다. HAProxy + Keepalived는 하나의 내부 VIP를 인계합니다.
+앱은 같은 다중 DB 주소·Sentinel·Kafka 주소를 유지하며 장애 후 재접속합니다.
+새 앱의 대기자 합류, 중복 요청 보존, Kafka 중단 중 Outbox 보존, DB 차단·승격 후 거래 재개를 확인합니다.
+기본 금융 소유권은 여전히 하나이며 시장별 분할 적용은 프로토타입과 구분합니다.
+독립 호스트 장애는 별도 서버가 없어 미실행입니다. 운영 가용성 수치로 확대하지 않습니다.

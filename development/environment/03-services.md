@@ -447,3 +447,23 @@ Docker 내부 Sentinel이 알려준 IP는 호스트 IntelliJ에서 접근하지 
 원래 구성으로 돌아갈 때는 추가한 프로필과 HA_* 환경 변수만 제거합니다. DB 데이터는 지우지 않습니다.
 
 [숫자로 설명하는 6단계와 검증 범위](../performance-ha/stage6-completion.md).
+
+
+## 6단계 통합 클러스터와 Keepalived
+
+기존 단독 서비스와 별도로 제품 앱 두 개·복제 DB·Redis Sentinel·Kafka·단일 VIP를 함께 실행합니다.
+JDK 25, Python 3, Docker, OpenSSL과 Docker 메모리 8GiB 이상을 준비합니다.
+추가 실행 이미지는 eclipse-temurin:25-jre, 추가 패키지는 라우터 이미지 안의 Keepalived입니다.
+Mac에 Keepalived를 설치하거나 호스트 네트워크를 바꾸지 않습니다.
+
+```sh
+./gradlew bootJar
+docker pull mirror.gcr.io/library/eclipse-temurin:25-jre
+docker build -t titan-ha-router:local dev/ha/cluster/router
+python3 dev/ha/cluster/verify.py
+```
+
+[켜 두고 주문하기·종료·초보자 설명](../performance-ha/integrated-ha.md).
+IntelliJ에서 코드를 고친 뒤 bootJar를 다시 만들고 클러스터를 새로 시작하면 변경이 적용됩니다.
+Docker 내부 DNS와 VIP를 사용하므로 IntelliJ에서 앱 하나만 실행해 이 주소들로 연결하지 않습니다.
+기존 IntelliJ 단독 실행 구성은 그대로 유지됩니다. 통합 클러스터는 별도 내부망이며 호스트 포트를 공개하지 않습니다.
