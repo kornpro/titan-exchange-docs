@@ -121,3 +121,20 @@ Rust 본문은 native/fee-kernel/src/lib.rs이며 전용 Rust IDE 플러그인�
 관리자는 PartnerManagementService, 결과 발송은 PartnerCallbackStore → Worker → Sender 순서입니다.
 수동 실행 설정을 넣기 전 소스 루트의 `python3 dev/partner/verify.py`로 분리된 DB 실습부터 확인하세요.
 [추가 환경 설정과 종료](03-services.md#8단계-모의-파트너-실습).
+
+
+## 9단계 정산 코드를 읽고 실행하기
+
+업무 순서는 회사의 신청 → 잔고 예약 → 관리자 승인 → 금융기관 조회/전송 → 지급분 반영 → 대사입니다.
+프로젝트 창에서 SettlementController → SettlementService → SettlementProcessor → SettlementWorker → SettlementHttpGateway 순서로 엽니다.
+SettlementProcessor는 돈과 상태를 함께 바꾸는 곳, SettlementHttpGateway는 밖으로 통신하는 곳입니다.
+외부 응답을 기다리는 동안 거래 엔진의 DB 트랜잭션을 열어 두지 않습니다.
+
+1. 먼저 소스 dev/settlement/README.md의 자동 실습을 터미널에서 실행합니다. 별도 임시 DB를 사용합니다.
+2. 직접 화면을 사용하려면 같은 안내의 HTTPS 모의 금융기관을 별도 터미널에서 실행합니다.
+3. 기존 Spring Boot 실행 구성에 정산 API/작업자 환경 변수를 추가합니다. SYSTEM 주체와 청산/수수료 계정은 기존 DB에서 확인합니다.
+4. VM options에 실습 신뢰 저장소를 지정합니다. 기본 JDK 인증서 파일을 직접 바꾸지 않습니다.
+5. 앱 재시작 후 /admin/settlements/ui에서 계약을 설정하고, 회사의 신청 번호를 승인합니다.
+
+API와 작업자는 기본 비활성입니다. 기존 개발 앱에 자동 적용된 것으로 생각하지 마세요.
+정산 테스트를 IDE에서 개별 실행할 때도 테스트 전용 DB가 필요합니다. 개발 DB에 테스트 설정을 연결하지 않습니다.

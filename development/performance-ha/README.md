@@ -104,3 +104,5 @@
 [7단계: 실제 Rust 연결과 쉬운 비교 설명](stage7-rust.md).
 
 - [8단계: 회사 전용 창구·주문·결과 통지](stage8-partner-api.md)
+
+- [9단계: 100을 보내는 정산·부분 지급·대사](stage9-settlement.md)

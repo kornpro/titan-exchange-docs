@@ -129,3 +129,12 @@ Gradle 9.1.0과 JVM 25를 확인합니다. 최초 실행은 Gradle과 Spring Boo
 8단계 모의 파트너는 기존 JDK 25·Docker·Python 3·OpenSSL 3으로 실행합니다.
 Python 기본 sqlite3/ssl 모듈을 사용하므로 별도 DB 서버나 pip 패키지를 추가하지 않습니다.
 자동 검증 전용 PostgreSQL 18.1 이미지는 dev/partner/verify.py가 준비합니다.
+
+
+## 9단계에 추가로 설치할 것이 있나요?
+
+기존 JDK 25·Python 3·Docker·OpenSSL 3이면 됩니다. Python의 ssl·sqlite3·decimal은 기본 모듈이므로 pip로 설치하지 않습니다.
+SQLite는 모의 금융기관의 작은 기록장입니다. 별도 DB 서버를 설치하거나 Titan의 PostgreSQL을 바꾸는 것이 아닙니다.
+OpenSSL로 만든 로컬 인증서를 실습용 Java 신뢰 저장소에 넣어 HTTPS를 확인합니다.
+인증서 검증을 끄지 않습니다. 인증서·비밀 키·SQLite는 dev/runtime 아래에 두고 Git에 넣지 않습니다.
+자세한 명령은 소스 저장소 dev/settlement/README.md의 1~3번을 따릅니다.

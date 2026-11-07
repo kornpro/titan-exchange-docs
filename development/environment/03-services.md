@@ -505,3 +505,29 @@ API/발송은 PARTNER_API_ENABLED, PARTNER_CALLBACKS_ENABLED로 각각 활성화
 비밀 키는 dev/runtime 아래에만 보관하고 Git에 넣지 않습니다. API 키는 발급 때 한 번만 보입니다.
 수신기 종료는 Ctrl+C, 앱은 추가 환경 변수와 JVM 신뢰 저장소 옵션을 제거하고 재시작하면 기본 비활성 상태로 돌아갑니다.
 [초보자용 업무 설명](../performance-ha/stage8-partner-api.md). 실제 회사나 운영 자산을 연결하지 않습니다.
+
+
+## 9단계 모의 금융기관 정산
+
+예를 들어 회사가 가진 1,000 중 100을 보내고 수수료가 1이면, 먼저 101을 따로 잡아 둡니다.
+금융기관의 확실한 지급 기록을 받은 뒤에만 그 금액을 지급 완료로 바꿉니다.
+통신이 끊기면 같은 번호로 조회합니다. 새 번호로 다시 보내지 않습니다.
+
+자동 실습은 소스 루트에서 다음과 같이 실행합니다.
+
+```sh
+PARTNER_TEST_FILTER='*Settlement*DatabaseTest' python3 dev/partner/verify.py
+```
+
+임시 PostgreSQL과 실제 HTTPS Python 모의 금융기관을 사용합니다. 실행기가 만든 자원만 정리합니다.
+직접 켜 두는 금융기관은 https://localhost:18447, 관리자 화면은 https://localhost:18443/admin/settlements/ui입니다.
+PARTNER_API_ENABLED, SETTLEMENT_API_ENABLED, SETTLEMENT_WORKER_ENABLED를 켜고,
+SETTLEMENT_PROVIDER_URL/KEY_ID/SECRET와 SETTLEMENT_SYSTEM_ACTOR_ID를 설정합니다.
+TRANSFER_CLEARING_ACCOUNT_ID와 TITAN_TRADING_FEE_ACCOUNT_ID에는 기존 활성 계정을 사용합니다.
+작업자 수 SETTLEMENT_WORKERS는 1~4입니다. 회사당 미지급 예약 건수 한도는 SETTLEMENT_MAX_PENDING_PER_PARTNER이며 기본 1,000건입니다.
+인증서 만들기부터 신청·승인·장애 모드·종료까지의 정확한 명령은 소스 dev/settlement/README.md에 있습니다.
+
+기존 주문 키에는 정산 권한이 없습니다. 파트너 관리 화면에서 별도 정산 권한 키를 발급합니다.
+관리자 계약/승인에는 SETTLEMENT_MANAGE 권한이 필요합니다. API 키만으로 관리자 승인을 대신하지 못합니다.
+종료할 때 모의 금융기관은 Ctrl+C, 앱은 추가 설정을 제거하고 재시작합니다. 금융 기록을 자동 삭제하지 않습니다.
+[용어·돈의 흐름·코드·한계](../performance-ha/stage9-settlement.md). 실제 은행이나 운영 자산의 연결을 완료한 것은 아닙니다.

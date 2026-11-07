@@ -57,3 +57,6 @@ Spring Boot나 MyBatis 설치 파일을 찾아 더블클릭하지 않습니다. 
 이 폴더 또는 Logstash 안내를 고친 뒤 `python3 development/environment/export_text.py`를 문서 저장소 루트에서 실행하면 교육 텍스트가 갱신됩니다. `--check` 옵션으로 일치를 확인합니다.
 
 8단계 추가: [모의 파트너 API·HTTPS 수신기·실행/종료](03-services.md#8단계-모의-파트너-실습).
+
+
+9단계 정산 실습은 [서비스 실행 안내](03-services.md#9단계-모의-금융기관-정산)와 [아주 쉬운 업무 설명](../performance-ha/stage9-settlement.md)을 함께 읽습니다. Python 모의 금융기관을 사용하므로 실제 돈은 보내지 않습니다.
