@@ -106,3 +106,5 @@
 - [8단계: 회사 전용 창구·주문·결과 통지](stage8-partner-api.md)
 
 - [9단계: 100을 보내는 정산·부분 지급·대사](stage9-settlement.md)
+
+각 클래스가 왜 필요한지 보려면 [모듈별 쉬운 코드 설명](../../learning/modules/README.md)을 함께 읽으세요.

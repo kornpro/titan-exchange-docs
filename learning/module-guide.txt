@@ -1,0 +1,1656 @@
+Titan Exchange — 업무 흐름으로 읽는 전체 모듈 설명
+
+
+========================================================================
+README.md
+
+코드 모듈을 업무 흐름으로 읽기
+
+“Kafka 공통 클래스는 어디 있나요?”라는 질문에 답하듯 모든 모듈을 같은 깊이로 설명합니다.
+기존 업무 문서는 있었지만 패키지별 역할·공통부·실패 처리의 설명 수준이 일정하지 않았습니다. 이 안내서가 그 사이를 연결합니다.
+
+여기서 모듈은 Gradle 하위 프로젝트를 뜻하지 않습니다. 현재 한 Spring Boot 앱 안의 Java 패키지별 역할과 DB·인프라·실습 영역을 말합니다.
+제품 Java 패키지는 모두 아래 목록에 포함합니다. 큰 trading 패키지의 큐/HA는 별도 안내로 나눴습니다.
+`TitanExchangeApplication`은 앱을 시작하는 루트 진입점이며 자체 금융 업무를 갖지 않습니다.
+
+먼저 한 주문을 따라 읽으세요
+
+
+config / customer / partner : 누구의 요청인가?
+api                         : 무엇을 요청했는가?
+trading + matching          : 어떤 순서로 계산하고 돈을 기록하는가?
+market                      : 화면에는 무엇을 보여 주는가?
+outbox / kafka / partner    : 확정 결과를 어디에 전달하는가?
+reconciliation / replay     : 맞는지 확인하고 어떻게 복구하는가?
+logging / alert / admin     : 사람이 어떻게 추적하고 조치하는가?
+
+
+입출금은 deposit·withdrawal·bitcoin, 회사 외부 정산은 settlement를 이어 읽습니다.
+공통 유틸이 많을수록 좋은 구조는 아닙니다. 같은 규칙은 공유하고, 서로 다른 금융 업무의 판단은 이름과 흐름이 보이게 남깁니다.
+
+모듈 목록
+
+| 모듈 | 쉽게 읽는 설명 |
+|---|---|
+| `api` | 고객 API와 페이징 (api.md) |
+| `trading` | 거래 엔진·잔고·원장 (trading.md) |
+| `matching` | 순수 Java 매칭 계산 (matching.md) |
+| `market` | 공개 시세와 Redis (market.md) |
+| `kafka` | Kafka 주문 결과 전달 (kafka.md) |
+| `outbox` | 일반 HTTP 결과 알림 (outbox.md) |
+| `partner` | 회사 API와 서명 콜백 (partner.md) |
+| `settlement` | 파트너 T+0 정산 (settlement.md) |
+| `deposit` | 모의 입금 관찰 (deposit.md) |
+| `withdrawal` | 출금 실행과 지갑 경계 (withdrawal.md) |
+| `bitcoin` | Bitcoin regtest 주소·입출금·지갑 점검 (bitcoin.md) |
+| `reconciliation` | 주문·잔고·입출금 대사 (reconciliation.md) |
+| `replay` | 기록 재생·스냅샷·복구 (replay.md) |
+| `admin` | 관리자 화면·권한·감사 (admin.md) |
+| `customer` | 고객 거래·입출금 화면 (customer.md) |
+| `config` | 고객 인증과 공통 통신 제한 (config.md) |
+| `logging` | UUID·MDC·실행 순서 로그 (logging.md) |
+| `alert` | 운영 장애·복구 경보 (alert.md) |
+| `trading-runtime` | 엔진 내부 큐·소유권·고가용성 (trading-runtime.md) |
+| `database` | PostgreSQL·MyBatis·스키마 (database.md) |
+| `infrastructure` | 개발 인프라·로그 수집·통합 HA 실습 (infrastructure.md) |
+| `rustlab` | Java–Rust 비교 실습 (rustlab.md) |
+
+모든 설명이 갖추는 항목
+
+1. 작은 업무 예시: 왜 이 모듈이 필요한가?
+2. 처음 나오는 용어의 쉬운 뜻.
+3. 실제 처리 순서: 누가 누구를 호출하고 어디에서 저장하는가?
+4. 주요 클래스별 역할 표와 실제 소스 링크.
+5. 공통 처리와 업무별 처리: 현재 공유하는 것과 아직 공유하지 않는 것.
+6. 장애·중복·재시도 시 돈과 상태가 어떻게 되는가?
+7. 변경할 위치, 설정, 확인할 조건과 현재 한계.
+8. 기존 상세 설명/검증 자료 연결과 관련 파일 목록.
+
+IntelliJ에서는 각 패키지의 `package-info.java`에서 짧은 설명과 이 안내서 링크를 볼 수 있습니다.
+메서드 주석은 모든 줄을 한국어로 반복하는 대신, 금융 규칙·트랜잭션 경계·불명확한 결과를 왜 그렇게 처리하는지 설명해야 합니다.
+
+한 파일로 읽는 교육 텍스트 (../module-guide.txt)를 함께 제공합니다.
+새 패키지/클래스 또는 역할 변경 시 이 안내서와 코드의 패키지 설명을 함께 갱신합니다.
+`python3 learning/modules/export_text.py --check`는 본문/텍스트 일치를 확인합니다.
+`python3 learning/modules/check_coverage.py --source /path/to/titan-exchange`는 빠진 패키지/파일과 깨진 소스 경로를 확인합니다.
+자동 검사는 설명의 정확성이나 친절함을 대신 판정하지 않습니다. 수정한 실제 업무 흐름을 사람이 읽고 대조해야 합니다.
+
+이번 보완은 실행 동작을 바꾸지 않습니다. 기능 완료/실제 검증 범위는 진행표 (../../development/performance-ha/progress.md)를 기준으로 봅니다.
+
+
+========================================================================
+api.md
+
+고객 API와 페이징
+
+어떤 일을 하나요? 작은 예시부터
+
+고객이 “100에 2개 사 주세요”라고 요청합니다. 이 모듈은 요청을 읽고 고객을 확인한 뒤 거래 담당자에게 전달합니다. 여기서 매칭하거나 잔고 SQL을 직접 실행하지 않습니다.
+
+용어를 쉽게 풀면
+
+Gateway는 업무에 들어가는 공통 입구입니다. 커서는 책갈피입니다. 전체 목록에서 100번째 페이지를 건너뛰는 대신 마지막으로 읽은 위치 다음부터 읽습니다.
+
+실제 처리 순서
+
+
+OrderController → OrderGateway → TradingEngine → 결과 또는 처리 대기 응답
+조회: Controller → QueryService/HistoryService → Mapper → 한 행 더 조회 → 다음 커서
+
+
+주요 클래스는 무엇을 맡나요?
+
+아래 표 순서로 역할을 확인한 뒤, 처리 흐름에 나온 메서드를 따라 읽으세요. 모든 파일을 처음부터 읽을 필요는 없습니다.
+
+| 클래스/파일 | 맡은 일 |
+|---|---|
+| OrderController (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/OrderController.java) | 고객 주문·취소·결과 조회의 HTTP 입구. 인증된 고객을 사용합니다. |
+| OrderGateway (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/OrderGateway.java) | 고객과 파트너가 함께 쓰는 주문 검사·엔진 접수·결과 대기 처리. |
+| CustomerHistoryService (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/CustomerHistoryService.java) | 주문·체결 검색 조건과 커서를 검사하고 다음 페이지를 만듭니다. |
+| BalanceQueryService (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/BalanceQueryService.java) | 자산 코드 순으로 본인 잔고를 읽습니다. |
+| HistoryCursor (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/HistoryCursor.java) | 이력 목록의 이어 읽기 위치를 표현합니다. |
+| ApiExceptionHandler (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/ApiExceptionHandler.java) | 예외를 API 응답으로 바꾸는 공통 경계. |
+
+공통 처리와 업무별 처리
+
+주문 접수는 OrderGateway를 공유합니다. 주문·체결·입출금 조회는 조건과 반환값이 달라 각 서비스/Mapper에 남깁니다. Spring Page가 자동으로 COUNT를 실행하는 구조가 아닙니다. SQL은 XML과 Mapper 애너테이션에 있습니다.
+
+고장 나거나 중복 요청이 오면?
+
+응답 대기 시간이 끝나도 주문이 취소된 것은 아닙니다. 같은 requestId로 결과를 확인합니다. 조회 범위·크기·소유자를 검사하며 다른 고객의 책갈피를 권한 우회로 사용하지 못하게 합니다.
+
+어디를 고치고 무엇을 확인하나요?
+
+새 조회 조건은 Search/Cursor와 Mapper 조건을 함께 읽습니다. 신규 금융 변경은 Controller에서 balances를 갱신하지 말고 거래 명령으로 연결합니다.
+
+자세한 설명과 검증 범위
+
+아래 자료에서 설정·실행 절차·검증 근거를 이어 읽습니다. 이 안내서는 현재 코드를 읽는 지도입니다. 문서를 보완한 것만으로 새 장애/성능 검증을 실행했다고 표시하지 않습니다.
+
+- order-api-guide (../../development/order-api-guide.md)
+- history-guide (../../development/history-guide.md)
+- balance-guide (../../development/balance-guide.md)
+
+관련 파일 전체 찾기
+
+주요 역할은 위 표에서 먼저 읽습니다. 아래는 자료형·Mapper·설정까지 포함한 위치 목록입니다.
+
+- ApiExceptionHandler.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/ApiExceptionHandler.java)
+- BalanceController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/BalanceController.java)
+- BalanceMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/BalanceMapper.java)
+- BalancePage.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/BalancePage.java)
+- BalanceQueryService.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/BalanceQueryService.java)
+- BalanceSummary.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/BalanceSummary.java)
+- CustomerHistoryMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/CustomerHistoryMapper.java)
+- CustomerHistoryService.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/CustomerHistoryService.java)
+- CustomerOrderMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/CustomerOrderMapper.java)
+- DepositController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/DepositController.java)
+- DepositQueryMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/DepositQueryMapper.java)
+- DepositQueryService.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/DepositQueryService.java)
+- DepositSearch.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/DepositSearch.java)
+- DepositView.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/DepositView.java)
+- HistoryCursor.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/HistoryCursor.java)
+- HistoryPage.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/HistoryPage.java)
+- HistorySearch.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/HistorySearch.java)
+- OrderApiException.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/OrderApiException.java)
+- OrderController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/OrderController.java)
+- OrderDetail.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/OrderDetail.java)
+- OrderGateway.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/OrderGateway.java)
+- TradeDetail.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/TradeDetail.java)
+- WithdrawalController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/WithdrawalController.java)
+- WithdrawalQueryMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/WithdrawalQueryMapper.java)
+- WithdrawalQueryService.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/WithdrawalQueryService.java)
+- WithdrawalSearch.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/WithdrawalSearch.java)
+- WithdrawalView.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/WithdrawalView.java)
+
+
+========================================================================
+trading.md
+
+거래 엔진·잔고·원장
+
+어떤 일을 하나요? 작은 예시부터
+
+매수자가 100짜리 자산 2개를 주문하면 먼저 필요한 돈을 예약합니다. 실제 체결이 생기면 매수·매도 잔고와 수수료, 거래 결과를 함께 기록합니다. 한쪽만 저장되면 안 됩니다.
+
+용어를 쉽게 풀면
+
+예약은 다른 주문에서 쓰지 못하게 잡아 둔 돈입니다. 원장은 왜 돈이 바뀌었는지 적은 기록입니다. 명령은 “주문·취소·입금 반영”처럼 엔진에 맡기는 한 가지 일입니다.
+
+실제 처리 순서
+
+
+TradingRequest → TradingEngine의 제한된 큐 → 단일 처리 스레드
+→ OrderTransactionService의 DB 거래 → 계산·원장·결과 저장 → 커밋 → 메모리 반영
+
+
+주요 클래스는 무엇을 맡나요?
+
+아래 표 순서로 역할을 확인한 뒤, 처리 흐름에 나온 메서드를 따라 읽으세요. 모든 파일을 처음부터 읽을 필요는 없습니다.
+
+| 클래스/파일 | 맡은 일 |
+|---|---|
+| TradingEngine (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/TradingEngine.java) | 요청을 순서대로 실행하고 확정된 변경을 메모리 주문장에 반영합니다. |
+| OrderTransactionService (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/OrderTransactionService.java) | 엔진 소유권·순번·DB 트랜잭션을 확인하고 주문·취소 등의 업무를 실행합니다. |
+| LedgerWriter (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/LedgerWriter.java) | 원장 항목과 잔고 변경을 처리하는 공통 금액 기록 담당자. |
+| TradingRequest (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/TradingRequest.java) | 엔진이 받는 명령들의 공통 타입. |
+| OrderTicket (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/OrderTicket.java) | 접수 후 호출자가 결과를 기다리는 손잡이. |
+| DepositProcessor (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/DepositProcessor.java) | 관찰한 입금을 검사하고 잔고에 반영합니다. |
+| WithdrawalProcessor (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/WithdrawalProcessor.java) | 출금 신청·승인·취소 등의 예약금 규칙. |
+| WithdrawalTransferProcessor (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/WithdrawalTransferProcessor.java) | 외부 출금 확인 결과를 금융 상태에 반영합니다. |
+| SettlementProcessor (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/SettlementProcessor.java) | 파트너 정산의 신청·승인·담당권·지급 보고 처리. |
+
+공통 처리와 업무별 처리
+
+큐·소유권·순번·금액 기록은 공통입니다. 주문 매칭, 입금 조건, 출금 상태, 파트너 정산 정책은 업무별 Processor에 둡니다. 이 패키지의 클래스가 많다고 모든 업무를 한 유틸로 합치지 않습니다.
+
+고장 나거나 중복 요청이 오면?
+
+같은 요청 번호의 재전송은 기존 결과로 처리하며 다른 내용이면 충돌입니다. 금융 저장 실패와 확정 여부가 불명확한 상황에서는 메모리만 계속 진행하지 않습니다. 재시작 때 DB 상태와 예약금 일치를 확인합니다.
+
+어디를 고치고 무엇을 확인하나요?
+
+돈을 바꾸는 기능은 명령 → Processor → 원장 → 결과/재생 기록까지 함께 확인합니다. 큐·HA는 별도 trading-runtime 안내, 순수 계산은 matching 안내를 이어 읽습니다.
+
+자세한 설명과 검증 범위
+
+아래 자료에서 설정·실행 절차·검증 근거를 이어 읽습니다. 이 안내서는 현재 코드를 읽는 지도입니다. 문서를 보완한 것만으로 새 장애/성능 검증을 실행했다고 표시하지 않습니다.
+
+- engine-guide (../../development/engine-guide.md)
+- settlement-guide (../../development/settlement-guide.md)
+- stage9-settlement (../../development/performance-ha/stage9-settlement.md)
+
+관련 파일 전체 찾기
+
+주요 역할은 위 표에서 먼저 읽습니다. 아래는 자료형·Mapper·설정까지 포함한 위치 목록입니다.
+
+- AdminCancelOrder.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/AdminCancelOrder.java)
+- AdminMarketChange.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/AdminMarketChange.java)
+- AdminWithdrawalDecision.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/AdminWithdrawalDecision.java)
+- ArrayCommandQueue.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/ArrayCommandQueue.java)
+- BitcoinMiningFeeWriter.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/BitcoinMiningFeeWriter.java)
+- CancelOrder.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/CancelOrder.java)
+- CancelWithdrawal.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/CancelWithdrawal.java)
+- ClaimWithdrawal.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/ClaimWithdrawal.java)
+- CollectBitcoinDeposit.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/CollectBitcoinDeposit.java)
+- CollectSimulatedDeposit.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/CollectSimulatedDeposit.java)
+- CommandQueue.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/CommandQueue.java)
+- CommittedOrder.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/CommittedOrder.java)
+- CreditDeposit.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/CreditDeposit.java)
+- DepositMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/DepositMapper.java)
+- DepositProcessor.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/DepositProcessor.java)
+- DisruptorCommandQueue.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/DisruptorCommandQueue.java)
+- EngineFailoverCoordinator.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/EngineFailoverCoordinator.java)
+- EngineLease.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/EngineLease.java)
+- EngineToken.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/EngineToken.java)
+- LedgerWriter.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/LedgerWriter.java)
+- ObserveDeposit.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/ObserveDeposit.java)
+- OrderOutcome.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/OrderOutcome.java)
+- OrderRequestException.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/OrderRequestException.java)
+- OrderTicket.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/OrderTicket.java)
+- OrderTransactionService.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/OrderTransactionService.java)
+- PlaceOrder.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/PlaceOrder.java)
+- ReportWithdrawal.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/ReportWithdrawal.java)
+- RequestWithdrawal.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/RequestWithdrawal.java)
+- SettlementProcessor.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/SettlementProcessor.java)
+- SettlementTask.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/SettlementTask.java)
+- TradingEngine.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/TradingEngine.java)
+- TradingEngineHealthIndicator.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/TradingEngineHealthIndicator.java)
+- TradingMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/TradingMapper.java)
+- TradingMetrics.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/TradingMetrics.java)
+- TradingRequest.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/TradingRequest.java)
+- TradingRows.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/TradingRows.java)
+- TradingUnavailableException.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/TradingUnavailableException.java)
+- WithdrawalMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/WithdrawalMapper.java)
+- WithdrawalProcessor.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/WithdrawalProcessor.java)
+- WithdrawalTransferProcessor.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/WithdrawalTransferProcessor.java)
+
+
+========================================================================
+matching.md
+
+순수 Java 매칭 계산
+
+어떤 일을 하나요? 작은 예시부터
+
+먼저 들어온 매도 주문이 100에 2개 있고, 새 매수 주문이 100에 1개 들어오면 1개를 체결할 수 있습니다. 이 모듈은 그 계산 결과를 만듭니다.
+
+용어를 쉽게 풀면
+
+오더북은 아직 체결되지 않은 주문 목록입니다. 가격·접수 우선은 좋은 가격부터, 같은 가격이면 먼저 접수된 주문부터 처리한다는 뜻입니다. 체결 계획은 저장 전 계산 결과입니다.
+
+실제 처리 순서
+
+
+LimitOrder + OrderBookView → MatchingEngine.plan → MatchPlan
+거래 모듈이 계획을 저장하고 확정된 주문장 변경을 적용
+
+
+주요 클래스는 무엇을 맡나요?
+
+아래 표 순서로 역할을 확인한 뒤, 처리 흐름에 나온 메서드를 따라 읽으세요. 모든 파일을 처음부터 읽을 필요는 없습니다.
+
+| 클래스/파일 | 맡은 일 |
+|---|---|
+| MatchingEngine (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/matching/MatchingEngine.java) | 지정가 GTC 주문의 체결 계획을 계산합니다. Spring·DB·Kafka 호출은 없습니다. |
+| IndexedOrderBook (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/matching/IndexedOrderBook.java) | 가격/주문을 찾아 남은 주문을 관리하는 메모리 주문장. |
+| OrderBookView (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/matching/OrderBookView.java) | 계산기가 주문장을 읽는 경계. |
+| LimitOrder (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/matching/LimitOrder.java) | 가격·수량·방향·접수 순번 등 계산 입력. |
+| MatchPlan (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/matching/MatchPlan.java) | 체결과 잔여 처리 계획. |
+| MarketRules (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/matching/MarketRules.java) | 호가·수량 단위와 수수료 등 시장 규칙. |
+| DecimalValues (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/matching/DecimalValues.java) | 금액·수량의 단위를 확인하는 계산 보조. |
+
+공통 처리와 업무별 처리
+
+금액 단위 검사는 보조 코드로 모으고 체결 규칙은 MatchingEngine에 남깁니다. Kafka는 주문장 계산기가 아니며 이 계산 코드에 의존하지 않습니다.
+
+고장 나거나 중복 요청이 오면?
+
+자기 체결 방지 시 앞서 다른 상대와 체결한 부분은 유지하고 신규 주문의 남은 부분을 취소합니다. 계산 예외를 성공 거래로 저장하지 않습니다. 계산 결과만 보고 고객에게 지급 완료라고 하지 않습니다.
+
+어디를 고치고 무엇을 확인하나요?
+
+체결 방식 변경은 가격·접수 우선, 부분 체결, 자기 체결, 수수료의 작은 숫자 예시를 먼저 정하고 단위 검증으로 확인합니다. 저장·외부 통신은 이 패키지에 넣지 않습니다.
+
+자세한 설명과 검증 범위
+
+아래 자료에서 설정·실행 절차·검증 근거를 이어 읽습니다. 이 안내서는 현재 코드를 읽는 지도입니다. 문서를 보완한 것만으로 새 장애/성능 검증을 실행했다고 표시하지 않습니다.
+
+- matching-guide (../../development/matching-guide.md)
+- 02-matching (../../learning/handbook/02-matching.md)
+
+관련 파일 전체 찾기
+
+주요 역할은 위 표에서 먼저 읽습니다. 아래는 자료형·Mapper·설정까지 포함한 위치 목록입니다.
+
+- DecimalValues.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/matching/DecimalValues.java)
+- IndexedOrderBook.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/matching/IndexedOrderBook.java)
+- LimitOrder.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/matching/LimitOrder.java)
+- MarketRules.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/matching/MarketRules.java)
+- MatchPlan.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/matching/MatchPlan.java)
+- MatchingEngine.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/matching/MatchingEngine.java)
+- OrderBookSnapshot.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/matching/OrderBookSnapshot.java)
+- OrderBookView.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/matching/OrderBookView.java)
+- OrderReservation.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/matching/OrderReservation.java)
+- OrderStatus.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/matching/OrderStatus.java)
+- Side.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/matching/Side.java)
+
+
+========================================================================
+market.md
+
+공개 시세와 Redis
+
+어떤 일을 하나요? 작은 예시부터
+
+많은 사용자가 같은 시장 화면을 열면 같은 시세를 DB에서 반복해서 읽게 됩니다. 최근 조회 결과를 잠시 공유하면 DB 부담을 줄일 수 있습니다.
+
+용어를 쉽게 풀면
+
+캐시는 다시 만들 수 있는 조회 복사본입니다. TTL은 복사본의 유효 시간, 순번은 어느 거래까지 반영했는지 비교하는 번호입니다.
+
+실제 처리 순서
+
+
+MarketController → MarketSnapshotCache → Redis 사용 시 RedisMarketSnapshotCache
+→ Redis 조회 → 필요하면 제한된 DB 조회 → 최신 순번만 Redis에 저장
+Kafka 결과 수신 → KafkaMarketRefresh → 시세 갱신
+
+
+주요 클래스는 무엇을 맡나요?
+
+아래 표 순서로 역할을 확인한 뒤, 처리 흐름에 나온 메서드를 따라 읽으세요. 모든 파일을 처음부터 읽을 필요는 없습니다.
+
+| 클래스/파일 | 맡은 일 |
+|---|---|
+| MarketController (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/market/MarketController.java) | 시장 목록과 시세 조회의 HTTP 입구. |
+| MarketQueryService (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/market/MarketQueryService.java) | 시장 목록 검색과 페이징. |
+| MarketSnapshotService (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/market/MarketSnapshotService.java) | DB에서 공개 시세 사진을 만듭니다. |
+| MarketSnapshotCache (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/market/MarketSnapshotCache.java) | Redis 사용 여부를 연결하며 미사용 시 최대 1초 로컬 캐시를 사용합니다. |
+| RedisMarketSnapshotCache (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/market/RedisMarketSnapshotCache.java) | 캐시 조회와 제한된 DB 대체 조회를 조율합니다. |
+| RedisMarketSnapshotStore (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/market/RedisMarketSnapshotStore.java) | Redis 접속·JSON·순번 비교 저장만 담당합니다. |
+
+공통 처리와 업무별 처리
+
+Redis 연결/직렬화/순번 비교와 “언제 DB를 읽을지” 정책을 나눴습니다. 고객 잔고·주문 가능 금액의 최종 판단에 이 캐시를 쓰지 않습니다.
+
+고장 나거나 중복 요청이 오면?
+
+Redis가 고장 나면 DB 대체 조회를 제한합니다. 한도가 찼다고 무제한 대기열을 만들지 않습니다. 오래된 이벤트가 늦게 와도 더 최신 시세를 덮어쓰지 않습니다.
+
+어디를 고치고 무엇을 확인하나요?
+
+공개 조회 필드 추가는 Snapshot과 SQL, JSON 호환성을 함께 봅니다. 금융 판단 코드는 Redis에서 값을 가져오도록 바꾸지 않습니다. 실제 활성화는 MARKET_REDIS_ENABLED 설정을 확인합니다.
+
+자세한 설명과 검증 범위
+
+아래 자료에서 설정·실행 절차·검증 근거를 이어 읽습니다. 이 안내서는 현재 코드를 읽는 지도입니다. 문서를 보완한 것만으로 새 장애/성능 검증을 실행했다고 표시하지 않습니다.
+
+- redis-market-cache (../../development/performance-ha/redis-market-cache.md)
+
+관련 파일 전체 찾기
+
+주요 역할은 위 표에서 먼저 읽습니다. 아래는 자료형·Mapper·설정까지 포함한 위치 목록입니다.
+
+- MarketController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/market/MarketController.java)
+- MarketMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/market/MarketMapper.java)
+- MarketPage.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/market/MarketPage.java)
+- MarketQueryService.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/market/MarketQueryService.java)
+- MarketSnapshotCache.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/market/MarketSnapshotCache.java)
+- MarketSnapshotMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/market/MarketSnapshotMapper.java)
+- MarketSnapshotService.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/market/MarketSnapshotService.java)
+- MarketSummary.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/market/MarketSummary.java)
+- RedisMarketSnapshotCache.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/market/RedisMarketSnapshotCache.java)
+- RedisMarketSnapshotStore.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/market/RedisMarketSnapshotStore.java)
+
+
+========================================================================
+kafka.md
+
+Kafka 주문 결과 전달
+
+어떤 일을 하나요? 작은 예시부터
+
+주문을 DB에 확정했는데 알림 서버가 잠시 꺼져 있습니다. 거래 결과를 발송 대기 기록에 남겨 두고 Kafka로 나중에 전달하면 후속 작업을 이어갈 수 있습니다.
+
+용어를 쉽게 풀면
+
+Producer는 보내는 쪽, Consumer는 읽는 쪽입니다. 토픽은 기록 묶음, 파티션은 그 안의 순서가 있는 줄입니다. offset은 읽은 위치입니다. Inbox는 이미 받은 이벤트 번호를 보관하는 기록입니다.
+
+실제 처리 순서
+
+
+DB 거래 확정 + 발송 대기 저장 → KafkaOrderPublisher → Kafka
+→ KafkaOrderReceiver → Inbox 중복 확인 → Redis 갱신 → offset 확정
+
+
+주요 클래스는 무엇을 맡나요?
+
+아래 표 순서로 역할을 확인한 뒤, 처리 흐름에 나온 메서드를 따라 읽으세요. 모든 파일을 처음부터 읽을 필요는 없습니다.
+
+| 클래스/파일 | 맡은 일 |
+|---|---|
+| KafkaOrderClients (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/kafka/KafkaOrderClients.java) | Producer·Consumer 생성과 연결/타임아웃/트랜잭션/수동 커밋 설정. |
+| KafkaOrderPublisher (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/kafka/KafkaOrderPublisher.java) | DB 맨 앞 발송 대기를 읽고 Kafka 트랜잭션 확정 뒤 DB 완료를 기록합니다. |
+| KafkaOrderReceiver (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/kafka/KafkaOrderReceiver.java) | 수신 검증 → Inbox → 시세 갱신 → 처리한 위치까지만 커밋. |
+| KafkaOrderWorker (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/kafka/KafkaOrderWorker.java) | 발행·수신 실행과 시작·종료를 관리합니다. |
+| KafkaPublisherLease (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/kafka/KafkaPublisherLease.java) | 같은 결과 스트림을 발행할 DB 담당권. |
+| KafkaOrderInbox (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/kafka/KafkaOrderInbox.java) | 수신 이벤트의 중복과 순번 처리. |
+| KafkaMarketRefresh (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/kafka/KafkaMarketRefresh.java) | 주문 결과로 공개 시세를 갱신하는 업무 연결. |
+| KafkaBacklog (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/kafka/KafkaBacklog.java) | 미발행 적체에 따른 신규 주문 제한. |
+| KafkaConsumerProgress (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/kafka/KafkaConsumerProgress.java) | 브로커의 소비 위치/진행 상태를 조회합니다. |
+| KafkaHealthMonitor (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/kafka/KafkaHealthMonitor.java) | 전달 상태를 점검하고 장애/복구 감지로 연결합니다. |
+| KafkaIncidentService (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/kafka/KafkaIncidentService.java) | 감지한 사건과 운영 경보를 기록합니다. |
+| KafkaRetentionService (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/kafka/KafkaRetentionService.java) | 보존 조건을 만족한 완료 발송 기록을 정리합니다. |
+
+공통 처리와 업무별 처리
+
+현재 범용 KafkaUtils는 없습니다. KafkaOrderClients는 공통 설정 역할이지만 주문 스트림 전용입니다. 파티션 0과 키 orders를 사용합니다. JSON·추적도 현재 발행/수신 클래스에 있습니다. 다른 업무로 확장할 때 연결·직렬화·추적은 공유할 수 있지만 순서·중복·실패 정책은 업무별로 남겨야 합니다.
+
+고장 나거나 중복 요청이 오면?
+
+Kafka 성공 뒤 DB 완료 기록 전에 끊기면 같은 이벤트가 재전달될 수 있어 Inbox가 필요합니다. DB 중복 수신이어도 Redis 갱신은 재시도합니다. Kafka 장애 시 대기를 보관하되 적체 한도를 넘으면 신규 주문을 제한합니다. Kafka만으로 DB까지 정확히 한 번 처리가 자동 보장되는 것은 아닙니다.
+
+어디를 고치고 무엇을 확인하나요?
+
+새 토픽은 기존 orders 스트림에 억지로 섞지 않습니다. 파티션 키, 순서의 범위, 중복 번호, 재처리 위치를 먼저 정합니다. 현재 Kafka는 주문 접수 앞이 아니라 확정 결과 뒤에 있습니다. KAFKA_ENABLED가 실행 스위치입니다.
+
+자세한 설명과 검증 범위
+
+아래 자료에서 설정·실행 절차·검증 근거를 이어 읽습니다. 이 안내서는 현재 코드를 읽는 지도입니다. 문서를 보완한 것만으로 새 장애/성능 검증을 실행했다고 표시하지 않습니다.
+
+- kafka-order-results (../../development/performance-ha/kafka-order-results.md)
+
+관련 파일 전체 찾기
+
+주요 역할은 위 표에서 먼저 읽습니다. 아래는 자료형·Mapper·설정까지 포함한 위치 목록입니다.
+
+- KafkaBacklog.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/kafka/KafkaBacklog.java)
+- KafkaConsumerProgress.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/kafka/KafkaConsumerProgress.java)
+- KafkaHealthMonitor.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/kafka/KafkaHealthMonitor.java)
+- KafkaIncidentMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/kafka/KafkaIncidentMapper.java)
+- KafkaIncidentService.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/kafka/KafkaIncidentService.java)
+- KafkaMarketRefresh.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/kafka/KafkaMarketRefresh.java)
+- KafkaOrderClients.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/kafka/KafkaOrderClients.java)
+- KafkaOrderEvent.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/kafka/KafkaOrderEvent.java)
+- KafkaOrderInbox.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/kafka/KafkaOrderInbox.java)
+- KafkaOrderMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/kafka/KafkaOrderMapper.java)
+- KafkaOrderPublisher.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/kafka/KafkaOrderPublisher.java)
+- KafkaOrderReceiver.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/kafka/KafkaOrderReceiver.java)
+- KafkaOrderWorker.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/kafka/KafkaOrderWorker.java)
+- KafkaPublisherLease.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/kafka/KafkaPublisherLease.java)
+- KafkaRetentionMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/kafka/KafkaRetentionMapper.java)
+- KafkaRetentionSchedule.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/kafka/KafkaRetentionSchedule.java)
+- KafkaRetentionService.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/kafka/KafkaRetentionService.java)
+
+
+========================================================================
+outbox.md
+
+일반 HTTP 결과 알림
+
+어떤 일을 하나요? 작은 예시부터
+
+주문은 성공했는데 외부 수신기가 응답하지 않습니다. 주문을 되돌리는 대신 “보낼 알림”을 DB에 남기고 다시 보냅니다.
+
+용어를 쉽게 풀면
+
+Outbox는 보내지 못한 편지를 보관하는 우편함입니다. 담당권은 어느 작업자가 이번 편지를 보내는지 나타내며, UNKNOWN은 외부 성공 여부를 모른다는 뜻입니다.
+
+실제 처리 순서
+
+
+금융 거래에서 발송 대기 저장 → OutboxWorker → OutboxStore.claim
+→ DB 거래 종료 → OutboxSender HTTP → OutboxStore.finish
+
+
+주요 클래스는 무엇을 맡나요?
+
+아래 표 순서로 역할을 확인한 뒤, 처리 흐름에 나온 메서드를 따라 읽으세요. 모든 파일을 처음부터 읽을 필요는 없습니다.
+
+| 클래스/파일 | 맡은 일 |
+|---|---|
+| OutboxConfiguration (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/outbox/OutboxConfiguration.java) | HTTP 시간 제한과 작업자 수, 대상 주소를 구성합니다. |
+| OutboxWorker (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/outbox/OutboxWorker.java) | 작업자 수만큼만 발송하며 별도 무제한 메모리 대기열을 만들지 않습니다. |
+| OutboxStore (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/outbox/OutboxStore.java) | 확보·완료·만료 복구의 DB 경계를 관리합니다. |
+| OutboxSender (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/outbox/OutboxSender.java) | 외부 HTTP 요청과 응답 판정. |
+| OutboxMapper (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/outbox/OutboxMapper.java) | 대기·담당권·시도 기록 SQL. |
+| DeliveryResult (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/outbox/DeliveryResult.java) | 발송 결과를 표현하는 타입. |
+
+공통 처리와 업무별 처리
+
+외부 통신과 DB 상태 관리를 나눕니다. Kafka 결과 전달, 회사별 서명 콜백, 운영 경보와 목적/계약이 다릅니다. 이름이 비슷해도 모든 채널이 이 OutboxSender를 공유하는 것은 아닙니다.
+
+고장 나거나 중복 요청이 오면?
+
+수신 성공 뒤 내부 완료 저장 전에 중단되면 다시 발송할 수 있습니다. 수신기도 같은 이벤트의 중복을 처리해야 합니다. 만료 복구는 실패로 단정하지 않고 UNKNOWN으로 기록합니다.
+
+어디를 고치고 무엇을 확인하나요?
+
+새 결과 필드는 수신 계약과 재전송 시 동일성부터 확인합니다. HTTP를 DB 트랜잭션 안으로 옮기지 않습니다. OUTBOX_ENABLED와 대상 설정이 없으면 기본 발송을 켜지 않습니다.
+
+자세한 설명과 검증 범위
+
+아래 자료에서 설정·실행 절차·검증 근거를 이어 읽습니다. 이 안내서는 현재 코드를 읽는 지도입니다. 문서를 보완한 것만으로 새 장애/성능 검증을 실행했다고 표시하지 않습니다.
+
+- outbox-guide (../../development/outbox-guide.md)
+
+관련 파일 전체 찾기
+
+주요 역할은 위 표에서 먼저 읽습니다. 아래는 자료형·Mapper·설정까지 포함한 위치 목록입니다.
+
+- DeliveryResult.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/outbox/DeliveryResult.java)
+- OutboxConfiguration.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/outbox/OutboxConfiguration.java)
+- OutboxJob.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/outbox/OutboxJob.java)
+- OutboxMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/outbox/OutboxMapper.java)
+- OutboxSender.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/outbox/OutboxSender.java)
+- OutboxStore.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/outbox/OutboxStore.java)
+- OutboxWorker.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/outbox/OutboxWorker.java)
+
+
+========================================================================
+partner.md
+
+회사 API와 서명 콜백
+
+어떤 일을 하나요? 작은 예시부터
+
+다른 회사가 자기 계정으로 주문하고 결과를 자기 서버에서 받고 싶습니다. 고객 개인의 로그인과 구분되는 회사 식별·API 키·권한이 필요합니다.
+
+용어를 쉽게 풀면
+
+API 키는 회사 프로그램의 출입증입니다. 콜백은 Titan이 회사 서버로 보내는 결과 통지입니다. HMAC은 약속한 비밀값으로 본문이 바뀌지 않았는지 확인하는 서명입니다.
+
+실제 처리 순서
+
+
+PartnerApiFilter → 회사/키/권한/한도 확인 → PartnerController → 공통 OrderGateway
+확정 통지 저장 → PartnerCallbackWorker → 서명된 HTTPS → 결과/재시도 기록
+
+
+주요 클래스는 무엇을 맡나요?
+
+아래 표 순서로 역할을 확인한 뒤, 처리 흐름에 나온 메서드를 따라 읽으세요. 모든 파일을 처음부터 읽을 필요는 없습니다.
+
+| 클래스/파일 | 맡은 일 |
+|---|---|
+| PartnerApiFilter (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/partner/PartnerApiFilter.java) | 키 해시·만료·회사 활성·요청 한도를 확인하고 권한을 구성합니다. |
+| PartnerSecurityConfiguration (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/partner/PartnerSecurityConfiguration.java) | 조회·주문·정산 권한을 요청 경로에 적용합니다. |
+| PartnerController (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/partner/PartnerController.java) | 회사 주문·취소·본인 데이터 조회. |
+| PartnerManagementService (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/partner/PartnerManagementService.java) | 회사 설정과 키 발급/폐기 등 관리자 업무. |
+| PartnerCallbackStore (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/partner/PartnerCallbackStore.java) | 콜백 확보·시도·완료 상태 저장. |
+| PartnerCallbackWorker (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/partner/PartnerCallbackWorker.java) | 제한된 동시 실행과 재처리. |
+| PartnerCallbackSender (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/partner/PartnerCallbackSender.java) | 회사 수신처에 HTTPS 서명 통지를 보냅니다. |
+| PartnerSignature (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/partner/PartnerSignature.java) | 콜백과 정산 HTTP에서 재사용하는 서명 계산/검증. |
+| PartnerCallbackKeys (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/partner/PartnerCallbackKeys.java) | 콜백 서명 키 설정과 선택. |
+
+공통 처리와 업무별 처리
+
+주문 접수는 고객 API와 OrderGateway를 공유합니다. 키 인증·회사별 제한·콜백 주소와 서명 계약은 파트너 업무입니다. 정산 권한은 기존 주문 키에 자동으로 추가하지 않습니다.
+
+고장 나거나 중복 요청이 오면?
+
+콜백 응답 유실은 같은 이벤트 번호로 재시도합니다. 수신기는 번호를 영속 보관해 중복을 처리해야 합니다. 키 폐기·권한 변경은 업무 접근에 영향을 주며 키 원문을 로그/DB에 그대로 보관하지 않습니다.
+
+어디를 고치고 무엇을 확인하나요?
+
+회사별 기능을 늘릴 때 Controller를 복사해 금융 규칙을 두 벌로 만들지 않습니다. 새 권한과 회사 소유자 조건, 키 교체/폐기 동작을 함께 봅니다.
+
+자세한 설명과 검증 범위
+
+아래 자료에서 설정·실행 절차·검증 근거를 이어 읽습니다. 이 안내서는 현재 코드를 읽는 지도입니다. 문서를 보완한 것만으로 새 장애/성능 검증을 실행했다고 표시하지 않습니다.
+
+- stage8-partner-api (../../development/performance-ha/stage8-partner-api.md)
+
+관련 파일 전체 찾기
+
+주요 역할은 위 표에서 먼저 읽습니다. 아래는 자료형·Mapper·설정까지 포함한 위치 목록입니다.
+
+- PartnerAdminController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/partner/PartnerAdminController.java)
+- PartnerAdminPage.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/partner/PartnerAdminPage.java)
+- PartnerApiFilter.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/partner/PartnerApiFilter.java)
+- PartnerCallbackConfiguration.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/partner/PartnerCallbackConfiguration.java)
+- PartnerCallbackKeys.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/partner/PartnerCallbackKeys.java)
+- PartnerCallbackSender.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/partner/PartnerCallbackSender.java)
+- PartnerCallbackStore.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/partner/PartnerCallbackStore.java)
+- PartnerCallbackWorker.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/partner/PartnerCallbackWorker.java)
+- PartnerController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/partner/PartnerController.java)
+- PartnerIdentity.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/partner/PartnerIdentity.java)
+- PartnerManagementService.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/partner/PartnerManagementService.java)
+- PartnerMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/partner/PartnerMapper.java)
+- PartnerSecurityConfiguration.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/partner/PartnerSecurityConfiguration.java)
+- PartnerSignature.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/partner/PartnerSignature.java)
+
+
+========================================================================
+settlement.md
+
+파트너 T+0 정산
+
+어떤 일을 하나요? 작은 예시부터
+
+회사 잔고 1,000에서 외부로 100을 보내고 수수료 1을 낸다고 합시다. 먼저 101을 예약합니다. 40만 지급되면 61을 계속 묶어 두고, 나머지를 거절하면 61을 돌려줍니다.
+
+용어를 쉽게 풀면
+
+T+0은 계약 업무일 당일 완료라는 날짜 조건입니다. 대사는 외부 지급 기록·내부 정산 상태·원장이 맞는지 비교하는 일입니다. 누적 지급액은 이번에 더할 금액이 아닙니다.
+
+실제 처리 순서
+
+
+계약 설정 → 회사 신청 → 엔진에서 예약 → 관리자 승인
+→ 작업자 담당권 → 같은 번호 조회/필요 시 제출 → 엔진에서 차액 반영 → 대사
+
+
+주요 클래스는 무엇을 맡나요?
+
+아래 표 순서로 역할을 확인한 뒤, 처리 흐름에 나온 메서드를 따라 읽으세요. 모든 파일을 처음부터 읽을 필요는 없습니다.
+
+| 클래스/파일 | 맡은 일 |
+|---|---|
+| SettlementController (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/settlement/SettlementController.java) | 회사 신청·취소·자기 정산 조회 API. |
+| SettlementService (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/settlement/SettlementService.java) | 계약 입력 검사·관리자 권한·엔진 결과 대기·커서 조회. |
+| SettlementMapper (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/settlement/SettlementMapper.java) | 고정 계약·시도·담당권·대사·감사 SQL. |
+| SettlementWorker (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/settlement/SettlementWorker.java) | 외부 확인을 맡고 HTTP 결과를 엔진에 보고합니다. |
+| SettlementGateway (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/settlement/SettlementGateway.java) | 외부 금융기관 조회/제출 계약. |
+| SettlementHttpGateway (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/settlement/SettlementHttpGateway.java) | RestClient·요청/응답 서명·응답 크기/계약 입구. |
+| SettlementAdminPage (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/settlement/SettlementAdminPage.java) | 계약·승인·재개·대사 관리자 화면. |
+| SettlementConfiguration (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/settlement/SettlementConfiguration.java) | HTTPS 클라이언트와 1~4개 작업자 구성. |
+
+공통 처리와 업무별 처리
+
+금액 변경은 trading.SettlementProcessor, 명령은 trading.SettlementTask에 있습니다. 기존 엔진·원장·추적을 공유하고 정산의 마감·수수료·부분 지급 규칙은 따로 유지합니다. 범용 송금 유틸의 성공/실패 두 값으로 줄이지 않습니다.
+
+고장 나거나 중복 요청이 오면?
+
+응답이 끊기면 새 번호로 지급하지 않고 같은 번호를 조회합니다. 불명확/불일치는 예약금을 유지하고 REVIEW에서 사람이 확인합니다. 한 번이라도 시도한 지급은 단순 취소로 풀지 않습니다.
+
+어디를 고치고 무엇을 확인하나요?
+
+계약 변경은 새 신청부터 적용됩니다. 지급·대사 코드 수정 시 원금/수수료/예약금과 재생 기록을 함께 봅니다. 현재 Python HTTPS 모의 금융기관 범위이며 실제 은행 연결은 아닙니다.
+
+자세한 설명과 검증 범위
+
+아래 자료에서 설정·실행 절차·검증 근거를 이어 읽습니다. 이 안내서는 현재 코드를 읽는 지도입니다. 문서를 보완한 것만으로 새 장애/성능 검증을 실행했다고 표시하지 않습니다.
+
+- stage9-settlement (../../development/performance-ha/stage9-settlement.md)
+
+관련 파일 전체 찾기
+
+주요 역할은 위 표에서 먼저 읽습니다. 아래는 자료형·Mapper·설정까지 포함한 위치 목록입니다.
+
+- SettlementAdminController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/settlement/SettlementAdminController.java)
+- SettlementAdminPage.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/settlement/SettlementAdminPage.java)
+- SettlementConfiguration.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/settlement/SettlementConfiguration.java)
+- SettlementController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/settlement/SettlementController.java)
+- SettlementGateway.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/settlement/SettlementGateway.java)
+- SettlementHttpGateway.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/settlement/SettlementHttpGateway.java)
+- SettlementMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/settlement/SettlementMapper.java)
+- SettlementReply.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/settlement/SettlementReply.java)
+- SettlementRow.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/settlement/SettlementRow.java)
+- SettlementService.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/settlement/SettlementService.java)
+- SettlementWorker.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/settlement/SettlementWorker.java)
+
+
+========================================================================
+deposit.md
+
+모의 입금 관찰
+
+어떤 일을 하나요? 작은 예시부터
+
+실습용 수신 기록에 입금 한 건을 넣으면 수집자가 이를 발견합니다. 고객이 HTTP로 “입금했습니다”라고 말하는 것만으로 잔고를 늘리지 않습니다.
+
+용어를 쉽게 풀면
+
+관찰값은 외부에서 확인한 입금 정보입니다. 입금 발견과 잔고 반영은 별개 단계이며 중복 관찰이 중복 돈으로 이어지면 안 됩니다.
+
+실제 처리 순서
+
+
+SimulatedDepositMapper → SimulatedDepositWorker → CollectSimulatedDeposit
+→ 거래 엔진의 DepositProcessor → 관찰/입금 상태와 원장 반영
+
+
+주요 클래스는 무엇을 맡나요?
+
+아래 표 순서로 역할을 확인한 뒤, 처리 흐름에 나온 메서드를 따라 읽으세요. 모든 파일을 처음부터 읽을 필요는 없습니다.
+
+| 클래스/파일 | 맡은 일 |
+|---|---|
+| SimulatedDepositConfiguration (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/deposit/SimulatedDepositConfiguration.java) | 모의 입금 수집의 활성화와 SYSTEM 주체 설정. |
+| SimulatedDepositMapper (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/deposit/SimulatedDepositMapper.java) | 모의 수신 자료와 처리 위치 조회. |
+| SimulatedDepositWorker (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/deposit/SimulatedDepositWorker.java) | 한 번에 한 관찰값을 엔진에 전달합니다. |
+
+공통 처리와 업무별 처리
+
+입금 금액 반영 규칙은 trading.DepositProcessor를 공유합니다. 모의 자료를 읽는 부분은 이 패키지, 실제 regtest 노드를 읽는 부분은 bitcoin입니다.
+
+고장 나거나 중복 요청이 오면?
+
+결과가 불명확하면 처리 위치를 성급히 완료로 넘기지 않고 동일 관찰을 다시 확인합니다. 고객 입력과 외부 관찰 자료를 같은 신뢰 수준으로 취급하지 않습니다.
+
+어디를 고치고 무엇을 확인하나요?
+
+실습 시나리오는 관찰 데이터와 중복 식별을 바꿉니다. 잔고 직접 UPDATE로 입금 모듈을 우회하지 않습니다. 실제 체인 연동을 추가하려면 bitcoin의 수집 흐름을 함께 읽습니다.
+
+자세한 설명과 검증 범위
+
+아래 자료에서 설정·실행 절차·검증 근거를 이어 읽습니다. 이 안내서는 현재 코드를 읽는 지도입니다. 문서를 보완한 것만으로 새 장애/성능 검증을 실행했다고 표시하지 않습니다.
+
+- deposit-withdrawal-flow (../../business/deposit-withdrawal-flow.md)
+- bitcoin-regtest-guide (../../development/bitcoin-regtest-guide.md)
+
+관련 파일 전체 찾기
+
+주요 역할은 위 표에서 먼저 읽습니다. 아래는 자료형·Mapper·설정까지 포함한 위치 목록입니다.
+
+- SimulatedDepositConfiguration.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/deposit/SimulatedDepositConfiguration.java)
+- SimulatedDepositMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/deposit/SimulatedDepositMapper.java)
+- SimulatedDepositWorker.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/deposit/SimulatedDepositWorker.java)
+
+
+========================================================================
+withdrawal.md
+
+출금 실행과 지갑 경계
+
+어떤 일을 하나요? 작은 예시부터
+
+출금 승인이 끝난 뒤 지갑이 돈을 보냈지만 응답만 끊길 수 있습니다. 예약금을 즉시 돌려주면 이미 나간 돈을 고객이 다시 쓸 수 있어 위험합니다.
+
+용어를 쉽게 풀면
+
+WalletGateway는 지갑 종류를 가리는 업무 계약입니다. transferKey는 같은 출금을 다시 조회/전송할 때 유지하는 번호입니다. 담당권은 이번 시도를 맡은 작업자 표시입니다.
+
+실제 처리 순서
+
+
+출금 신청·예약·승인은 거래 엔진 → WithdrawalWorker가 담당권 확보
+→ NetworkWallet → 지갑 조회/전송 → ReportWithdrawal → 엔진의 금융 반영
+
+
+주요 클래스는 무엇을 맡나요?
+
+아래 표 순서로 역할을 확인한 뒤, 처리 흐름에 나온 메서드를 따라 읽으세요. 모든 파일을 처음부터 읽을 필요는 없습니다.
+
+| 클래스/파일 | 맡은 일 |
+|---|---|
+| WalletGateway (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/withdrawal/WalletGateway.java) | 지갑의 send/lookup와 결과 계약. 같은 번호/동일 본문은 한 번만 접수해야 합니다. |
+| NetworkWallet (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/withdrawal/NetworkWallet.java) | 네트워크에 맞는 모의 지갑 또는 Bitcoin 지갑을 선택합니다. |
+| WithdrawalWorker (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/withdrawal/WithdrawalWorker.java) | DB 담당권 확정 후 외부 지갑 호출, 결과를 다시 엔진에 보고합니다. |
+| WithdrawalTransferMapper (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/withdrawal/WithdrawalTransferMapper.java) | 전송 대상과 진행 정보 조회. |
+| SimulatedWallet (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/withdrawal/SimulatedWallet.java) | 실습용 지갑 구현. |
+| WithdrawalMonitorMapper (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/withdrawal/WithdrawalMonitorMapper.java) | 정체된 출금 등을 조회하는 운영 관찰 SQL. |
+
+공통 처리와 업무별 처리
+
+지갑 선택/외부 실행과 금융 규칙을 분리합니다. 예약·승인 규칙은 trading.WithdrawalProcessor, 지급 결과 반영은 WithdrawalTransferProcessor에 있습니다.
+
+고장 나거나 중복 요청이 오면?
+
+RPC/HTTP 실패는 미지급 증거가 아닙니다. 담당권 만료 후 다음 작업자가 조회로 복구합니다. 지원하지 않는 네트워크를 자동으로 모의 지갑에 보내지 않습니다.
+
+어디를 고치고 무엇을 확인하나요?
+
+새 지갑은 WalletGateway 계약과 중복 번호·조회 가능성부터 구현합니다. 네트워크별 확정 기준을 일반 성공 코드 하나로 뭉개지 않습니다.
+
+자세한 설명과 검증 범위
+
+아래 자료에서 설정·실행 절차·검증 근거를 이어 읽습니다. 이 안내서는 현재 코드를 읽는 지도입니다. 문서를 보완한 것만으로 새 장애/성능 검증을 실행했다고 표시하지 않습니다.
+
+- deposit-withdrawal-design (../../database/deposit-withdrawal-design.md)
+- bitcoin-regtest-guide (../../development/bitcoin-regtest-guide.md)
+
+관련 파일 전체 찾기
+
+주요 역할은 위 표에서 먼저 읽습니다. 아래는 자료형·Mapper·설정까지 포함한 위치 목록입니다.
+
+- NetworkWallet.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/withdrawal/NetworkWallet.java)
+- SimulatedWallet.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/withdrawal/SimulatedWallet.java)
+- SimulatedWalletMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/withdrawal/SimulatedWalletMapper.java)
+- WalletGateway.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/withdrawal/WalletGateway.java)
+- WithdrawalConfiguration.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/withdrawal/WithdrawalConfiguration.java)
+- WithdrawalMonitorMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/withdrawal/WithdrawalMonitorMapper.java)
+- WithdrawalTransferMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/withdrawal/WithdrawalTransferMapper.java)
+- WithdrawalWorker.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/withdrawal/WithdrawalWorker.java)
+
+
+========================================================================
+bitcoin.md
+
+Bitcoin regtest 주소·입출금·지갑 점검
+
+어떤 일을 하나요? 작은 예시부터
+
+고객에게 로컬 Bitcoin 입금 주소를 발급하고, 그 주소에 도착한 거래를 찾아 확인 횟수를 충족하면 잔고에 반영합니다. 출금은 서명본을 보관한 뒤 전파합니다.
+
+용어를 쉽게 풀면
+
+regtest는 개발자가 블록을 만들 수 있는 로컬 시험 체인입니다. RPC는 노드에 일을 요청하는 통신입니다. 서명본은 전파할 거래 데이터, txid는 거래 식별자입니다.
+
+실제 처리 순서
+
+
+주소: 고객 → BitcoinAddressService → 노드 label/주소 → DB 연결
+입금: BitcoinDepositWorker → 노드 관찰 → 거래 엔진
+출금: WithdrawalWorker → BitcoinWallet → 서명 보관 → 조회/전파 → 확정 확인
+
+
+주요 클래스는 무엇을 맡나요?
+
+아래 표 순서로 역할을 확인한 뒤, 처리 흐름에 나온 메서드를 따라 읽으세요. 모든 파일을 처음부터 읽을 필요는 없습니다.
+
+| 클래스/파일 | 맡은 일 |
+|---|---|
+| BitcoinRpc (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/bitcoin/BitcoinRpc.java) | 노드 RPC 요청과 응답을 다루는 통신 경계. |
+| BitcoinAddressService (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/bitcoin/BitcoinAddressService.java) | 고객 계정과 입금 주소 연결. 재시도 시 같은 지갑 label을 확인합니다. |
+| BitcoinDepositWorker (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/bitcoin/BitcoinDepositWorker.java) | 블록/미확정 입금을 확인하고 엔진에 반영을 요청합니다. |
+| BitcoinWallet (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/bitcoin/BitcoinWallet.java) | 서명본 저장 → 커밋 → 조회/전파 순서를 지킵니다. |
+| BitcoinWithdrawalMapper (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/bitcoin/BitcoinWithdrawalMapper.java) | 서명본과 출금 관련 DB 기록. |
+| BitcoinWalletCheckService (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/bitcoin/BitcoinWalletCheckService.java) | 노드와 내부 기록을 비교하며 변동/시차가 있으면 판정을 보류합니다. |
+| BitcoinWalletOpeningService (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/bitcoin/BitcoinWalletOpeningService.java) | 처음부터 지갑에 있던 돈의 비교 기준과 근거를 저장합니다. |
+| BitcoinWalletCheckSchedule (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/bitcoin/BitcoinWalletCheckSchedule.java) | 지갑 점검을 정기 실행합니다. |
+
+공통 처리와 업무별 처리
+
+BitcoinRpc는 통신 공통부입니다. 주소 발급·입금 수집·출금·대사는 서로 다른 업무로 나뉩니다. 예외적으로 주소 발급은 계정 잠금을 잡고 RPC를 수행하는 짧은 경로가 있습니다. 모든 RPC가 DB 잠금 밖이라고 일반화하지 않습니다.
+
+고장 나거나 중복 요청이 오면?
+
+서명 후 중단되면 저장한 같은 서명본으로 이어갑니다. 입금 수집은 처리 위치와 network/txid/vout 식별을 사용합니다. 지갑 기준 금액이 없거나 비교 중 값이 바뀌면 정상 일치로 꾸미지 않습니다.
+
+어디를 고치고 무엇을 확인하나요?
+
+시작 자금 기준 설정은 고객 잔고를 늘리는 기능이 아닙니다. 네트워크·개인키·노드 설정을 실제 자산으로 바꾸는 것은 별도 운영 작업입니다. 현재 문서와 구현 완료 범위는 regtest입니다.
+
+자세한 설명과 검증 범위
+
+아래 자료에서 설정·실행 절차·검증 근거를 이어 읽습니다. 이 안내서는 현재 코드를 읽는 지도입니다. 문서를 보완한 것만으로 새 장애/성능 검증을 실행했다고 표시하지 않습니다.
+
+- bitcoin-regtest-guide (../../development/bitcoin-regtest-guide.md)
+- bitcoin-opening-guide (../../development/bitcoin-opening-guide.md)
+- 03-blockchain-wallet (../../learning/handbook/03-blockchain-wallet.md)
+
+관련 파일 전체 찾기
+
+주요 역할은 위 표에서 먼저 읽습니다. 아래는 자료형·Mapper·설정까지 포함한 위치 목록입니다.
+
+- BitcoinAddressMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/bitcoin/BitcoinAddressMapper.java)
+- BitcoinAddressService.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/bitcoin/BitcoinAddressService.java)
+- BitcoinConfiguration.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/bitcoin/BitcoinConfiguration.java)
+- BitcoinDepositConfiguration.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/bitcoin/BitcoinDepositConfiguration.java)
+- BitcoinDepositMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/bitcoin/BitcoinDepositMapper.java)
+- BitcoinDepositWorker.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/bitcoin/BitcoinDepositWorker.java)
+- BitcoinRpc.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/bitcoin/BitcoinRpc.java)
+- BitcoinWallet.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/bitcoin/BitcoinWallet.java)
+- BitcoinWalletCheck.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/bitcoin/BitcoinWalletCheck.java)
+- BitcoinWalletCheckMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/bitcoin/BitcoinWalletCheckMapper.java)
+- BitcoinWalletCheckSchedule.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/bitcoin/BitcoinWalletCheckSchedule.java)
+- BitcoinWalletCheckService.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/bitcoin/BitcoinWalletCheckService.java)
+- BitcoinWalletHistoryMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/bitcoin/BitcoinWalletHistoryMapper.java)
+- BitcoinWalletOpening.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/bitcoin/BitcoinWalletOpening.java)
+- BitcoinWalletOpeningMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/bitcoin/BitcoinWalletOpeningMapper.java)
+- BitcoinWalletOpeningService.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/bitcoin/BitcoinWalletOpeningService.java)
+- BitcoinWalletScheduleConfiguration.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/bitcoin/BitcoinWalletScheduleConfiguration.java)
+- BitcoinWithdrawalMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/bitcoin/BitcoinWithdrawalMapper.java)
+
+
+========================================================================
+reconciliation.md
+
+주문·잔고·입출금 대사
+
+어떤 일을 하나요? 작은 예시부터
+
+화면 잔고가 900인데 원장을 처음부터 더하면 899라면 누군가 확인해야 합니다. 이 모듈은 차이를 찾고 기록합니다. 발견 즉시 임의로 1을 넣어 맞추지 않습니다.
+
+용어를 쉽게 풀면
+
+대사는 두 근거를 비교하는 일입니다. 배치는 여러 대상을 조금씩 순회하는 작업입니다. 조치 메모는 발견한 문제에 대해 사람이 확인한 내용을 남기는 기록입니다.
+
+실제 처리 순서
+
+
+관리자 또는 Schedule → CheckService → 같은 DB 시점의 자료 조회 → 비교 결과
+BatchService → 대상 조금씩 진행 → 불일치/실행 이력 → 관리자 조치 메모
+
+
+주요 클래스는 무엇을 맡나요?
+
+아래 표 순서로 역할을 확인한 뒤, 처리 흐름에 나온 메서드를 따라 읽으세요. 모든 파일을 처음부터 읽을 필요는 없습니다.
+
+| 클래스/파일 | 맡은 일 |
+|---|---|
+| OrderCheckService (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/OrderCheckService.java) | 주문 당시 규칙으로 체결·수수료·예약 근거를 비교합니다. |
+| BalanceCheckService (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/BalanceCheckService.java) | 계정/자산의 잔고와 원장 근거를 확인합니다. |
+| TransferCheckService (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/TransferCheckService.java) | 입금/출금의 금액·예약·원장 상태를 비교합니다. |
+| BalanceBatchService (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/BalanceBatchService.java) | 계정·자산을 하나씩 점검하며 진행을 저장합니다. |
+| TransferBatchService (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/TransferBatchService.java) | 입출금 점검의 순회 작업. |
+| BalanceRunService (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/BalanceRunService.java) | 잔고 점검 실행 이력 조회. |
+| BalanceIssueNoteService (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/BalanceIssueNoteService.java) | 잔고 불일치의 확인·조치 메모. |
+| TransferResultNoteService (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/TransferResultNoteService.java) | 입출금 점검 결과에 대한 조치 메모. |
+
+공통 처리와 업무별 처리
+
+같은 시점을 읽는 패턴과 페이지 순회는 공유 개념입니다. 주문 수수료 계산, 잔고 합계, 입출금 상태는 서로 달라 업무별 검사기를 둡니다. 파트너 T+0 대사는 settlement에도 있습니다.
+
+고장 나거나 중복 요청이 오면?
+
+잔고 행이 없는 것과 금액이 0인 정상 잔고를 구분합니다. 점검 자체의 실패를 일치로 표시하지 않습니다. 오래 걸리는 전체 대상을 한 번에 메모리에 쌓지 않습니다.
+
+어디를 고치고 무엇을 확인하나요?
+
+새 금융 업무를 추가하면 예약금 합계와 원장 비교에 그 업무가 포함되는지 봅니다. 차이 발견과 복구 실행은 별개입니다. 실제 수정은 근거와 권한이 있는 replay/업무 절차를 따릅니다.
+
+자세한 설명과 검증 범위
+
+아래 자료에서 설정·실행 절차·검증 근거를 이어 읽습니다. 이 안내서는 현재 코드를 읽는 지도입니다. 문서를 보완한 것만으로 새 장애/성능 검증을 실행했다고 표시하지 않습니다.
+
+- reconciliation-guide (../../development/reconciliation-guide.md)
+
+관련 파일 전체 찾기
+
+주요 역할은 위 표에서 먼저 읽습니다. 아래는 자료형·Mapper·설정까지 포함한 위치 목록입니다.
+
+- BalanceBatch.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/BalanceBatch.java)
+- BalanceBatchMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/BalanceBatchMapper.java)
+- BalanceBatchSchedule.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/BalanceBatchSchedule.java)
+- BalanceBatchService.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/BalanceBatchService.java)
+- BalanceCheck.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/BalanceCheck.java)
+- BalanceCheckMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/BalanceCheckMapper.java)
+- BalanceCheckService.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/BalanceCheckService.java)
+- BalanceIssue.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/BalanceIssue.java)
+- BalanceIssueNote.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/BalanceIssueNote.java)
+- BalanceIssueNoteMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/BalanceIssueNoteMapper.java)
+- BalanceIssueNoteService.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/BalanceIssueNoteService.java)
+- BalanceOverview.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/BalanceOverview.java)
+- BalanceOverviewMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/BalanceOverviewMapper.java)
+- BalanceOverviewService.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/BalanceOverviewService.java)
+- BalanceRun.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/BalanceRun.java)
+- BalanceRunMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/BalanceRunMapper.java)
+- BalanceRunSearch.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/BalanceRunSearch.java)
+- BalanceRunService.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/BalanceRunService.java)
+- OrderCheck.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/OrderCheck.java)
+- OrderCheckMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/OrderCheckMapper.java)
+- OrderCheckService.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/OrderCheckService.java)
+- TransferBatch.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/TransferBatch.java)
+- TransferBatchMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/TransferBatchMapper.java)
+- TransferBatchResult.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/TransferBatchResult.java)
+- TransferBatchSchedule.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/TransferBatchSchedule.java)
+- TransferBatchSearch.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/TransferBatchSearch.java)
+- TransferBatchService.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/TransferBatchService.java)
+- TransferCheck.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/TransferCheck.java)
+- TransferCheckMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/TransferCheckMapper.java)
+- TransferCheckService.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/TransferCheckService.java)
+- TransferResultNote.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/TransferResultNote.java)
+- TransferResultNoteMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/TransferResultNoteMapper.java)
+- TransferResultNoteService.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/TransferResultNoteService.java)
+
+
+========================================================================
+replay.md
+
+기록 재생·스냅샷·복구
+
+어떤 일을 하나요? 작은 예시부터
+
+어제 잔고 사진이 1,000이고 이후 기록이 -100, +50이면 현재 기대 잔고는 950입니다. 재생은 이렇게 사진 뒤의 기록을 순서대로 적용하여 현재 상태를 다시 확인하는 일입니다.
+
+용어를 쉽게 풀면
+
+Snapshot은 출발 사진, Journal은 그 뒤의 변경 기록, checksum은 내용 변조/손상을 확인하는 값입니다. 재생 비교와 실제 복구는 다른 작업입니다.
+
+실제 처리 순서
+
+
+기준점 + 순서 있는 기록 → 별도 상태 재구성 → 현재 DB와 비교
+명시적 복구: 권한/엔진 정지/순번 재확인 → 검증된 범위만 갱신 → 이력
+
+
+주요 클래스는 무엇을 맡나요?
+
+아래 표 순서로 역할을 확인한 뒤, 처리 흐름에 나온 메서드를 따라 읽으세요. 모든 파일을 처음부터 읽을 필요는 없습니다.
+
+| 클래스/파일 | 맡은 일 |
+|---|---|
+| MatchingReplayService (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/replay/MatchingReplayService.java) | 주문 한 건의 계산 입력과 결과를 다시 비교하는 선택형 진단. |
+| BalanceDecisionService (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/replay/BalanceDecisionService.java) | 잔고 판단 당시 근거를 기록/비교하는 진단. |
+| OrderReplayService (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/replay/OrderReplayService.java) | 미체결 주문 사진과 변경 기록을 재생하고 기준점 관리. |
+| FinancialStateReader (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/replay/FinancialStateReader.java) | 잔고·주문·출금·정산·결과의 현재 상태를 읽습니다. |
+| FinancialReplayService (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/replay/FinancialReplayService.java) | 확정 원장으로 금융 조회 상태를 재구성/비교하고 제한된 복구를 수행합니다. |
+| FinancialArchiveFiles (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/replay/FinancialArchiveFiles.java) | 파일 보관 형식과 파일 읽기/쓰기 경계. |
+| FinancialArchiveService (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/replay/FinancialArchiveService.java) | 검증된 파일 보관·기준점 교체·보관 구간 정리. |
+| ReplayHash (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/replay/ReplayHash.java) | 재생 자료의 해시 계산 보조. |
+
+공통 처리와 업무별 처리
+
+해시·파일 형식 같은 보조와 주문/금융별 재생 규칙을 나눕니다. 원장 자체를 임의로 수정해 검사에 통과시키지 않습니다. 모든 상태를 되감는 만능 rollback 기능이 아닙니다.
+
+고장 나거나 중복 요청이 오면?
+
+순번 누락·해시 불일치·원장 합계 오류면 중단합니다. 금융 복구는 엔진이 실행 중이면 거절합니다. 파트너 정산 상태가 다르면 잔고만 맞춰 복구하지 않습니다. 파일 확정 전 DB 보관 완료로 표시하지 않습니다.
+
+어디를 고치고 무엇을 확인하나요?
+
+새 금융 상태를 추가하면 현재 상태 읽기·Journal·Snapshot 읽기·예약 검증·비교에 함께 반영합니다. 이전 파일에 새 필드가 없는 경우의 호환성도 확인합니다.
+
+자세한 설명과 검증 범위
+
+아래 자료에서 설정·실행 절차·검증 근거를 이어 읽습니다. 이 안내서는 현재 코드를 읽는 지도입니다. 문서를 보완한 것만으로 새 장애/성능 검증을 실행했다고 표시하지 않습니다.
+
+- stage5-completion (../../development/performance-ha/stage5-completion.md)
+
+관련 파일 전체 찾기
+
+주요 역할은 위 표에서 먼저 읽습니다. 아래는 자료형·Mapper·설정까지 포함한 위치 목록입니다.
+
+- BalanceDecisionMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/replay/BalanceDecisionMapper.java)
+- BalanceDecisionService.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/replay/BalanceDecisionService.java)
+- FinancialArchiveFiles.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/replay/FinancialArchiveFiles.java)
+- FinancialArchiveMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/replay/FinancialArchiveMapper.java)
+- FinancialArchiveService.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/replay/FinancialArchiveService.java)
+- FinancialReplayMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/replay/FinancialReplayMapper.java)
+- FinancialReplayService.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/replay/FinancialReplayService.java)
+- FinancialStateReader.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/replay/FinancialStateReader.java)
+- MatchingReplayMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/replay/MatchingReplayMapper.java)
+- MatchingReplayService.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/replay/MatchingReplayService.java)
+- OrderReplayMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/replay/OrderReplayMapper.java)
+- OrderReplayService.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/replay/OrderReplayService.java)
+- ReplayHash.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/replay/ReplayHash.java)
+
+
+========================================================================
+admin.md
+
+관리자 화면·권한·감사
+
+어떤 일을 하나요? 작은 예시부터
+
+관리자가 주문을 취소하거나 시장을 멈추려면 로그인만으로 충분하지 않습니다. 해당 조치 권한과 사유가 있어야 하고 누가 무엇을 했는지 기록해야 합니다.
+
+용어를 쉽게 풀면
+
+OIDC는 로그인 연동, 세션은 로그인 상태, CSRF 보호는 브라우저가 의도하지 않은 변경 요청을 막는 장치입니다. 감사는 관리자 조치의 근거 기록입니다.
+
+실제 처리 순서
+
+
+관리자 로그인 → AdminAuthorization의 DB 권한 확인
+→ 업무 Controller → 업무 Service/거래 명령 → 결과·감사 → Thymeleaf 화면
+
+
+주요 클래스는 무엇을 맡나요?
+
+아래 표 순서로 역할을 확인한 뒤, 처리 흐름에 나온 메서드를 따라 읽으세요. 모든 파일을 처음부터 읽을 필요는 없습니다.
+
+| 클래스/파일 | 맡은 일 |
+|---|---|
+| AdminSecurityConfiguration (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminSecurityConfiguration.java) | 관리자 경로의 로그인·권한·CSRF 정책. |
+| AdminAuthorization (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminAuthorization.java) | 현재 DB의 관리자/권한을 확인하는 공통 경계. |
+| AdminAccess (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminAccess.java) | 이번 요청에서 확인한 관리자 정보. |
+| AdminController (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminController.java) | 기본 관리자 페이지/조회 입구. |
+| AdminOperationController (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminOperationController.java) | 주문·시장 등 관리 조치의 입구. |
+| AdminAuditService (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminAuditService.java) | 조치 감사 이력 검색. |
+| AdminOutboxService (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminOutboxService.java) | 실패 알림 조회/재시도 업무. |
+| AdminKafkaService (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminKafkaService.java) | Kafka 발송 대기·수신/소비 상태 조회. |
+| AdminFinancialReplayController (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminFinancialReplayController.java) | 금융 재생/복구 업무로 연결. |
+| AdminBitcoinOpeningController (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminBitcoinOpeningController.java) | 지갑 시작 자금 기준 등록 화면과 조치. |
+
+공통 처리와 업무별 처리
+
+권한·감사 검색·화면 layout은 공통입니다. 실제 거래 변경은 trading, 점검은 reconciliation, 정산 화면은 settlement, 회사 관리는 partner에 둡니다. admin 폴더만 읽으면 모든 관리자 업무가 끝나는 것은 아닙니다.
+
+고장 나거나 중복 요청이 오면?
+
+권한이 없으면 조치를 실행하지 않습니다. 금융 변경은 엔진 안에서 다시 권한/상태를 검사하는 경로를 사용합니다. 감사·사유를 생략하거나 GET 조회에 변경 부작용을 넣지 않습니다.
+
+어디를 고치고 무엇을 확인하나요?
+
+새 관리자 기능은 권한 코드, 경로 보안, 조치 사유, 중복 요청, 감사 기록과 화면을 함께 연결합니다. 화면에서 버튼을 숨기는 것만으로 권한 검사를 대신하지 않습니다.
+
+자세한 설명과 검증 범위
+
+아래 자료에서 설정·실행 절차·검증 근거를 이어 읽습니다. 이 안내서는 현재 코드를 읽는 지도입니다. 문서를 보완한 것만으로 새 장애/성능 검증을 실행했다고 표시하지 않습니다.
+
+- admin-guide (../../development/admin-guide.md)
+- spec (../../admin/spec.md)
+
+관련 파일 전체 찾기
+
+주요 역할은 위 표에서 먼저 읽습니다. 아래는 자료형·Mapper·설정까지 포함한 위치 목록입니다.
+
+- AdminAccess.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminAccess.java)
+- AdminAuditMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminAuditMapper.java)
+- AdminAuditRow.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminAuditRow.java)
+- AdminAuditSearch.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminAuditSearch.java)
+- AdminAuditService.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminAuditService.java)
+- AdminAuthorization.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminAuthorization.java)
+- AdminBalanceBatchController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminBalanceBatchController.java)
+- AdminBalanceCheckController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminBalanceCheckController.java)
+- AdminBitcoinOpeningController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminBitcoinOpeningController.java)
+- AdminBitcoinWalletController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminBitcoinWalletController.java)
+- AdminController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminController.java)
+- AdminDeniedAudit.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminDeniedAudit.java)
+- AdminDepositController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminDepositController.java)
+- AdminEngineTimingController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminEngineTimingController.java)
+- AdminFailoverController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminFailoverController.java)
+- AdminFinancialArchiveController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminFinancialArchiveController.java)
+- AdminFinancialReplayController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminFinancialReplayController.java)
+- AdminFinancialReplayPageController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminFinancialReplayPageController.java)
+- AdminIssueNoteController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminIssueNoteController.java)
+- AdminKafkaController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminKafkaController.java)
+- AdminKafkaMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminKafkaMapper.java)
+- AdminKafkaRetentionController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminKafkaRetentionController.java)
+- AdminKafkaService.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminKafkaService.java)
+- AdminMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminMapper.java)
+- AdminMarketMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminMarketMapper.java)
+- AdminOperationController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminOperationController.java)
+- AdminOrder.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminOrder.java)
+- AdminOrderReplayController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminOrderReplayController.java)
+- AdminOutboxController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminOutboxController.java)
+- AdminOutboxMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminOutboxMapper.java)
+- AdminOutboxSearch.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminOutboxSearch.java)
+- AdminOutboxService.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminOutboxService.java)
+- AdminReconciliationController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminReconciliationController.java)
+- AdminReplayPageController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminReplayPageController.java)
+- AdminSecurityConfiguration.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminSecurityConfiguration.java)
+- AdminTransferBatchController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminTransferBatchController.java)
+- AdminTransferCheckController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminTransferCheckController.java)
+- AdminTransferResultNoteController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminTransferResultNoteController.java)
+- AdminWithdrawalController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminWithdrawalController.java)
+- AdminWithdrawalHistory.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminWithdrawalHistory.java)
+- AdminWithdrawalHistoryMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminWithdrawalHistoryMapper.java)
+- AdminWithdrawalMonitorController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminWithdrawalMonitorController.java)
+
+
+========================================================================
+customer.md
+
+고객 거래·입출금 화면
+
+어떤 일을 하나요? 작은 예시부터
+
+고객이 브라우저에서 로그인하고 매수 버튼을 누릅니다. 화면 전용으로 돈 계산을 다시 만들지 않고 기존 고객 API의 검증과 접수 흐름을 사용합니다.
+
+용어를 쉽게 풀면
+
+Thymeleaf는 서버에서 HTML을 만드는 도구입니다. 화면 Controller는 입력과 화면 데이터를 연결하고, 실제 금융 규칙은 거래 엔진에 있습니다.
+
+실제 처리 순서
+
+
+OIDC 로그인 → CustomerWebIdentity에서 검증된 고객 토큰/권한 확인
+→ 화면 Controller → 기존 주문·잔고·입출금 API 처리 → HTML/화면 응답
+
+
+주요 클래스는 무엇을 맡나요?
+
+아래 표 순서로 역할을 확인한 뒤, 처리 흐름에 나온 메서드를 따라 읽으세요. 모든 파일을 처음부터 읽을 필요는 없습니다.
+
+| 클래스/파일 | 맡은 일 |
+|---|---|
+| CustomerWebConfiguration (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/customer/CustomerWebConfiguration.java) | 고객 브라우저 로그인과 화면 보안 구성. |
+| CustomerWebIdentity (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/customer/CustomerWebIdentity.java) | 서버 측 토큰 조회·검증·갱신과 권한 확인. |
+| CustomerTradeController (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/customer/CustomerTradeController.java) | 거래 화면과 기존 주문/잔고 기능 연결. |
+| CustomerTransferController (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/customer/CustomerTransferController.java) | 입출금 화면과 기존 입출금 기능 연결. |
+| CustomerBitcoinController (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/customer/CustomerBitcoinController.java) | 고객의 regtest 주소/관련 기능 연결. |
+
+공통 처리와 업무별 처리
+
+고객 신원 처리를 CustomerWebIdentity에 모읍니다. 주문과 입출금의 화면 흐름은 분리하고 금융 계산은 API/엔진을 재사용합니다. 프론트는 현재 Thymeleaf 기반입니다.
+
+고장 나거나 중복 요청이 오면?
+
+인증 서버의 일시 장애를 무조건 로그아웃과 같은 상황으로 처리하지 않습니다. 같은 고객의 병렬 토큰 갱신을 조정합니다. 주문 응답 유실 시 새 요청 번호로 다시 주문하지 않습니다.
+
+어디를 고치고 무엇을 확인하나요?
+
+화면 필드 변경은 API 계약·권한·CSRF와 함께 확인합니다. 토큰이나 API 비밀값을 HTML/로그에 노출하지 않습니다. CUSTOMER_WEB_ENABLED와 로그인 설정이 필요합니다.
+
+자세한 설명과 검증 범위
+
+아래 자료에서 설정·실행 절차·검증 근거를 이어 읽습니다. 이 안내서는 현재 코드를 읽는 지도입니다. 문서를 보완한 것만으로 새 장애/성능 검증을 실행했다고 표시하지 않습니다.
+
+- 03-services (../../development/environment/03-services.md)
+
+관련 파일 전체 찾기
+
+주요 역할은 위 표에서 먼저 읽습니다. 아래는 자료형·Mapper·설정까지 포함한 위치 목록입니다.
+
+- CustomerBitcoinController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/customer/CustomerBitcoinController.java)
+- CustomerTradeController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/customer/CustomerTradeController.java)
+- CustomerTransferController.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/customer/CustomerTransferController.java)
+- CustomerWebConfiguration.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/customer/CustomerWebConfiguration.java)
+- CustomerWebIdentity.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/customer/CustomerWebIdentity.java)
+
+
+========================================================================
+config.md
+
+고객 인증과 공통 통신 제한
+
+어떤 일을 하나요? 작은 예시부터
+
+주문 요청에 토큰이 붙어 있어도 서명·발급자·대상이 틀리면 받으면 안 됩니다. 외부 통신 주소도 허용한 HTTPS 형식인지 확인해야 합니다.
+
+용어를 쉽게 풀면
+
+JWT는 서명된 인증 정보, JWKS는 그 서명을 확인할 공개키 묶음입니다. issuer는 발급자, audience는 이 토큰을 사용할 대상입니다.
+
+실제 처리 순서
+
+
+고객 요청 → SecurityConfiguration → CustomerJwtConfiguration의 JWT 검사
+공개키 조회 → JwksRequestLoggingInterceptor → 추적/실패 관찰
+
+
+주요 클래스는 무엇을 맡나요?
+
+아래 표 순서로 역할을 확인한 뒤, 처리 흐름에 나온 메서드를 따라 읽으세요. 모든 파일을 처음부터 읽을 필요는 없습니다.
+
+| 클래스/파일 | 맡은 일 |
+|---|---|
+| SecurityConfiguration (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/config/SecurityConfiguration.java) | 기본 HTTP 보안과 고객 API의 Bearer 토큰 경계. |
+| CustomerJwtConfiguration (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/config/CustomerJwtConfiguration.java) | 발급자·대상·서명 검증과 공개키 조회 클라이언트 구성. |
+| JwksRequestLoggingInterceptor (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/config/JwksRequestLoggingInterceptor.java) | 공개키 요청의 추적 로그/장애 관찰 연결. |
+| HttpsEndpoint (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/config/HttpsEndpoint.java) | 외부 주소가 허용한 HTTPS 형식인지 검사하는 공통 도구. |
+
+공통 처리와 업무별 처리
+
+HTTPS 주소 검사처럼 여러 모듈에서 같은 규칙인 부분은 공통화합니다. 관리자 OIDC, 고객 브라우저, 파트너 키의 정책은 각각 해당 모듈의 SecurityConfiguration에 있습니다.
+
+고장 나거나 중복 요청이 오면?
+
+공개키 조회가 실패해도 인증을 건너뛰지 않습니다. 대기 시간을 제한하고 장애를 관찰합니다. 주소 형식 검사가 외부 금융기관의 업무 신뢰나 모든 네트워크 보안을 대신하지 않습니다.
+
+어디를 고치고 무엇을 확인하나요?
+
+새 외부 클라이언트는 시간 제한·TLS 검증·리다이렉트 정책을 명시합니다. 인증 방식이 다른 경로를 기존 고객 JWT 경로에 무작정 합치지 않습니다.
+
+자세한 설명과 검증 범위
+
+아래 자료에서 설정·실행 절차·검증 근거를 이어 읽습니다. 이 안내서는 현재 코드를 읽는 지도입니다. 문서를 보완한 것만으로 새 장애/성능 검증을 실행했다고 표시하지 않습니다.
+
+- jwks-rotation-guide (../../development/jwks-rotation-guide.md)
+- role-jwt-http-guide (../../development/role-jwt-http-guide.md)
+
+관련 파일 전체 찾기
+
+주요 역할은 위 표에서 먼저 읽습니다. 아래는 자료형·Mapper·설정까지 포함한 위치 목록입니다.
+
+- CustomerJwtConfiguration.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/config/CustomerJwtConfiguration.java)
+- HttpsEndpoint.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/config/HttpsEndpoint.java)
+- JwksRequestLoggingInterceptor.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/config/JwksRequestLoggingInterceptor.java)
+- SecurityConfiguration.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/config/SecurityConfiguration.java)
+
+
+========================================================================
+logging.md
+
+UUID·MDC·실행 순서 로그
+
+어떤 일을 하나요? 작은 예시부터
+
+한 주문에서 엔진 처리와 비동기 알림이 이어집니다. 각 실행에 이름표를 붙이고 부모를 남기면 어느 주문에서 시작된 작업인지 찾을 수 있습니다.
+
+용어를 쉽게 풀면
+
+MDC는 현재 스레드의 로그에 붙는 부가 정보입니다. uuid는 이번 실행, rootUuid는 최초 흐름, parentUuid는 바로 앞 실행입니다. sequence는 그 실행 안의 로그 순번입니다.
+
+실제 처리 순서
+
+
+HTTP Filter → TraceContext/MdcScope → 엔진 또는 비동기 자식 실행
+→ TraceSequenceFilter → JSON 파일 → Filebeat → Logstash → Elasticsearch → Kibana
+
+
+주요 클래스는 무엇을 맡나요?
+
+아래 표 순서로 역할을 확인한 뒤, 처리 흐름에 나온 메서드를 따라 읽으세요. 모든 파일을 처음부터 읽을 필요는 없습니다.
+
+| 클래스/파일 | 맡은 일 |
+|---|---|
+| Slf4jMDCFilter (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/Slf4jMDCFilter.java) | HTTP 요청의 추적 범위를 열고 정리합니다. |
+| Slf4jMDCFilterConfiguration (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/Slf4jMDCFilterConfiguration.java) | HTTP 필터 등록. |
+| TraceContext (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/TraceContext.java) | 루트·실행·부모 UUID와 실행별 증가 순번. |
+| MdcScope (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/MdcScope.java) | try-with-resources 범위에서 MDC 설정/복원. |
+| TracedTask (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/TracedTask.java) | 부모를 제출 시점에 잡아 자식 Runnable로 실행합니다. |
+| TraceSequenceFilter (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/TraceSequenceFilter.java) | 로그 이벤트에 실행 순번을 붙이는 필터. |
+
+공통 처리와 업무별 처리
+
+추적 정보 생성/정리는 공통입니다. “주문 접수”, “외부 지급 불명확” 같은 업무 사건 메시지는 각 업무 클래스가 남깁니다. 유틸에서 업무 의미를 추측하지 않습니다.
+
+고장 나거나 중복 요청이 오면?
+
+스레드가 달라지면 MDC가 저절로 전달된다고 가정하지 않습니다. TracedTask 래퍼를 재실행하지 않고 재시도마다 새 실행 UUID를 만듭니다. 병렬 자식 전체를 한 sequence로 정렬하면 업무 전체 순서를 보장할 수 없습니다.
+
+어디를 고치고 무엇을 확인하나요?
+
+새 비동기 작업은 부모 추적을 전달하고 실행 범위가 끝나면 정리합니다. 단일 uuid 검색은 sequence 오름차순, 여러 실행의 관계는 rootUuid/parentUuid로 봅니다. 토큰·개인키·민감 본문은 로그에 넣지 않습니다.
+
+자세한 설명과 검증 범위
+
+아래 자료에서 설정·실행 절차·검증 근거를 이어 읽습니다. 이 안내서는 현재 코드를 읽는 지도입니다. 문서를 보완한 것만으로 새 장애/성능 검증을 실행했다고 표시하지 않습니다.
+
+- uuid-mdc (../../logging/uuid-mdc.md)
+- logstash-guide (../../development/logstash-guide.md)
+
+관련 파일 전체 찾기
+
+주요 역할은 위 표에서 먼저 읽습니다. 아래는 자료형·Mapper·설정까지 포함한 위치 목록입니다.
+
+- MdcScope.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/MdcScope.java)
+- Slf4jMDCFilter.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/Slf4jMDCFilter.java)
+- Slf4jMDCFilterConfiguration.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/Slf4jMDCFilterConfiguration.java)
+- TraceContext.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/TraceContext.java)
+- TraceSequenceFilter.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/TraceSequenceFilter.java)
+- TracedTask.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/TracedTask.java)
+
+
+========================================================================
+alert.md
+
+운영 장애·복구 경보
+
+어떤 일을 하나요? 작은 예시부터
+
+인증 공개키 서버나 Kafka가 고장 나면 운영자가 알아야 합니다. 주문 요청 스레드가 직접 경보 서버의 응답을 기다리면 장애가 번지므로 감지와 전송을 분리합니다.
+
+용어를 쉽게 풀면
+
+경보는 운영자에게 알려야 할 사건입니다. 사건 번호는 재전송에도 같고, 실행 UUID는 전송 시도마다 새로 생깁니다.
+
+실제 처리 순서
+
+
+업무/인증 장애 감지 → 메모리 관찰 또는 DB 사건 기록
+→ Schedule로 경보 보관/확보 → OperationalAlertDelivery HTTPS → 결과/재시도
+
+
+주요 클래스는 무엇을 맡나요?
+
+아래 표 순서로 역할을 확인한 뒤, 처리 흐름에 나온 메서드를 따라 읽으세요. 모든 파일을 처음부터 읽을 필요는 없습니다.
+
+| 클래스/파일 | 맡은 일 |
+|---|---|
+| JwksFailureMonitor (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/alert/JwksFailureMonitor.java) | 인증 공개키 요청 실패를 메모리에서 관찰합니다. |
+| JwksAlertSchedule (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/alert/JwksAlertSchedule.java) | 관찰된 공개키 장애를 경보 저장으로 연결합니다. |
+| OperationalAlertMapper (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/alert/OperationalAlertMapper.java) | 경보 대기·소유권·시도/결과 SQL. |
+| OperationalAlertSchedule (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/alert/OperationalAlertSchedule.java) | 경보 전송 작업을 실행합니다. |
+| OperationalAlertDelivery (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/alert/OperationalAlertDelivery.java) | DB 트랜잭션 밖에서 경보 HTTP를 보냅니다. |
+| OperationalAlertConfiguration (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/alert/OperationalAlertConfiguration.java) | 경보 수신처와 클라이언트 구성. |
+
+공통 처리와 업무별 처리
+
+경보 전달 형식/전송은 공통입니다. Kafka 상태 변화, JWKS 실패, 지갑 점검 결과를 무엇으로 판단할지는 각 감지 모듈에 있습니다. 고객 주문 결과 알림과는 목적이 다릅니다.
+
+고장 나거나 중복 요청이 오면?
+
+경보 수신처도 고장 날 수 있어 보관/재시도가 필요합니다. 알림 실패 때문에 이미 확정된 거래를 되돌리지 않습니다. 인증 요청 스레드에서 경보 DB 저장과 외부 HTTP를 직접 하지 않습니다.
+
+어디를 고치고 무엇을 확인하나요?
+
+새 경보는 사건 식별, 중복 억제, 복구 사건의 관계부터 정합니다. 비밀값을 예외 원문에 섞어 전송하지 않습니다. 실제 운영 수신처 연결 여부는 설정으로 구분합니다.
+
+자세한 설명과 검증 범위
+
+아래 자료에서 설정·실행 절차·검증 근거를 이어 읽습니다. 이 안내서는 현재 코드를 읽는 지도입니다. 문서를 보완한 것만으로 새 장애/성능 검증을 실행했다고 표시하지 않습니다.
+
+- jwks-alert-guide (../../development/jwks-alert-guide.md)
+- kafka-order-results (../../development/performance-ha/kafka-order-results.md)
+
+관련 파일 전체 찾기
+
+주요 역할은 위 표에서 먼저 읽습니다. 아래는 자료형·Mapper·설정까지 포함한 위치 목록입니다.
+
+- JwksAlertSchedule.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/alert/JwksAlertSchedule.java)
+- JwksFailureMonitor.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/alert/JwksFailureMonitor.java)
+- OperationalAlert.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/alert/OperationalAlert.java)
+- OperationalAlertConfiguration.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/alert/OperationalAlertConfiguration.java)
+- OperationalAlertDelivery.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/alert/OperationalAlertDelivery.java)
+- OperationalAlertMapper.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/alert/OperationalAlertMapper.java)
+- OperationalAlertSchedule.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/alert/OperationalAlertSchedule.java)
+
+
+========================================================================
+trading-runtime.md
+
+엔진 내부 큐·소유권·고가용성
+
+어떤 일을 하나요? 작은 예시부터
+
+서버 두 대가 같은 주문을 동시에 확정하면 돈이 두 번 움직일 수 있습니다. 여러 서버가 떠 있어도 현재 금융 기록을 진행할 담당자는 하나로 정해야 합니다.
+
+용어를 쉽게 풀면
+
+큐는 처리할 명령의 대기줄, Disruptor는 같은 프로세스 안의 전달 도구입니다. fencing은 예전 담당자가 늦게 돌아와도 기록을 못 바꾸게 막는 장치입니다.
+
+실제 처리 순서
+
+
+CommandQueue(array 또는 disruptor) → TradingEngine
+EngineLease/EngineToken → DB 소유권·순번 검사
+EngineFailoverCoordinator → 대기 → 인수 시도 → 복구 → 활성
+
+
+주요 클래스는 무엇을 맡나요?
+
+아래 표 순서로 역할을 확인한 뒤, 처리 흐름에 나온 메서드를 따라 읽으세요. 모든 파일을 처음부터 읽을 필요는 없습니다.
+
+| 클래스/파일 | 맡은 일 |
+|---|---|
+| CommandQueue (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/CommandQueue.java) | 큐 교체를 위한 작은 공통 계약. |
+| ArrayCommandQueue (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/ArrayCommandQueue.java) | 기존 배열 기반 제한 큐. |
+| DisruptorCommandQueue (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/DisruptorCommandQueue.java) | RingBuffer/EventPoller 기반 선택형 큐 어댑터. |
+| EngineLease (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/EngineLease.java) | DB 기반 엔진 소유권 관리. |
+| EngineToken (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/EngineToken.java) | 업무 트랜잭션에서 검사할 소유권 정보. |
+| EngineFailoverCoordinator (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/EngineFailoverCoordinator.java) | 한 JVM에서 인수 시도를 조율합니다. |
+| TradingMetrics (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/TradingMetrics.java) | 큐 대기·계산·저장 등 구간별 시간 관찰. |
+
+공통 처리와 업무별 처리
+
+큐 API는 공통이고 구현만 선택합니다. Kafka는 서버 간 결과 전달, Disruptor는 엔진 내부 전달입니다. 현재 Disruptor 어댑터는 잠금도 사용하므로 전체 Lock-Free라고 표현하지 않습니다.
+
+고장 나거나 중복 요청이 오면?
+
+대기열이 가득 차면 명확히 거절하고 무한히 쌓지 않습니다. 소유권/DB 연결이 불명확하면 처리를 계속하지 않습니다. 복구 완료 전 활성 상태로 주문을 받지 않습니다.
+
+어디를 고치고 무엇을 확인하나요?
+
+큐 선택 변경과 시장별 엔진 분할은 다른 변경입니다. 공유 잔고·소유권을 설계하지 않고 소비자 스레드 수만 늘리지 않습니다. 단일 Mac의 통합 장애 실습과 독립 호스트 장애 보장은 다릅니다.
+
+자세한 설명과 검증 범위
+
+아래 자료에서 설정·실행 절차·검증 근거를 이어 읽습니다. 이 안내서는 현재 코드를 읽는 지도입니다. 문서를 보완한 것만으로 새 장애/성능 검증을 실행했다고 표시하지 않습니다.
+
+- disruptor-command-queue (../../development/performance-ha/disruptor-command-queue.md)
+- stage6-completion (../../development/performance-ha/stage6-completion.md)
+- scale-design (../../development/performance-ha/scale-design.md)
+
+
+========================================================================
+database.md
+
+PostgreSQL·MyBatis·스키마
+
+어떤 일을 하나요? 작은 예시부터
+
+주문 한 건이 잔고·원장·체결·발송 대기에 걸쳐 저장됩니다. 테이블 이름을 외우기 전에 무엇을 함께 확정해야 하는지부터 봅니다.
+
+용어를 쉽게 풀면
+
+트랜잭션은 함께 성공하거나 되돌릴 저장 묶음입니다. 마이그레이션은 DB 구조 변경 이력입니다. 인덱스는 조건/정렬에 맞춰 찾기 위한 자료구조입니다.
+
+실제 처리 순서
+
+
+업무 Service/Processor → Mapper → XML 또는 애너테이션 SQL → PostgreSQL
+애플리케이션 시작 → Flyway 버전 순서로 미적용 마이그레이션 실행
+
+
+주요 클래스는 무엇을 맡나요?
+
+아래 표 순서로 역할을 확인한 뒤, 처리 흐름에 나온 메서드를 따라 읽으세요. 모든 파일을 처음부터 읽을 필요는 없습니다.
+
+| 클래스/파일 | 맡은 일 |
+|---|---|
+| TradingMapper (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/TradingMapper.java) | 주문·엔진 상태의 주요 SQL 계약. |
+| TradingRows (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/TradingRows.java) | DB와 주고받는 거래 자료형. |
+| HistorySearch (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/HistorySearch.java) | 조회 범위/조건을 표현합니다. |
+| HistoryCursor (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/HistoryCursor.java) | 이력의 이어 읽기 위치. |
+| SettlementMapper (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/settlement/SettlementMapper.java) | 애너테이션 SQL을 쓰는 정산 예시. |
+| FinancialStateReader (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/replay/FinancialStateReader.java) | 큰 상태를 나누어 읽는 예시. |
+
+공통 처리와 업무별 처리
+
+Mapper마다 금융 규칙을 중복 구현하지 않습니다. 공통 트랜잭션은 업무 서비스에서 묶고 SQL은 실제 조건·정렬·LIMIT가 보이게 작성합니다. 모든 Mapper가 XML만 쓰는 것은 아닙니다.
+
+고장 나거나 중복 요청이 오면?
+
+DB 장애와 커밋 응답 유실은 다릅니다. 성공 응답을 못 받았다고 새 요청 번호로 재실행하지 않습니다. 파티션이 있다고 조회가 자동으로 빨라지지 않으며 조건/인덱스/기간 제한을 함께 봅니다.
+
+어디를 고치고 무엇을 확인하나요?
+
+스키마는 src/main/resources/db/migration, XML은 src/main/resources/mappers입니다. 적용된 마이그레이션을 덮어쓰지 말고 새 버전을 추가합니다. 날짜+ID/자산 코드 등 실제 조회별 커서 규칙을 읽습니다.
+
+자세한 설명과 검증 범위
+
+아래 자료에서 설정·실행 절차·검증 근거를 이어 읽습니다. 이 안내서는 현재 코드를 읽는 지도입니다. 문서를 보완한 것만으로 새 장애/성능 검증을 실행했다고 표시하지 않습니다.
+
+- overview (../../database/overview.md)
+- erd (../../database/erd.md)
+- conventions (../../development/conventions.md)
+
+
+========================================================================
+infrastructure.md
+
+개발 인프라·로그 수집·통합 HA 실습
+
+어떤 일을 하나요? 작은 예시부터
+
+앱만 실행하면 인증·DB·로그 화면은 저절로 생기지 않습니다. 개발 도구는 이 주변 서비스를 준비하고 연결합니다. 서비스가 켜진 것과 업무 기능이 활성화된 것은 별개입니다.
+
+용어를 쉽게 풀면
+
+컨테이너는 서비스를 격리해 실행하는 단위입니다. VIP는 접근할 대표 주소입니다. Logstash PQ는 로그 수집 중 검색 서버가 쉬어도 잠시 보관하는 디스크 큐입니다.
+
+실제 처리 순서
+
+
+dev/start.sh → 로컬 개발 서비스/앱
+앱 JSON → Filebeat → Logstash → Elasticsearch → Kibana
+별도 dev/ha/cluster → 복제 인프라 + 앱 + 대표 진입점 통합 실습
+
+
+주요 클래스는 무엇을 맡나요?
+
+아래 표 순서로 역할을 확인한 뒤, 처리 흐름에 나온 메서드를 따라 읽으세요. 모든 파일을 처음부터 읽을 필요는 없습니다.
+
+| 클래스/파일 | 맡은 일 |
+|---|---|
+| dev/README.md (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/dev/README.md) | 개발 도구의 전체 안내. |
+| dev/start.sh (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/dev/start.sh) | 기존 로컬 환경 시작. |
+| dev/observability/README.md (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/dev/observability/README.md) | 로그 수집 구성과 사용법. |
+| dev/ha/README.md (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/dev/ha/README.md) | HA 실습 안내. |
+| dev/ha/infrastructure/README.md (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/dev/ha/infrastructure/README.md) | 복제 인프라 실습. |
+| dev/ha/cluster/README.md (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/dev/ha/cluster/README.md) | 앱을 포함한 통합 장애 실습. |
+| dev/partner/README.md (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/dev/partner/README.md) | 모의 회사 API/콜백 실행. |
+| dev/settlement/README.md (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/dev/settlement/README.md) | HTTPS 모의 정산 금융기관 실행. |
+| dev/rust/README.md (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/dev/rust/README.md) | Rust 비교 실행. |
+
+공통 처리와 업무별 처리
+
+서비스 설치·시작·종료는 dev 도구, 실제 거래 판단은 Java 코드입니다. 로그 수집의 Logstash PQ와 거래 엔진 큐, Kafka 토픽은 서로 다른 대기 공간입니다.
+
+고장 나거나 중복 요청이 오면?
+
+로그가 안 보이면 앱 파일 → Filebeat → Logstash → Elasticsearch → Kibana 순으로 확인합니다. 컨테이너 재시작 성공을 금융 무손실 증거로 삼지 않습니다. 사용 중인 DB/실행 데이터를 임의로 지우지 않습니다.
+
+어디를 고치고 무엇을 확인하나요?
+
+새 서비스 도입 시 포트·환경 변수·시작/종료·로그·장애 재현 안내를 함께 갱신합니다. 기존 앱은 자동 재시작되지 않으며 새 기능 기본값이 false일 수 있습니다. 운영 환경과 로컬 Mac의 장애 영역을 구분합니다.
+
+자세한 설명과 검증 범위
+
+아래 자료에서 설정·실행 절차·검증 근거를 이어 읽습니다. 이 안내서는 현재 코드를 읽는 지도입니다. 문서를 보완한 것만으로 새 장애/성능 검증을 실행했다고 표시하지 않습니다.
+
+- README (../../development/environment/README.md)
+- logstash-guide (../../development/logstash-guide.md)
+- integrated-ha (../../development/performance-ha/integrated-ha.md)
+
+관련 파일 전체 찾기
+
+주요 역할은 위 표에서 먼저 읽습니다. 아래는 자료형·Mapper·설정까지 포함한 위치 목록입니다.
+
+- README.md (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/dev/README.md)
+- start.sh (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/dev/start.sh)
+- README.md (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/dev/observability/README.md)
+- README.md (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/dev/ha/README.md)
+- README.md (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/dev/ha/infrastructure/README.md)
+- README.md (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/dev/ha/cluster/README.md)
+- README.md (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/dev/partner/README.md)
+- README.md (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/dev/settlement/README.md)
+- README.md (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/dev/rust/README.md)
+
+
+========================================================================
+rustlab.md
+
+Java–Rust 비교 실습
+
+어떤 일을 하나요? 작은 예시부터
+
+같은 수수료 계산을 Java와 Rust로 해 보고 정확성·할당·호출 비용을 비교합니다. Rust가 더 낮은 수준의 언어라는 이유만으로 실제 거래 엔진에 바로 넣지 않습니다.
+
+용어를 쉽게 풀면
+
+FFM은 Java에서 외부 함수/메모리를 다루는 API입니다. C ABI는 서로 다른 언어가 함수 인자를 주고받는 약속입니다. Arena는 외부 메모리의 수명 범위입니다.
+
+실제 처리 순서
+
+
+Java 기준 계산/개선 계산 ↔ RustFees의 FFM 호출
+→ FeeVerification 정확성 확인 → FeeComparison 측정 → 기본 적용 여부 판단
+
+
+주요 클래스는 무엇을 맡나요?
+
+아래 표 순서로 역할을 확인한 뒤, 처리 흐름에 나온 메서드를 따라 읽으세요. 모든 파일을 처음부터 읽을 필요는 없습니다.
+
+| 클래스/파일 | 맡은 일 |
+|---|---|
+| JavaFees (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/rustLab/java/com/titanexchange/rustlab/JavaFees.java) | Java 기준과 개선 수수료 계산. |
+| RustFees (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/rustLab/java/com/titanexchange/rustlab/RustFees.java) | Rust 라이브러리 로드·FFM·메모리 수명 관리. |
+| FeeVerification (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/rustLab/java/com/titanexchange/rustlab/FeeVerification.java) | 두 언어 계산 결과와 입력/수명 오류 확인. |
+| FeeComparison (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/rustLab/java/com/titanexchange/rustlab/FeeComparison.java) | 별도 JVM의 비교 측정 진입점. |
+
+공통 처리와 업무별 처리
+
+호출·메모리 경계와 순수 수수료 계산을 분리합니다. src/rustLab은 실습용 소스 묶음으로 제품 bootJar의 기본 금융 경로가 아닙니다.
+
+고장 나거나 중복 요청이 오면?
+
+잘못된 입력·라이브러리·스레드/메모리 수명을 검증합니다. 라이브러리는 OS/CPU에 맞게 빌드합니다. 단일 계산의 무할당 결과를 전체 거래소 무할당이라고 설명하지 않습니다.
+
+어디를 고치고 무엇을 확인하나요?
+
+현재 비교 결과로 기본 엔진은 Java를 유지합니다. 새 네이티브 기능은 정확성·왕복 호출 비용·운영 복잡도를 다시 평가해야 합니다. 과거 수치를 이번 실행 결과로 재사용하지 않습니다.
+
+자세한 설명과 검증 범위
+
+아래 자료에서 설정·실행 절차·검증 근거를 이어 읽습니다. 이 안내서는 현재 코드를 읽는 지도입니다. 문서를 보완한 것만으로 새 장애/성능 검증을 실행했다고 표시하지 않습니다.
+
+- stage7-rust (../../development/performance-ha/stage7-rust.md)
+- 01-rust (../../learning/handbook/01-rust.md)
+
+관련 파일 전체 찾기
+
+주요 역할은 위 표에서 먼저 읽습니다. 아래는 자료형·Mapper·설정까지 포함한 위치 목록입니다.
+
+- FeeComparison.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/rustLab/java/com/titanexchange/rustlab/FeeComparison.java)
+- FeeVerification.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/rustLab/java/com/titanexchange/rustlab/FeeVerification.java)
+- JavaFees.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/rustLab/java/com/titanexchange/rustlab/JavaFees.java)
+- RustFees.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/rustLab/java/com/titanexchange/rustlab/RustFees.java)

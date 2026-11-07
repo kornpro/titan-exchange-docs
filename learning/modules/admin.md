@@ -1,0 +1,99 @@
+# 관리자 화면·권한·감사
+
+## 어떤 일을 하나요? 작은 예시부터
+
+관리자가 주문을 취소하거나 시장을 멈추려면 로그인만으로 충분하지 않습니다. 해당 조치 권한과 사유가 있어야 하고 누가 무엇을 했는지 기록해야 합니다.
+
+## 용어를 쉽게 풀면
+
+OIDC는 로그인 연동, 세션은 로그인 상태, CSRF 보호는 브라우저가 의도하지 않은 변경 요청을 막는 장치입니다. 감사는 관리자 조치의 근거 기록입니다.
+
+## 실제 처리 순서
+
+```text
+관리자 로그인 → AdminAuthorization의 DB 권한 확인
+→ 업무 Controller → 업무 Service/거래 명령 → 결과·감사 → Thymeleaf 화면
+```
+
+## 주요 클래스는 무엇을 맡나요?
+
+아래 표 순서로 역할을 확인한 뒤, 처리 흐름에 나온 메서드를 따라 읽으세요. 모든 파일을 처음부터 읽을 필요는 없습니다.
+
+| 클래스/파일 | 맡은 일 |
+|---|---|
+| [AdminSecurityConfiguration](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminSecurityConfiguration.java) | 관리자 경로의 로그인·권한·CSRF 정책. |
+| [AdminAuthorization](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminAuthorization.java) | 현재 DB의 관리자/권한을 확인하는 공통 경계. |
+| [AdminAccess](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminAccess.java) | 이번 요청에서 확인한 관리자 정보. |
+| [AdminController](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminController.java) | 기본 관리자 페이지/조회 입구. |
+| [AdminOperationController](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminOperationController.java) | 주문·시장 등 관리 조치의 입구. |
+| [AdminAuditService](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminAuditService.java) | 조치 감사 이력 검색. |
+| [AdminOutboxService](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminOutboxService.java) | 실패 알림 조회/재시도 업무. |
+| [AdminKafkaService](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminKafkaService.java) | Kafka 발송 대기·수신/소비 상태 조회. |
+| [AdminFinancialReplayController](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminFinancialReplayController.java) | 금융 재생/복구 업무로 연결. |
+| [AdminBitcoinOpeningController](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminBitcoinOpeningController.java) | 지갑 시작 자금 기준 등록 화면과 조치. |
+
+## 공통 처리와 업무별 처리
+
+권한·감사 검색·화면 layout은 공통입니다. 실제 거래 변경은 trading, 점검은 reconciliation, 정산 화면은 settlement, 회사 관리는 partner에 둡니다. admin 폴더만 읽으면 모든 관리자 업무가 끝나는 것은 아닙니다.
+
+## 고장 나거나 중복 요청이 오면?
+
+권한이 없으면 조치를 실행하지 않습니다. 금융 변경은 엔진 안에서 다시 권한/상태를 검사하는 경로를 사용합니다. 감사·사유를 생략하거나 GET 조회에 변경 부작용을 넣지 않습니다.
+
+## 어디를 고치고 무엇을 확인하나요?
+
+새 관리자 기능은 권한 코드, 경로 보안, 조치 사유, 중복 요청, 감사 기록과 화면을 함께 연결합니다. 화면에서 버튼을 숨기는 것만으로 권한 검사를 대신하지 않습니다.
+
+## 자세한 설명과 검증 범위
+
+아래 자료에서 설정·실행 절차·검증 근거를 이어 읽습니다. 이 안내서는 현재 코드를 읽는 지도입니다. 문서를 보완한 것만으로 새 장애/성능 검증을 실행했다고 표시하지 않습니다.
+
+- [admin-guide](../../development/admin-guide.md)
+- [spec](../../admin/spec.md)
+
+## 관련 파일 전체 찾기
+
+주요 역할은 위 표에서 먼저 읽습니다. 아래는 자료형·Mapper·설정까지 포함한 위치 목록입니다.
+
+- [AdminAccess.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminAccess.java)
+- [AdminAuditMapper.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminAuditMapper.java)
+- [AdminAuditRow.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminAuditRow.java)
+- [AdminAuditSearch.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminAuditSearch.java)
+- [AdminAuditService.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminAuditService.java)
+- [AdminAuthorization.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminAuthorization.java)
+- [AdminBalanceBatchController.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminBalanceBatchController.java)
+- [AdminBalanceCheckController.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminBalanceCheckController.java)
+- [AdminBitcoinOpeningController.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminBitcoinOpeningController.java)
+- [AdminBitcoinWalletController.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminBitcoinWalletController.java)
+- [AdminController.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminController.java)
+- [AdminDeniedAudit.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminDeniedAudit.java)
+- [AdminDepositController.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminDepositController.java)
+- [AdminEngineTimingController.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminEngineTimingController.java)
+- [AdminFailoverController.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminFailoverController.java)
+- [AdminFinancialArchiveController.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminFinancialArchiveController.java)
+- [AdminFinancialReplayController.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminFinancialReplayController.java)
+- [AdminFinancialReplayPageController.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminFinancialReplayPageController.java)
+- [AdminIssueNoteController.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminIssueNoteController.java)
+- [AdminKafkaController.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminKafkaController.java)
+- [AdminKafkaMapper.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminKafkaMapper.java)
+- [AdminKafkaRetentionController.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminKafkaRetentionController.java)
+- [AdminKafkaService.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminKafkaService.java)
+- [AdminMapper.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminMapper.java)
+- [AdminMarketMapper.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminMarketMapper.java)
+- [AdminOperationController.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminOperationController.java)
+- [AdminOrder.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminOrder.java)
+- [AdminOrderReplayController.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminOrderReplayController.java)
+- [AdminOutboxController.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminOutboxController.java)
+- [AdminOutboxMapper.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminOutboxMapper.java)
+- [AdminOutboxSearch.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminOutboxSearch.java)
+- [AdminOutboxService.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminOutboxService.java)
+- [AdminReconciliationController.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminReconciliationController.java)
+- [AdminReplayPageController.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminReplayPageController.java)
+- [AdminSecurityConfiguration.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminSecurityConfiguration.java)
+- [AdminTransferBatchController.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminTransferBatchController.java)
+- [AdminTransferCheckController.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminTransferCheckController.java)
+- [AdminTransferResultNoteController.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminTransferResultNoteController.java)
+- [AdminWithdrawalController.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminWithdrawalController.java)
+- [AdminWithdrawalHistory.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminWithdrawalHistory.java)
+- [AdminWithdrawalHistoryMapper.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminWithdrawalHistoryMapper.java)
+- [AdminWithdrawalMonitorController.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminWithdrawalMonitorController.java)

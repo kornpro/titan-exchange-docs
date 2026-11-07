@@ -1,5 +1,7 @@
 # Titan Exchange 문서
 
+코드를 읽는 분은 [전체 모듈 설명서](learning/modules/README.md)와 [한 파일 교육 텍스트](learning/module-guide.txt)를 보세요. 업무 예시 → 용어 → 처리 순서 → 클래스 역할 → 공통/업무별 처리 → 실패와 변경 위치를 같은 형식으로 제공합니다.
+
 로그 수집은 **Filebeat → Logstash → Elasticsearch → Kibana**를 필수 경로로 사용합니다. [쉬운 Logstash 안내](development/logstash-guide.md)에서 디스크 큐와 검증 범위를 확인하세요.
 
 개발 환경을 준비하려면 [IntelliJ 기준 설치·실행 전체 안내](development/environment/README.md)부터 시작하세요. [한 파일 교육 텍스트](learning/local-development-environment.txt)도 제공합니다.
@@ -8,7 +10,7 @@
 
 **새 작업: 더 빨리 처리하고, 고장 나도 이어서 처리하기**
 
-소스와 문서를 `codex/low-latency-ha` 브랜치로 분리했습니다. [쉬운 첫 안내와 전체 계획](development/performance-ha/README.md), [주문 흐름 그림](development/performance-ha/architecture.md), [초보자 교육 텍스트](learning/low-latency-ha.txt), [현재 진행표](development/performance-ha/progress.md)를 순서대로 읽으세요. 현재 구간별 시간 측정과 선택형 Redis 공개 시세 캐시를 구현했습니다. Kafka 확정 결과 전달·수신 보관과 Redis 시세 갱신도 추가했습니다. Redis 이벤트 갱신·엔진 고도화·HA는 후속입니다. 기능 개발마다 이 자료들을 함께 갱신합니다. [공고 요구사항 대응표](development/performance-ha/requirements-map.md)에 대규모 시스템 설계를 포함한 기술·업무 주제를 개발·비교 실습·교육으로 배치했습니다.
+소스와 문서를 `codex/low-latency-ha` 브랜치로 분리했습니다. [쉬운 첫 안내와 전체 계획](development/performance-ha/README.md), [주문 흐름 그림](development/performance-ha/architecture.md), [초보자 교육 텍스트](learning/low-latency-ha.txt), [현재 진행표](development/performance-ha/progress.md)를 순서대로 읽으세요. 현재 구간별 시간 측정과 선택형 Redis 공개 시세 캐시를 구현했습니다. Kafka 확정 결과 전달·수신 보관과 Redis 시세 갱신도 추가했습니다. 선택형 Disruptor·기록 재생·로컬 HA 통합·Rust 비교·파트너 API와 모의 T+0 정산까지 구현했습니다. 각 단계의 검증 범위는 진행표를 기준으로 확인합니다. 기능 개발마다 이 자료들을 함께 갱신합니다. [공고 요구사항 대응표](development/performance-ha/requirements-map.md)에 대규모 시스템 설계를 포함한 기술·업무 주제를 개발·비교 실습·교육으로 배치했습니다.
 
 
 사람이 읽고 유지보수할 수 있는 Java 현물 거래 시스템의 업무·요구사항·설계를 정리한 문서 저장소입니다. 대화 원문을 복사하지 않고 마지막으로 합의한 결정을 기준으로 정리했습니다.

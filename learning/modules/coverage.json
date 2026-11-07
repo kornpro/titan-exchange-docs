@@ -1,0 +1,630 @@
+[
+  {
+    "module": "api",
+    "title": "고객 API와 페이징",
+    "package": "api",
+    "sources": [
+      "src/main/java/com/titanexchange/api/ApiExceptionHandler.java",
+      "src/main/java/com/titanexchange/api/BalanceController.java",
+      "src/main/java/com/titanexchange/api/BalanceMapper.java",
+      "src/main/java/com/titanexchange/api/BalancePage.java",
+      "src/main/java/com/titanexchange/api/BalanceQueryService.java",
+      "src/main/java/com/titanexchange/api/BalanceSummary.java",
+      "src/main/java/com/titanexchange/api/CustomerHistoryMapper.java",
+      "src/main/java/com/titanexchange/api/CustomerHistoryService.java",
+      "src/main/java/com/titanexchange/api/CustomerOrderMapper.java",
+      "src/main/java/com/titanexchange/api/DepositController.java",
+      "src/main/java/com/titanexchange/api/DepositQueryMapper.java",
+      "src/main/java/com/titanexchange/api/DepositQueryService.java",
+      "src/main/java/com/titanexchange/api/DepositSearch.java",
+      "src/main/java/com/titanexchange/api/DepositView.java",
+      "src/main/java/com/titanexchange/api/HistoryCursor.java",
+      "src/main/java/com/titanexchange/api/HistoryPage.java",
+      "src/main/java/com/titanexchange/api/HistorySearch.java",
+      "src/main/java/com/titanexchange/api/OrderApiException.java",
+      "src/main/java/com/titanexchange/api/OrderController.java",
+      "src/main/java/com/titanexchange/api/OrderDetail.java",
+      "src/main/java/com/titanexchange/api/OrderGateway.java",
+      "src/main/java/com/titanexchange/api/TradeDetail.java",
+      "src/main/java/com/titanexchange/api/WithdrawalController.java",
+      "src/main/java/com/titanexchange/api/WithdrawalQueryMapper.java",
+      "src/main/java/com/titanexchange/api/WithdrawalQueryService.java",
+      "src/main/java/com/titanexchange/api/WithdrawalSearch.java",
+      "src/main/java/com/titanexchange/api/WithdrawalView.java"
+    ],
+    "roles": [
+      "src/main/java/com/titanexchange/api/OrderController.java",
+      "src/main/java/com/titanexchange/api/OrderGateway.java",
+      "src/main/java/com/titanexchange/api/CustomerHistoryService.java",
+      "src/main/java/com/titanexchange/api/BalanceQueryService.java",
+      "src/main/java/com/titanexchange/api/HistoryCursor.java",
+      "src/main/java/com/titanexchange/api/ApiExceptionHandler.java"
+    ]
+  },
+  {
+    "module": "trading",
+    "title": "거래 엔진·잔고·원장",
+    "package": "trading",
+    "sources": [
+      "src/main/java/com/titanexchange/trading/AdminCancelOrder.java",
+      "src/main/java/com/titanexchange/trading/AdminMarketChange.java",
+      "src/main/java/com/titanexchange/trading/AdminWithdrawalDecision.java",
+      "src/main/java/com/titanexchange/trading/ArrayCommandQueue.java",
+      "src/main/java/com/titanexchange/trading/BitcoinMiningFeeWriter.java",
+      "src/main/java/com/titanexchange/trading/CancelOrder.java",
+      "src/main/java/com/titanexchange/trading/CancelWithdrawal.java",
+      "src/main/java/com/titanexchange/trading/ClaimWithdrawal.java",
+      "src/main/java/com/titanexchange/trading/CollectBitcoinDeposit.java",
+      "src/main/java/com/titanexchange/trading/CollectSimulatedDeposit.java",
+      "src/main/java/com/titanexchange/trading/CommandQueue.java",
+      "src/main/java/com/titanexchange/trading/CommittedOrder.java",
+      "src/main/java/com/titanexchange/trading/CreditDeposit.java",
+      "src/main/java/com/titanexchange/trading/DepositMapper.java",
+      "src/main/java/com/titanexchange/trading/DepositProcessor.java",
+      "src/main/java/com/titanexchange/trading/DisruptorCommandQueue.java",
+      "src/main/java/com/titanexchange/trading/EngineFailoverCoordinator.java",
+      "src/main/java/com/titanexchange/trading/EngineLease.java",
+      "src/main/java/com/titanexchange/trading/EngineToken.java",
+      "src/main/java/com/titanexchange/trading/LedgerWriter.java",
+      "src/main/java/com/titanexchange/trading/ObserveDeposit.java",
+      "src/main/java/com/titanexchange/trading/OrderOutcome.java",
+      "src/main/java/com/titanexchange/trading/OrderRequestException.java",
+      "src/main/java/com/titanexchange/trading/OrderTicket.java",
+      "src/main/java/com/titanexchange/trading/OrderTransactionService.java",
+      "src/main/java/com/titanexchange/trading/PlaceOrder.java",
+      "src/main/java/com/titanexchange/trading/ReportWithdrawal.java",
+      "src/main/java/com/titanexchange/trading/RequestWithdrawal.java",
+      "src/main/java/com/titanexchange/trading/SettlementProcessor.java",
+      "src/main/java/com/titanexchange/trading/SettlementTask.java",
+      "src/main/java/com/titanexchange/trading/TradingEngine.java",
+      "src/main/java/com/titanexchange/trading/TradingEngineHealthIndicator.java",
+      "src/main/java/com/titanexchange/trading/TradingMapper.java",
+      "src/main/java/com/titanexchange/trading/TradingMetrics.java",
+      "src/main/java/com/titanexchange/trading/TradingRequest.java",
+      "src/main/java/com/titanexchange/trading/TradingRows.java",
+      "src/main/java/com/titanexchange/trading/TradingUnavailableException.java",
+      "src/main/java/com/titanexchange/trading/WithdrawalMapper.java",
+      "src/main/java/com/titanexchange/trading/WithdrawalProcessor.java",
+      "src/main/java/com/titanexchange/trading/WithdrawalTransferProcessor.java"
+    ],
+    "roles": [
+      "src/main/java/com/titanexchange/trading/TradingEngine.java",
+      "src/main/java/com/titanexchange/trading/OrderTransactionService.java",
+      "src/main/java/com/titanexchange/trading/LedgerWriter.java",
+      "src/main/java/com/titanexchange/trading/TradingRequest.java",
+      "src/main/java/com/titanexchange/trading/OrderTicket.java",
+      "src/main/java/com/titanexchange/trading/DepositProcessor.java",
+      "src/main/java/com/titanexchange/trading/WithdrawalProcessor.java",
+      "src/main/java/com/titanexchange/trading/WithdrawalTransferProcessor.java",
+      "src/main/java/com/titanexchange/trading/SettlementProcessor.java"
+    ]
+  },
+  {
+    "module": "matching",
+    "title": "순수 Java 매칭 계산",
+    "package": "matching",
+    "sources": [
+      "src/main/java/com/titanexchange/matching/DecimalValues.java",
+      "src/main/java/com/titanexchange/matching/IndexedOrderBook.java",
+      "src/main/java/com/titanexchange/matching/LimitOrder.java",
+      "src/main/java/com/titanexchange/matching/MarketRules.java",
+      "src/main/java/com/titanexchange/matching/MatchPlan.java",
+      "src/main/java/com/titanexchange/matching/MatchingEngine.java",
+      "src/main/java/com/titanexchange/matching/OrderBookSnapshot.java",
+      "src/main/java/com/titanexchange/matching/OrderBookView.java",
+      "src/main/java/com/titanexchange/matching/OrderReservation.java",
+      "src/main/java/com/titanexchange/matching/OrderStatus.java",
+      "src/main/java/com/titanexchange/matching/Side.java"
+    ],
+    "roles": [
+      "src/main/java/com/titanexchange/matching/MatchingEngine.java",
+      "src/main/java/com/titanexchange/matching/IndexedOrderBook.java",
+      "src/main/java/com/titanexchange/matching/OrderBookView.java",
+      "src/main/java/com/titanexchange/matching/LimitOrder.java",
+      "src/main/java/com/titanexchange/matching/MatchPlan.java",
+      "src/main/java/com/titanexchange/matching/MarketRules.java",
+      "src/main/java/com/titanexchange/matching/DecimalValues.java"
+    ]
+  },
+  {
+    "module": "market",
+    "title": "공개 시세와 Redis",
+    "package": "market",
+    "sources": [
+      "src/main/java/com/titanexchange/market/MarketController.java",
+      "src/main/java/com/titanexchange/market/MarketMapper.java",
+      "src/main/java/com/titanexchange/market/MarketPage.java",
+      "src/main/java/com/titanexchange/market/MarketQueryService.java",
+      "src/main/java/com/titanexchange/market/MarketSnapshotCache.java",
+      "src/main/java/com/titanexchange/market/MarketSnapshotMapper.java",
+      "src/main/java/com/titanexchange/market/MarketSnapshotService.java",
+      "src/main/java/com/titanexchange/market/MarketSummary.java",
+      "src/main/java/com/titanexchange/market/RedisMarketSnapshotCache.java",
+      "src/main/java/com/titanexchange/market/RedisMarketSnapshotStore.java"
+    ],
+    "roles": [
+      "src/main/java/com/titanexchange/market/MarketController.java",
+      "src/main/java/com/titanexchange/market/MarketQueryService.java",
+      "src/main/java/com/titanexchange/market/MarketSnapshotService.java",
+      "src/main/java/com/titanexchange/market/MarketSnapshotCache.java",
+      "src/main/java/com/titanexchange/market/RedisMarketSnapshotCache.java",
+      "src/main/java/com/titanexchange/market/RedisMarketSnapshotStore.java"
+    ]
+  },
+  {
+    "module": "kafka",
+    "title": "Kafka 주문 결과 전달",
+    "package": "kafka",
+    "sources": [
+      "src/main/java/com/titanexchange/kafka/KafkaBacklog.java",
+      "src/main/java/com/titanexchange/kafka/KafkaConsumerProgress.java",
+      "src/main/java/com/titanexchange/kafka/KafkaHealthMonitor.java",
+      "src/main/java/com/titanexchange/kafka/KafkaIncidentMapper.java",
+      "src/main/java/com/titanexchange/kafka/KafkaIncidentService.java",
+      "src/main/java/com/titanexchange/kafka/KafkaMarketRefresh.java",
+      "src/main/java/com/titanexchange/kafka/KafkaOrderClients.java",
+      "src/main/java/com/titanexchange/kafka/KafkaOrderEvent.java",
+      "src/main/java/com/titanexchange/kafka/KafkaOrderInbox.java",
+      "src/main/java/com/titanexchange/kafka/KafkaOrderMapper.java",
+      "src/main/java/com/titanexchange/kafka/KafkaOrderPublisher.java",
+      "src/main/java/com/titanexchange/kafka/KafkaOrderReceiver.java",
+      "src/main/java/com/titanexchange/kafka/KafkaOrderWorker.java",
+      "src/main/java/com/titanexchange/kafka/KafkaPublisherLease.java",
+      "src/main/java/com/titanexchange/kafka/KafkaRetentionMapper.java",
+      "src/main/java/com/titanexchange/kafka/KafkaRetentionSchedule.java",
+      "src/main/java/com/titanexchange/kafka/KafkaRetentionService.java"
+    ],
+    "roles": [
+      "src/main/java/com/titanexchange/kafka/KafkaOrderClients.java",
+      "src/main/java/com/titanexchange/kafka/KafkaOrderPublisher.java",
+      "src/main/java/com/titanexchange/kafka/KafkaOrderReceiver.java",
+      "src/main/java/com/titanexchange/kafka/KafkaOrderWorker.java",
+      "src/main/java/com/titanexchange/kafka/KafkaPublisherLease.java",
+      "src/main/java/com/titanexchange/kafka/KafkaOrderInbox.java",
+      "src/main/java/com/titanexchange/kafka/KafkaMarketRefresh.java",
+      "src/main/java/com/titanexchange/kafka/KafkaBacklog.java",
+      "src/main/java/com/titanexchange/kafka/KafkaConsumerProgress.java",
+      "src/main/java/com/titanexchange/kafka/KafkaHealthMonitor.java",
+      "src/main/java/com/titanexchange/kafka/KafkaIncidentService.java",
+      "src/main/java/com/titanexchange/kafka/KafkaRetentionService.java"
+    ]
+  },
+  {
+    "module": "outbox",
+    "title": "일반 HTTP 결과 알림",
+    "package": "outbox",
+    "sources": [
+      "src/main/java/com/titanexchange/outbox/DeliveryResult.java",
+      "src/main/java/com/titanexchange/outbox/OutboxConfiguration.java",
+      "src/main/java/com/titanexchange/outbox/OutboxJob.java",
+      "src/main/java/com/titanexchange/outbox/OutboxMapper.java",
+      "src/main/java/com/titanexchange/outbox/OutboxSender.java",
+      "src/main/java/com/titanexchange/outbox/OutboxStore.java",
+      "src/main/java/com/titanexchange/outbox/OutboxWorker.java"
+    ],
+    "roles": [
+      "src/main/java/com/titanexchange/outbox/OutboxConfiguration.java",
+      "src/main/java/com/titanexchange/outbox/OutboxWorker.java",
+      "src/main/java/com/titanexchange/outbox/OutboxStore.java",
+      "src/main/java/com/titanexchange/outbox/OutboxSender.java",
+      "src/main/java/com/titanexchange/outbox/OutboxMapper.java",
+      "src/main/java/com/titanexchange/outbox/DeliveryResult.java"
+    ]
+  },
+  {
+    "module": "partner",
+    "title": "회사 API와 서명 콜백",
+    "package": "partner",
+    "sources": [
+      "src/main/java/com/titanexchange/partner/PartnerAdminController.java",
+      "src/main/java/com/titanexchange/partner/PartnerAdminPage.java",
+      "src/main/java/com/titanexchange/partner/PartnerApiFilter.java",
+      "src/main/java/com/titanexchange/partner/PartnerCallbackConfiguration.java",
+      "src/main/java/com/titanexchange/partner/PartnerCallbackKeys.java",
+      "src/main/java/com/titanexchange/partner/PartnerCallbackSender.java",
+      "src/main/java/com/titanexchange/partner/PartnerCallbackStore.java",
+      "src/main/java/com/titanexchange/partner/PartnerCallbackWorker.java",
+      "src/main/java/com/titanexchange/partner/PartnerController.java",
+      "src/main/java/com/titanexchange/partner/PartnerIdentity.java",
+      "src/main/java/com/titanexchange/partner/PartnerManagementService.java",
+      "src/main/java/com/titanexchange/partner/PartnerMapper.java",
+      "src/main/java/com/titanexchange/partner/PartnerSecurityConfiguration.java",
+      "src/main/java/com/titanexchange/partner/PartnerSignature.java"
+    ],
+    "roles": [
+      "src/main/java/com/titanexchange/partner/PartnerApiFilter.java",
+      "src/main/java/com/titanexchange/partner/PartnerSecurityConfiguration.java",
+      "src/main/java/com/titanexchange/partner/PartnerController.java",
+      "src/main/java/com/titanexchange/partner/PartnerManagementService.java",
+      "src/main/java/com/titanexchange/partner/PartnerCallbackStore.java",
+      "src/main/java/com/titanexchange/partner/PartnerCallbackWorker.java",
+      "src/main/java/com/titanexchange/partner/PartnerCallbackSender.java",
+      "src/main/java/com/titanexchange/partner/PartnerSignature.java",
+      "src/main/java/com/titanexchange/partner/PartnerCallbackKeys.java"
+    ]
+  },
+  {
+    "module": "settlement",
+    "title": "파트너 T+0 정산",
+    "package": "settlement",
+    "sources": [
+      "src/main/java/com/titanexchange/settlement/SettlementAdminController.java",
+      "src/main/java/com/titanexchange/settlement/SettlementAdminPage.java",
+      "src/main/java/com/titanexchange/settlement/SettlementConfiguration.java",
+      "src/main/java/com/titanexchange/settlement/SettlementController.java",
+      "src/main/java/com/titanexchange/settlement/SettlementGateway.java",
+      "src/main/java/com/titanexchange/settlement/SettlementHttpGateway.java",
+      "src/main/java/com/titanexchange/settlement/SettlementMapper.java",
+      "src/main/java/com/titanexchange/settlement/SettlementReply.java",
+      "src/main/java/com/titanexchange/settlement/SettlementRow.java",
+      "src/main/java/com/titanexchange/settlement/SettlementService.java",
+      "src/main/java/com/titanexchange/settlement/SettlementWorker.java"
+    ],
+    "roles": [
+      "src/main/java/com/titanexchange/settlement/SettlementController.java",
+      "src/main/java/com/titanexchange/settlement/SettlementService.java",
+      "src/main/java/com/titanexchange/settlement/SettlementMapper.java",
+      "src/main/java/com/titanexchange/settlement/SettlementWorker.java",
+      "src/main/java/com/titanexchange/settlement/SettlementGateway.java",
+      "src/main/java/com/titanexchange/settlement/SettlementHttpGateway.java",
+      "src/main/java/com/titanexchange/settlement/SettlementAdminPage.java",
+      "src/main/java/com/titanexchange/settlement/SettlementConfiguration.java"
+    ]
+  },
+  {
+    "module": "deposit",
+    "title": "모의 입금 관찰",
+    "package": "deposit",
+    "sources": [
+      "src/main/java/com/titanexchange/deposit/SimulatedDepositConfiguration.java",
+      "src/main/java/com/titanexchange/deposit/SimulatedDepositMapper.java",
+      "src/main/java/com/titanexchange/deposit/SimulatedDepositWorker.java"
+    ],
+    "roles": [
+      "src/main/java/com/titanexchange/deposit/SimulatedDepositConfiguration.java",
+      "src/main/java/com/titanexchange/deposit/SimulatedDepositMapper.java",
+      "src/main/java/com/titanexchange/deposit/SimulatedDepositWorker.java"
+    ]
+  },
+  {
+    "module": "withdrawal",
+    "title": "출금 실행과 지갑 경계",
+    "package": "withdrawal",
+    "sources": [
+      "src/main/java/com/titanexchange/withdrawal/NetworkWallet.java",
+      "src/main/java/com/titanexchange/withdrawal/SimulatedWallet.java",
+      "src/main/java/com/titanexchange/withdrawal/SimulatedWalletMapper.java",
+      "src/main/java/com/titanexchange/withdrawal/WalletGateway.java",
+      "src/main/java/com/titanexchange/withdrawal/WithdrawalConfiguration.java",
+      "src/main/java/com/titanexchange/withdrawal/WithdrawalMonitorMapper.java",
+      "src/main/java/com/titanexchange/withdrawal/WithdrawalTransferMapper.java",
+      "src/main/java/com/titanexchange/withdrawal/WithdrawalWorker.java"
+    ],
+    "roles": [
+      "src/main/java/com/titanexchange/withdrawal/WalletGateway.java",
+      "src/main/java/com/titanexchange/withdrawal/NetworkWallet.java",
+      "src/main/java/com/titanexchange/withdrawal/WithdrawalWorker.java",
+      "src/main/java/com/titanexchange/withdrawal/WithdrawalTransferMapper.java",
+      "src/main/java/com/titanexchange/withdrawal/SimulatedWallet.java",
+      "src/main/java/com/titanexchange/withdrawal/WithdrawalMonitorMapper.java"
+    ]
+  },
+  {
+    "module": "bitcoin",
+    "title": "Bitcoin regtest 주소·입출금·지갑 점검",
+    "package": "bitcoin",
+    "sources": [
+      "src/main/java/com/titanexchange/bitcoin/BitcoinAddressMapper.java",
+      "src/main/java/com/titanexchange/bitcoin/BitcoinAddressService.java",
+      "src/main/java/com/titanexchange/bitcoin/BitcoinConfiguration.java",
+      "src/main/java/com/titanexchange/bitcoin/BitcoinDepositConfiguration.java",
+      "src/main/java/com/titanexchange/bitcoin/BitcoinDepositMapper.java",
+      "src/main/java/com/titanexchange/bitcoin/BitcoinDepositWorker.java",
+      "src/main/java/com/titanexchange/bitcoin/BitcoinRpc.java",
+      "src/main/java/com/titanexchange/bitcoin/BitcoinWallet.java",
+      "src/main/java/com/titanexchange/bitcoin/BitcoinWalletCheck.java",
+      "src/main/java/com/titanexchange/bitcoin/BitcoinWalletCheckMapper.java",
+      "src/main/java/com/titanexchange/bitcoin/BitcoinWalletCheckSchedule.java",
+      "src/main/java/com/titanexchange/bitcoin/BitcoinWalletCheckService.java",
+      "src/main/java/com/titanexchange/bitcoin/BitcoinWalletHistoryMapper.java",
+      "src/main/java/com/titanexchange/bitcoin/BitcoinWalletOpening.java",
+      "src/main/java/com/titanexchange/bitcoin/BitcoinWalletOpeningMapper.java",
+      "src/main/java/com/titanexchange/bitcoin/BitcoinWalletOpeningService.java",
+      "src/main/java/com/titanexchange/bitcoin/BitcoinWalletScheduleConfiguration.java",
+      "src/main/java/com/titanexchange/bitcoin/BitcoinWithdrawalMapper.java"
+    ],
+    "roles": [
+      "src/main/java/com/titanexchange/bitcoin/BitcoinRpc.java",
+      "src/main/java/com/titanexchange/bitcoin/BitcoinAddressService.java",
+      "src/main/java/com/titanexchange/bitcoin/BitcoinDepositWorker.java",
+      "src/main/java/com/titanexchange/bitcoin/BitcoinWallet.java",
+      "src/main/java/com/titanexchange/bitcoin/BitcoinWithdrawalMapper.java",
+      "src/main/java/com/titanexchange/bitcoin/BitcoinWalletCheckService.java",
+      "src/main/java/com/titanexchange/bitcoin/BitcoinWalletOpeningService.java",
+      "src/main/java/com/titanexchange/bitcoin/BitcoinWalletCheckSchedule.java"
+    ]
+  },
+  {
+    "module": "reconciliation",
+    "title": "주문·잔고·입출금 대사",
+    "package": "reconciliation",
+    "sources": [
+      "src/main/java/com/titanexchange/reconciliation/BalanceBatch.java",
+      "src/main/java/com/titanexchange/reconciliation/BalanceBatchMapper.java",
+      "src/main/java/com/titanexchange/reconciliation/BalanceBatchSchedule.java",
+      "src/main/java/com/titanexchange/reconciliation/BalanceBatchService.java",
+      "src/main/java/com/titanexchange/reconciliation/BalanceCheck.java",
+      "src/main/java/com/titanexchange/reconciliation/BalanceCheckMapper.java",
+      "src/main/java/com/titanexchange/reconciliation/BalanceCheckService.java",
+      "src/main/java/com/titanexchange/reconciliation/BalanceIssue.java",
+      "src/main/java/com/titanexchange/reconciliation/BalanceIssueNote.java",
+      "src/main/java/com/titanexchange/reconciliation/BalanceIssueNoteMapper.java",
+      "src/main/java/com/titanexchange/reconciliation/BalanceIssueNoteService.java",
+      "src/main/java/com/titanexchange/reconciliation/BalanceOverview.java",
+      "src/main/java/com/titanexchange/reconciliation/BalanceOverviewMapper.java",
+      "src/main/java/com/titanexchange/reconciliation/BalanceOverviewService.java",
+      "src/main/java/com/titanexchange/reconciliation/BalanceRun.java",
+      "src/main/java/com/titanexchange/reconciliation/BalanceRunMapper.java",
+      "src/main/java/com/titanexchange/reconciliation/BalanceRunSearch.java",
+      "src/main/java/com/titanexchange/reconciliation/BalanceRunService.java",
+      "src/main/java/com/titanexchange/reconciliation/OrderCheck.java",
+      "src/main/java/com/titanexchange/reconciliation/OrderCheckMapper.java",
+      "src/main/java/com/titanexchange/reconciliation/OrderCheckService.java",
+      "src/main/java/com/titanexchange/reconciliation/TransferBatch.java",
+      "src/main/java/com/titanexchange/reconciliation/TransferBatchMapper.java",
+      "src/main/java/com/titanexchange/reconciliation/TransferBatchResult.java",
+      "src/main/java/com/titanexchange/reconciliation/TransferBatchSchedule.java",
+      "src/main/java/com/titanexchange/reconciliation/TransferBatchSearch.java",
+      "src/main/java/com/titanexchange/reconciliation/TransferBatchService.java",
+      "src/main/java/com/titanexchange/reconciliation/TransferCheck.java",
+      "src/main/java/com/titanexchange/reconciliation/TransferCheckMapper.java",
+      "src/main/java/com/titanexchange/reconciliation/TransferCheckService.java",
+      "src/main/java/com/titanexchange/reconciliation/TransferResultNote.java",
+      "src/main/java/com/titanexchange/reconciliation/TransferResultNoteMapper.java",
+      "src/main/java/com/titanexchange/reconciliation/TransferResultNoteService.java"
+    ],
+    "roles": [
+      "src/main/java/com/titanexchange/reconciliation/OrderCheckService.java",
+      "src/main/java/com/titanexchange/reconciliation/BalanceCheckService.java",
+      "src/main/java/com/titanexchange/reconciliation/TransferCheckService.java",
+      "src/main/java/com/titanexchange/reconciliation/BalanceBatchService.java",
+      "src/main/java/com/titanexchange/reconciliation/TransferBatchService.java",
+      "src/main/java/com/titanexchange/reconciliation/BalanceRunService.java",
+      "src/main/java/com/titanexchange/reconciliation/BalanceIssueNoteService.java",
+      "src/main/java/com/titanexchange/reconciliation/TransferResultNoteService.java"
+    ]
+  },
+  {
+    "module": "replay",
+    "title": "기록 재생·스냅샷·복구",
+    "package": "replay",
+    "sources": [
+      "src/main/java/com/titanexchange/replay/BalanceDecisionMapper.java",
+      "src/main/java/com/titanexchange/replay/BalanceDecisionService.java",
+      "src/main/java/com/titanexchange/replay/FinancialArchiveFiles.java",
+      "src/main/java/com/titanexchange/replay/FinancialArchiveMapper.java",
+      "src/main/java/com/titanexchange/replay/FinancialArchiveService.java",
+      "src/main/java/com/titanexchange/replay/FinancialReplayMapper.java",
+      "src/main/java/com/titanexchange/replay/FinancialReplayService.java",
+      "src/main/java/com/titanexchange/replay/FinancialStateReader.java",
+      "src/main/java/com/titanexchange/replay/MatchingReplayMapper.java",
+      "src/main/java/com/titanexchange/replay/MatchingReplayService.java",
+      "src/main/java/com/titanexchange/replay/OrderReplayMapper.java",
+      "src/main/java/com/titanexchange/replay/OrderReplayService.java",
+      "src/main/java/com/titanexchange/replay/ReplayHash.java"
+    ],
+    "roles": [
+      "src/main/java/com/titanexchange/replay/MatchingReplayService.java",
+      "src/main/java/com/titanexchange/replay/BalanceDecisionService.java",
+      "src/main/java/com/titanexchange/replay/OrderReplayService.java",
+      "src/main/java/com/titanexchange/replay/FinancialStateReader.java",
+      "src/main/java/com/titanexchange/replay/FinancialReplayService.java",
+      "src/main/java/com/titanexchange/replay/FinancialArchiveFiles.java",
+      "src/main/java/com/titanexchange/replay/FinancialArchiveService.java",
+      "src/main/java/com/titanexchange/replay/ReplayHash.java"
+    ]
+  },
+  {
+    "module": "admin",
+    "title": "관리자 화면·권한·감사",
+    "package": "admin",
+    "sources": [
+      "src/main/java/com/titanexchange/admin/AdminAccess.java",
+      "src/main/java/com/titanexchange/admin/AdminAuditMapper.java",
+      "src/main/java/com/titanexchange/admin/AdminAuditRow.java",
+      "src/main/java/com/titanexchange/admin/AdminAuditSearch.java",
+      "src/main/java/com/titanexchange/admin/AdminAuditService.java",
+      "src/main/java/com/titanexchange/admin/AdminAuthorization.java",
+      "src/main/java/com/titanexchange/admin/AdminBalanceBatchController.java",
+      "src/main/java/com/titanexchange/admin/AdminBalanceCheckController.java",
+      "src/main/java/com/titanexchange/admin/AdminBitcoinOpeningController.java",
+      "src/main/java/com/titanexchange/admin/AdminBitcoinWalletController.java",
+      "src/main/java/com/titanexchange/admin/AdminController.java",
+      "src/main/java/com/titanexchange/admin/AdminDeniedAudit.java",
+      "src/main/java/com/titanexchange/admin/AdminDepositController.java",
+      "src/main/java/com/titanexchange/admin/AdminEngineTimingController.java",
+      "src/main/java/com/titanexchange/admin/AdminFailoverController.java",
+      "src/main/java/com/titanexchange/admin/AdminFinancialArchiveController.java",
+      "src/main/java/com/titanexchange/admin/AdminFinancialReplayController.java",
+      "src/main/java/com/titanexchange/admin/AdminFinancialReplayPageController.java",
+      "src/main/java/com/titanexchange/admin/AdminIssueNoteController.java",
+      "src/main/java/com/titanexchange/admin/AdminKafkaController.java",
+      "src/main/java/com/titanexchange/admin/AdminKafkaMapper.java",
+      "src/main/java/com/titanexchange/admin/AdminKafkaRetentionController.java",
+      "src/main/java/com/titanexchange/admin/AdminKafkaService.java",
+      "src/main/java/com/titanexchange/admin/AdminMapper.java",
+      "src/main/java/com/titanexchange/admin/AdminMarketMapper.java",
+      "src/main/java/com/titanexchange/admin/AdminOperationController.java",
+      "src/main/java/com/titanexchange/admin/AdminOrder.java",
+      "src/main/java/com/titanexchange/admin/AdminOrderReplayController.java",
+      "src/main/java/com/titanexchange/admin/AdminOutboxController.java",
+      "src/main/java/com/titanexchange/admin/AdminOutboxMapper.java",
+      "src/main/java/com/titanexchange/admin/AdminOutboxSearch.java",
+      "src/main/java/com/titanexchange/admin/AdminOutboxService.java",
+      "src/main/java/com/titanexchange/admin/AdminReconciliationController.java",
+      "src/main/java/com/titanexchange/admin/AdminReplayPageController.java",
+      "src/main/java/com/titanexchange/admin/AdminSecurityConfiguration.java",
+      "src/main/java/com/titanexchange/admin/AdminTransferBatchController.java",
+      "src/main/java/com/titanexchange/admin/AdminTransferCheckController.java",
+      "src/main/java/com/titanexchange/admin/AdminTransferResultNoteController.java",
+      "src/main/java/com/titanexchange/admin/AdminWithdrawalController.java",
+      "src/main/java/com/titanexchange/admin/AdminWithdrawalHistory.java",
+      "src/main/java/com/titanexchange/admin/AdminWithdrawalHistoryMapper.java",
+      "src/main/java/com/titanexchange/admin/AdminWithdrawalMonitorController.java"
+    ],
+    "roles": [
+      "src/main/java/com/titanexchange/admin/AdminSecurityConfiguration.java",
+      "src/main/java/com/titanexchange/admin/AdminAuthorization.java",
+      "src/main/java/com/titanexchange/admin/AdminAccess.java",
+      "src/main/java/com/titanexchange/admin/AdminController.java",
+      "src/main/java/com/titanexchange/admin/AdminOperationController.java",
+      "src/main/java/com/titanexchange/admin/AdminAuditService.java",
+      "src/main/java/com/titanexchange/admin/AdminOutboxService.java",
+      "src/main/java/com/titanexchange/admin/AdminKafkaService.java",
+      "src/main/java/com/titanexchange/admin/AdminFinancialReplayController.java",
+      "src/main/java/com/titanexchange/admin/AdminBitcoinOpeningController.java"
+    ]
+  },
+  {
+    "module": "customer",
+    "title": "고객 거래·입출금 화면",
+    "package": "customer",
+    "sources": [
+      "src/main/java/com/titanexchange/customer/CustomerBitcoinController.java",
+      "src/main/java/com/titanexchange/customer/CustomerTradeController.java",
+      "src/main/java/com/titanexchange/customer/CustomerTransferController.java",
+      "src/main/java/com/titanexchange/customer/CustomerWebConfiguration.java",
+      "src/main/java/com/titanexchange/customer/CustomerWebIdentity.java"
+    ],
+    "roles": [
+      "src/main/java/com/titanexchange/customer/CustomerWebConfiguration.java",
+      "src/main/java/com/titanexchange/customer/CustomerWebIdentity.java",
+      "src/main/java/com/titanexchange/customer/CustomerTradeController.java",
+      "src/main/java/com/titanexchange/customer/CustomerTransferController.java",
+      "src/main/java/com/titanexchange/customer/CustomerBitcoinController.java"
+    ]
+  },
+  {
+    "module": "config",
+    "title": "고객 인증과 공통 통신 제한",
+    "package": "config",
+    "sources": [
+      "src/main/java/com/titanexchange/config/CustomerJwtConfiguration.java",
+      "src/main/java/com/titanexchange/config/HttpsEndpoint.java",
+      "src/main/java/com/titanexchange/config/JwksRequestLoggingInterceptor.java",
+      "src/main/java/com/titanexchange/config/SecurityConfiguration.java"
+    ],
+    "roles": [
+      "src/main/java/com/titanexchange/config/SecurityConfiguration.java",
+      "src/main/java/com/titanexchange/config/CustomerJwtConfiguration.java",
+      "src/main/java/com/titanexchange/config/JwksRequestLoggingInterceptor.java",
+      "src/main/java/com/titanexchange/config/HttpsEndpoint.java"
+    ]
+  },
+  {
+    "module": "logging",
+    "title": "UUID·MDC·실행 순서 로그",
+    "package": "logging",
+    "sources": [
+      "src/main/java/com/titanexchange/logging/MdcScope.java",
+      "src/main/java/com/titanexchange/logging/Slf4jMDCFilter.java",
+      "src/main/java/com/titanexchange/logging/Slf4jMDCFilterConfiguration.java",
+      "src/main/java/com/titanexchange/logging/TraceContext.java",
+      "src/main/java/com/titanexchange/logging/TraceSequenceFilter.java",
+      "src/main/java/com/titanexchange/logging/TracedTask.java"
+    ],
+    "roles": [
+      "src/main/java/com/titanexchange/logging/Slf4jMDCFilter.java",
+      "src/main/java/com/titanexchange/logging/Slf4jMDCFilterConfiguration.java",
+      "src/main/java/com/titanexchange/logging/TraceContext.java",
+      "src/main/java/com/titanexchange/logging/MdcScope.java",
+      "src/main/java/com/titanexchange/logging/TracedTask.java",
+      "src/main/java/com/titanexchange/logging/TraceSequenceFilter.java"
+    ]
+  },
+  {
+    "module": "alert",
+    "title": "운영 장애·복구 경보",
+    "package": "alert",
+    "sources": [
+      "src/main/java/com/titanexchange/alert/JwksAlertSchedule.java",
+      "src/main/java/com/titanexchange/alert/JwksFailureMonitor.java",
+      "src/main/java/com/titanexchange/alert/OperationalAlert.java",
+      "src/main/java/com/titanexchange/alert/OperationalAlertConfiguration.java",
+      "src/main/java/com/titanexchange/alert/OperationalAlertDelivery.java",
+      "src/main/java/com/titanexchange/alert/OperationalAlertMapper.java",
+      "src/main/java/com/titanexchange/alert/OperationalAlertSchedule.java"
+    ],
+    "roles": [
+      "src/main/java/com/titanexchange/alert/JwksFailureMonitor.java",
+      "src/main/java/com/titanexchange/alert/JwksAlertSchedule.java",
+      "src/main/java/com/titanexchange/alert/OperationalAlertMapper.java",
+      "src/main/java/com/titanexchange/alert/OperationalAlertSchedule.java",
+      "src/main/java/com/titanexchange/alert/OperationalAlertDelivery.java",
+      "src/main/java/com/titanexchange/alert/OperationalAlertConfiguration.java"
+    ]
+  },
+  {
+    "module": "trading-runtime",
+    "title": "엔진 내부 큐·소유권·고가용성",
+    "package": null,
+    "sources": [],
+    "roles": [
+      "src/main/java/com/titanexchange/trading/CommandQueue.java",
+      "src/main/java/com/titanexchange/trading/ArrayCommandQueue.java",
+      "src/main/java/com/titanexchange/trading/DisruptorCommandQueue.java",
+      "src/main/java/com/titanexchange/trading/EngineLease.java",
+      "src/main/java/com/titanexchange/trading/EngineToken.java",
+      "src/main/java/com/titanexchange/trading/EngineFailoverCoordinator.java",
+      "src/main/java/com/titanexchange/trading/TradingMetrics.java"
+    ]
+  },
+  {
+    "module": "database",
+    "title": "PostgreSQL·MyBatis·스키마",
+    "package": null,
+    "sources": [],
+    "roles": [
+      "src/main/java/com/titanexchange/trading/TradingMapper.java",
+      "src/main/java/com/titanexchange/trading/TradingRows.java",
+      "src/main/java/com/titanexchange/api/HistorySearch.java",
+      "src/main/java/com/titanexchange/api/HistoryCursor.java",
+      "src/main/java/com/titanexchange/settlement/SettlementMapper.java",
+      "src/main/java/com/titanexchange/replay/FinancialStateReader.java"
+    ]
+  },
+  {
+    "module": "infrastructure",
+    "title": "개발 인프라·로그 수집·통합 HA 실습",
+    "package": null,
+    "sources": [
+      "dev/README.md",
+      "dev/start.sh",
+      "dev/observability/README.md",
+      "dev/ha/README.md",
+      "dev/ha/infrastructure/README.md",
+      "dev/ha/cluster/README.md",
+      "dev/partner/README.md",
+      "dev/settlement/README.md",
+      "dev/rust/README.md"
+    ],
+    "roles": []
+  },
+  {
+    "module": "rustlab",
+    "title": "Java–Rust 비교 실습",
+    "package": null,
+    "sources": [
+      "src/rustLab/java/com/titanexchange/rustlab/FeeComparison.java",
+      "src/rustLab/java/com/titanexchange/rustlab/FeeVerification.java",
+      "src/rustLab/java/com/titanexchange/rustlab/JavaFees.java",
+      "src/rustLab/java/com/titanexchange/rustlab/RustFees.java"
+    ],
+    "roles": [
+      "src/rustLab/java/com/titanexchange/rustlab/JavaFees.java",
+      "src/rustLab/java/com/titanexchange/rustlab/RustFees.java",
+      "src/rustLab/java/com/titanexchange/rustlab/FeeVerification.java",
+      "src/rustLab/java/com/titanexchange/rustlab/FeeComparison.java"
+    ]
+  }
+]

@@ -42,3 +42,15 @@
 상세 개념이 바뀌면 `learning/handbook/`의 해당 장도 수정하고 `python3 learning/handbook/export_text.py`로 전체 교육 텍스트를 갱신합니다. `--check` 옵션으로 본문 일치를 확인합니다.
 
 새 서비스·도구·버전·포트·실행 옵션을 추가하면 `development/environment/`의 설치 표와 실행·종료 안내도 갱신하고 `python3 development/environment/export_text.py`로 환경 교육 텍스트를 다시 만듭니다.
+
+
+## 모듈 설명의 최소 수준
+
+기능 변경 시 `learning/modules/README.md`의 해당 안내를 함께 갱신합니다.
+작은 업무 예시 → 용어 → 실제 호출 순서 → 주요 클래스 역할 표 → 현재 공통/업무별 처리 → 장애·중복·재시도 → 변경 위치/확인 조건 → 검증 범위를 반드시 포함합니다.
+“Kafka 처리”, “서비스 로직”처럼 이름만 바꿔 적는 설명은 충분하지 않습니다. 어디까지 맡고 어디에 넘기는지 설명합니다.
+코드의 `package-info.java`에는 패키지 역할·읽는 순서·금융 경계와 문서 링크를 유지합니다.
+클래스/메서드에는 책임, 금융 규칙의 이유, 트랜잭션·외부 호출 경계, 결과 불명확 시 행동을 필요한 곳에 적습니다. 단순 getter나 모든 코드 줄을 말로 반복하지 않습니다.
+새 클래스/패키지를 추가하면 `learning/modules/coverage.json`의 위치 목록과 주요 역할 표를 검토하고 텍스트를 재생성합니다.
+검사: `python3 learning/modules/check_coverage.py --source /path/to/titan-exchange`, `python3 learning/modules/export_text.py --check`.
+자동 범위 검사는 설명의 정확성을 보장하지 않으므로 실제 호출 코드와 함께 읽고 확인합니다.

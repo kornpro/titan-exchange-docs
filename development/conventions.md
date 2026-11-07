@@ -8,7 +8,7 @@
 
 ## MyBatis
 
-Controller → QueryService → Mapper 인터페이스 → XML 흐름입니다. XML에 컬럼·조건·정렬·LIMIT를 명시합니다. 값은 #{name}을 사용하고 사용자 입력으로 ${} SQL 조각을 생성하지 않습니다. resultMap은 읽을 수 있게 명시하며 금액은 BigDecimal, 시간은 Instant로 매핑합니다. TransactionTemplate은 같은 DataSource의 Mapper 호출을 감쌉니다.
+조회는 Controller → QueryService → Mapper 인터페이스 → SQL 흐름입니다. 현재 XML과 Mapper 애너테이션 SQL을 함께 사용합니다. 어느 형식이든 컬럼·조건·정렬·LIMIT를 명시합니다. 값은 #{name}을 사용하고 사용자 입력으로 ${} SQL 조각을 생성하지 않습니다. resultMap은 읽을 수 있게 명시하며 금액은 BigDecimal, 시간은 Instant로 매핑합니다. TransactionTemplate은 같은 DataSource의 Mapper 호출을 감쌉니다.
 
 ## 페이징
 
@@ -21,3 +21,15 @@ COUNT(*) 자동 실행, SELECT * 목록, 행마다 추가 SQL을 호출하는 �
 ## 검증
 
 체결 계산은 Spring 없이 단위 테스트합니다. DB는 Testcontainers PostgreSQL로 검증하고 H2로 대체하지 않습니다. 스키마, Mapper 매핑, 거래 불변 조건, 장애 지점, MDC 전파, 페이지 경계, 권한을 테스트합니다. 대표 검색 조건과 실제 분포의 데이터로 실행 계획을 검증합니다. 재현 가능한 근거 없이 성능을 약속하지 않습니다.
+
+
+## 모듈 설명의 최소 수준
+
+기능 변경 시 `learning/modules/README.md`의 해당 안내를 함께 갱신합니다.
+작은 업무 예시 → 용어 → 실제 호출 순서 → 주요 클래스 역할 표 → 현재 공통/업무별 처리 → 장애·중복·재시도 → 변경 위치/확인 조건 → 검증 범위를 반드시 포함합니다.
+“Kafka 처리”, “서비스 로직”처럼 이름만 바꿔 적는 설명은 충분하지 않습니다. 어디까지 맡고 어디에 넘기는지 설명합니다.
+코드의 `package-info.java`에는 패키지 역할·읽는 순서·금융 경계와 문서 링크를 유지합니다.
+클래스/메서드에는 책임, 금융 규칙의 이유, 트랜잭션·외부 호출 경계, 결과 불명확 시 행동을 필요한 곳에 적습니다. 단순 getter나 모든 코드 줄을 말로 반복하지 않습니다.
+새 클래스/패키지를 추가하면 `learning/modules/coverage.json`의 위치 목록과 주요 역할 표를 검토하고 텍스트를 재생성합니다.
+검사: `python3 learning/modules/check_coverage.py --source /path/to/titan-exchange`, `python3 learning/modules/export_text.py --check`.
+자동 범위 검사는 설명의 정확성을 보장하지 않으므로 실제 호출 코드와 함께 읽고 확인합니다.
