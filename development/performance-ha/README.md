@@ -1,6 +1,6 @@
 # 더 빨리 처리하고, 고장 나도 이어서 처리하기
 
-기능 개발 전 환경 준비는 [IntelliJ 설치·실행 안내](../environment/README.md)를 따릅니다. Redis는 선택 설치·실행 대상으로 추가했습니다. Kafka도 선택 실행 대상으로 추가했습니다. Rust는 아직 기본 설치 대상이 아닙니다.
+기능 개발 전 환경 준비는 [IntelliJ 설치·실행 안내](../environment/README.md)를 따릅니다. Redis는 선택 설치·실행 대상으로 추가했습니다. Kafka도 선택 실행 대상으로 추가했습니다. Rust는 7단계 비교 실습에서 설치하며 기본 앱 실행에는 필요하지 않습니다.
 
 기술의 배경부터 배우려면 [8개 장의 교육서](../../learning/handbook/README.md)를 읽으세요. Rust·매칭·지갑·GC·Atomic/Disruptor·복구·VASP를 숫자와 장애 사례로 설명합니다.
 
@@ -100,3 +100,5 @@
 
 
 [6단계 전체 결과](stage6-completion.md): 엔진·인프라·분할 실습과 실제 운영 전 조건을 함께 확인합니다.
+
+[7단계: 실제 Rust 연결과 쉬운 비교 설명](stage7-rust.md).

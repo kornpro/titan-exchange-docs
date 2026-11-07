@@ -102,3 +102,13 @@ IntelliJ에서 Run → Edit Configurations → + → **Remote JVM Debug**를 선
 중단점에서 멈춰 있는 동안 요청 timeout이나 작업 지연이 발생할 수 있습니다. 거래 엔진이나 전체 스레드를 오래 정지한 상태를 성능 결과로 해석하지 않습니다. 코드 변경 후에는 디버그 앱을 종료하고 다시 빌드·실행하는 방식이 가장 명확합니다.
 
 종료는 IDE 연결 해제만으로 끝나지 않습니다. 터미널 B와 A에서 각각 Ctrl+C를 누릅니다. 일반 모드로 돌아가려면 `./dev/start.sh`를 다시 실행합니다. 5005는 localhost에만 열고 외부에 공개하지 않습니다. 이번 문서 작성에서는 이 IDE 연결 절차를 새로 실연하지 않았습니다.
+
+
+## Rust 비교 코드를 IntelliJ에서 읽기
+
+Gradle 프로젝트를 다시 불러오면 src/rustLab/java가 별도 소스 묶음으로 표시됩니다.
+JavaFees → RustFees → FeeVerification 순서로 읽습니다.
+Rust 본문은 native/fee-kernel/src/lib.rs이며 전용 Rust IDE 플러그인이 없어도 텍스트로 읽을 수 있습니다.
+실행은 IntelliJ 터미널에서 python3 dev/rust/run.py입니다.
+개별 Java main 실행에는 --enable-native-access=ALL-UNNAMED VM 옵션이 필요하므로 처음에는 실행 도구를 사용하세요.
+기본 Spring Boot 실행 구성은 바꾸지 않습니다.

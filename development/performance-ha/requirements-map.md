@@ -58,7 +58,7 @@ Redis·Kafka는 공고에 직접 명시된 필수 기술이 아니라 이 프로
 
 | 요구 주제 | 쉬운 설명 | 실습·구현 상태 |
 |---|---|---|
-| Rust·Java 연동 | [소유권부터 FFM까지](../../learning/handbook/01-rust.md) | 교육 작성, 비교 모듈 미구현 |
+| Rust·Java 연동 | [소유권부터 FFM까지](../../learning/handbook/01-rust.md) | 교육·C ABI/FFM 비교 모듈 구현, 실제 검증·측정 |
 | Core Matching Engine·금융 업무 | [주문·예약·체결·결제](../../learning/handbook/02-matching.md) | 기존 현물 코드 연결, 증권 전체 구현 아님 |
 | 네트워크·지갑·온체인 | [주소·UTXO·입출금](../../learning/handbook/03-blockchain-wallet.md) | 기존 regtest 연결, 운영 자산 미연동 |
 | GC·Zero-allocation | [할당과 측정](../../learning/handbook/04-gc-allocation.md) | 교육 작성, 새 측정 미실행 |
@@ -173,3 +173,18 @@ Redis/Sentinel, Kafka 3대에 동시에 연결했습니다. HAProxy + Keepalived
 새 앱의 대기자 합류, 중복 요청 보존, Kafka 중단 중 Outbox 보존, DB 차단·승격 후 거래 재개를 확인합니다.
 기본 금융 소유권은 여전히 하나이며 시장별 분할 적용은 프로토타입과 구분합니다.
 독립 호스트 장애는 별도 서버가 없어 미실행입니다. 운영 가용성 수치로 확대하지 않습니다.
+
+
+## 2026-11-07: 7단계 Java–Rust 비교 구현
+
+[실제 계약·코드·실행·결과](stage7-rust.md).
+배치 수수료 계산을 Java BigInteger 기준, Java long 개선, Rust i128 + C ABI + Java FFM으로 구현했습니다.
+개수 최대 4096, 요율 0~10000bp, 양수 최소 단위, 개별 내림 규칙을 고정합니다.
+Java가 스레드 전용 Arena를 소유하고 입력/출력 버퍼를 재사용합니다. Rust는 주소를 보관하지 않습니다.
+금융 상태 소유권과 DB 확정 경로는 기존 Java 엔진에 남습니다.
+src/rustLab과 native/fee-kernel을 별도 실습으로 두며 제품 bootJar에는 포함하지 않습니다.
+측정에는 경계 호출·왕복 복사·할당·CPU·GC를 포함하고 기본 적용 여부는 결과 문서에 기록합니다.
+분산 배치 대기나 무제한 네이티브 메모리를 추가하지 않습니다. 어댑터 한 개의 데이터 버퍼 상한은 64KiB입니다.
+
+측정 결론: 두 GC와 모든 비교 배치에서 Java 정수 개선이 Rust 왕복보다 유리했습니다.
+7단계는 완료하며 기본 엔진과 GC 기본 설정을 유지합니다. 다음은 B2B 파트너 API입니다.

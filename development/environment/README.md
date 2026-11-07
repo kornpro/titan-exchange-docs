@@ -30,7 +30,7 @@
 | 선택 시세 캐시 | Redis 8.2.3 | Docker Compose redis 프로필, localhost:16379, 앱 옵션으로 활성화 |
 | 선택 결과 전달 | Kafka 4.1.1 | Docker Compose kafka 프로필, localhost:19092, KRaft 단일 노드 |
 | 선택형 엔진 전달 | Disruptor 4.0.0 | Gradle 의존성, 기본 array 유지. 별도 서버 설치 없음 |
-| 후속 계획 | Rust | 현재 설치·적용 전, 기본 실행에 필요 없음 |
+| 7단계 비교 실습 | Rust 1.90.0 | Cargo·네이티브 링커 필요, 기본 앱 실행에는 불필요 |
 
 Spring Boot나 MyBatis 설치 파일을 찾아 더블클릭하지 않습니다. PostgreSQL을 Mac에 직접 설치할 필요도 없습니다. 프로젝트에 맞는 서버 이미지를 Docker가 실행합니다. Tomcat도 별도 설치하지 않습니다. 내장 웹 서버가 Java 앱과 함께 실행됩니다.
 

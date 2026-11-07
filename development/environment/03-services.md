@@ -197,7 +197,7 @@ IntelliJ 실행이면 Run Configuration의 환경변수에 같은 세 값을 넣
 ./dev/services.sh stop redis
 ```
 
-이는 로그용 Elasticsearch나 개발 PostgreSQL을 삭제하지 않습니다. Redis를 켜지 않으면 기존 실행 절차는 그대로입니다. Kafka는 아래 선택 실행 절차로 추가했습니다. Rust·Disruptor는 아직 후속입니다. [현재 진행표](../performance-ha/progress.md)
+이는 로그용 Elasticsearch나 개발 PostgreSQL을 삭제하지 않습니다. Redis를 켜지 않으면 기존 실행 절차는 그대로입니다. Kafka는 아래 선택 실행 절차로 추가했습니다. Disruptor는 선택형 큐로 구현했고 Rust 비교 실행은 아래 7단계를 따릅니다. [현재 진행표](../performance-ha/progress.md)
 
 SQLite는 Python 로컬 수신기에서 사용하는 저장소이며 별도 DB 서버를 켜지 않습니다. Node는 선택 실습 도구이고 프론트 실행용 npm 서버는 없습니다. Flyway는 앱 시작 과정의 DB 변경 도구이며 별도 서버가 아닙니다.
 
@@ -467,3 +467,25 @@ python3 dev/ha/cluster/verify.py
 IntelliJ에서 코드를 고친 뒤 bootJar를 다시 만들고 클러스터를 새로 시작하면 변경이 적용됩니다.
 Docker 내부 DNS와 VIP를 사용하므로 IntelliJ에서 앱 하나만 실행해 이 주소들로 연결하지 않습니다.
 기존 IntelliJ 단독 실행 구성은 그대로 유지됩니다. 통합 클러스터는 별도 내부망이며 호스트 포트를 공개하지 않습니다.
+
+
+## 7단계 Rust 비교 환경
+
+이 설치는 실제 금융 서버를 Rust로 바꾸기 위한 설치가 아닙니다.
+Java와 Rust로 같은 작은 계산을 해 보는 별도 실습입니다.
+
+1. 기존 JDK 25의 JAVA_HOME과 Python 3을 준비합니다.
+2. [Rust 공식 설치](https://www.rust-lang.org/tools/install)에서 해당 OS의 rustup을 설치합니다.
+3. rustup toolchain install 1.90.0 --profile minimal을 실행합니다.
+4. macOS는 Xcode Command Line Tools, Linux는 C 링커/빌드 도구,
+   Windows는 MSVC용 Visual Studio C++ Build Tools를 준비합니다.
+5. 소스 루트에서 python3 dev/rust/run.py를 실행합니다.
+
+현재 개발 Mac에는 시스템 PATH를 바꾸지 않고 소스의 dev/runtime/rust 아래에 도구를 설치했습니다.
+run.py는 이 로컬 도구가 있으면 사용하고 없으면 PATH의 Cargo를 사용합니다.
+Gradle의 rustVerify를 직접 실행할 때는 Cargo가 PATH에 있어야 합니다.
+결과는 build/reports/rust-comparison/summary.json과 GC/JVM별 CSV입니다.
+
+실제 검증 플랫폼은 macOS Apple Silicon입니다. Linux/Windows는 빌드 절차만 제공하며 미검증입니다.
+라이브러리는 OS와 CPU에 맞게 다시 빌드합니다. Mac dylib을 Linux so나 Windows dll로 이름만 바꾸면 안 됩니다.
+[초보자 교육·계약·결과](../performance-ha/stage7-rust.md).
