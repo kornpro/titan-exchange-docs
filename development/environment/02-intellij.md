@@ -112,3 +112,12 @@ Rust 본문은 native/fee-kernel/src/lib.rs이며 전용 Rust IDE 플러그인�
 실행은 IntelliJ 터미널에서 python3 dev/rust/run.py입니다.
 개별 Java main 실행에는 --enable-native-access=ALL-UNNAMED VM 옵션이 필요하므로 처음에는 실행 도구를 사용하세요.
 기본 Spring Boot 실행 구성은 바꾸지 않습니다.
+
+
+## 파트너 연결 코드 읽기
+
+8단계는 기존 Spring Boot 앱 안에 `com.titanexchange.partner` 패키지로 들어갑니다.
+새 프로젝트를 만들지 않습니다. PartnerController → OrderGateway → 기존 거래 엔진 순서로 읽습니다.
+관리자는 PartnerManagementService, 결과 발송은 PartnerCallbackStore → Worker → Sender 순서입니다.
+수동 실행 설정을 넣기 전 소스 루트의 `python3 dev/partner/verify.py`로 분리된 DB 실습부터 확인하세요.
+[추가 환경 설정과 종료](03-services.md#8단계-모의-파트너-실습).

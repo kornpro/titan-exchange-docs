@@ -55,3 +55,5 @@ Spring Boot나 MyBatis 설치 파일을 찾아 더블클릭하지 않습니다. 
 버전의 기준은 `build.gradle`, `gradle/wrapper/gradle-wrapper.properties`, `dev/compose.yml`, `dev/observability/compose.yml`, `dev/bitcoin_regtest.py`입니다. 새 버전으로 바꾸면 이 표와 실행 안내도 함께 수정합니다.
 
 이 폴더 또는 Logstash 안내를 고친 뒤 `python3 development/environment/export_text.py`를 문서 저장소 루트에서 실행하면 교육 텍스트가 갱신됩니다. `--check` 옵션으로 일치를 확인합니다.
+
+8단계 추가: [모의 파트너 API·HTTPS 수신기·실행/종료](03-services.md#8단계-모의-파트너-실습).

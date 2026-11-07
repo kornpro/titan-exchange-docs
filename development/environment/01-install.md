@@ -124,3 +124,8 @@ Gradle 9.1.0과 JVM 25를 확인합니다. 최초 실행은 Gradle과 Spring Boo
 6단계 추가 실습은 기존 PostgreSQL 18.1/Redis 8.2.3/Kafka 4.1.1 이미지를 여러 개 사용합니다.
 추가 호스트 설치는 없으며 JDK 25가 Kafka 검증용 작은 Java 프로그램도 컴파일합니다.
 [자원·실행·IntelliJ 클러스터 연결](03-services.md#6단계-인프라-실습).
+
+
+8단계 모의 파트너는 기존 JDK 25·Docker·Python 3·OpenSSL 3으로 실행합니다.
+Python 기본 sqlite3/ssl 모듈을 사용하므로 별도 DB 서버나 pip 패키지를 추가하지 않습니다.
+자동 검증 전용 PostgreSQL 18.1 이미지는 dev/partner/verify.py가 준비합니다.

@@ -489,3 +489,19 @@ Gradle의 rustVerify를 직접 실행할 때는 Cargo가 PATH에 있어야 합�
 실제 검증 플랫폼은 macOS Apple Silicon입니다. Linux/Windows는 빌드 절차만 제공하며 미검증입니다.
 라이브러리는 OS와 CPU에 맞게 다시 빌드합니다. Mac dylib을 Linux so나 Windows dll로 이름만 바꾸면 안 됩니다.
 [초보자 교육·계약·결과](../performance-ha/stage7-rust.md).
+
+
+## 8단계 모의 파트너 실습
+
+다른 회사의 주문 창구와 결과 통지를 로컬에서 확인합니다. 기존 서비스에 필수로 켜지는 기능은 아닙니다.
+JDK 25·Python 3·Docker·OpenSSL 3을 사용하며 별도 Python 패키지를 설치하지 않습니다.
+소스 루트에서 `python3 dev/partner/verify.py`를 실행하면 임시 PostgreSQL 18.1을 만들고 검증 후 제거합니다.
+`python3 dev/partner/test_receiver.py`는 로컬 HTTPS 수신기와 SQLite 중복 기록의 재시작을 확인합니다.
+수동 수신기는 localhost:18446을 사용합니다. 기존 서비스 포트와 충돌하면 --port로 바꿉니다.
+관리자는 `https://localhost:18443/admin/partners/ui`에서 회사와 키를 관리합니다.
+API/발송은 PARTNER_API_ENABLED, PARTNER_CALLBACKS_ENABLED로 각각 활성화합니다.
+콜백 호스트·비밀 키 ID/값·작업자 수는 PARTNER_CALLBACK_HOSTS, PARTNER_CALLBACK_SECRETS, PARTNER_CALLBACK_WORKERS입니다.
+설정 예·인증서 만들기·신뢰 저장소·준비/실행/종료는 소스의 `dev/partner/README.md`를 그대로 따라 하세요.
+비밀 키는 dev/runtime 아래에만 보관하고 Git에 넣지 않습니다. API 키는 발급 때 한 번만 보입니다.
+수신기 종료는 Ctrl+C, 앱은 추가 환경 변수와 JVM 신뢰 저장소 옵션을 제거하고 재시작하면 기본 비활성 상태로 돌아갑니다.
+[초보자용 업무 설명](../performance-ha/stage8-partner-api.md). 실제 회사나 운영 자산을 연결하지 않습니다.

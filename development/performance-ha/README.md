@@ -102,3 +102,5 @@
 [6단계 전체 결과](stage6-completion.md): 엔진·인프라·분할 실습과 실제 운영 전 조건을 함께 확인합니다.
 
 [7단계: 실제 Rust 연결과 쉬운 비교 설명](stage7-rust.md).
+
+- [8단계: 회사 전용 창구·주문·결과 통지](stage8-partner-api.md)
