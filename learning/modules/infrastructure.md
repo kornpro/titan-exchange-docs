@@ -65,3 +65,9 @@ dev/start.sh → 로컬 개발 서비스/앱
 - [README.md](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/dev/partner/README.md)
 - [README.md](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/dev/settlement/README.md)
 - [README.md](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/dev/rust/README.md)
+
+## 10단계 Ramp 연결
+
+고정 견적 → 공급자 예약 → 외부 입금 확인 → 교환 → 지급/환불을 추가했습니다. 금융 변경은 엔진에서, 외부 연락은 작업자에서 처리합니다. [쉬운 설명](ramp.md).
+
+- [README.md](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/dev/ramp/README.md)

@@ -85,7 +85,9 @@
       "src/main/java/com/titanexchange/trading/TradingUnavailableException.java",
       "src/main/java/com/titanexchange/trading/WithdrawalMapper.java",
       "src/main/java/com/titanexchange/trading/WithdrawalProcessor.java",
-      "src/main/java/com/titanexchange/trading/WithdrawalTransferProcessor.java"
+      "src/main/java/com/titanexchange/trading/WithdrawalTransferProcessor.java",
+      "src/main/java/com/titanexchange/trading/RampProcessor.java",
+      "src/main/java/com/titanexchange/trading/RampTask.java"
     ],
     "roles": [
       "src/main/java/com/titanexchange/trading/TradingEngine.java",
@@ -269,6 +271,39 @@
       "src/main/java/com/titanexchange/settlement/SettlementHttpGateway.java",
       "src/main/java/com/titanexchange/settlement/SettlementAdminPage.java",
       "src/main/java/com/titanexchange/settlement/SettlementConfiguration.java"
+    ]
+  },
+  {
+    "module": "ramp",
+    "title": "돈과 코인을 바꾸는 Ramp",
+    "package": "ramp",
+    "sources": [
+      "src/main/java/com/titanexchange/ramp/RampAdminController.java",
+      "src/main/java/com/titanexchange/ramp/RampAdminPage.java",
+      "src/main/java/com/titanexchange/ramp/RampConfiguration.java",
+      "src/main/java/com/titanexchange/ramp/RampController.java",
+      "src/main/java/com/titanexchange/ramp/RampGateway.java",
+      "src/main/java/com/titanexchange/ramp/RampHttpGateway.java",
+      "src/main/java/com/titanexchange/ramp/RampMapper.java",
+      "src/main/java/com/titanexchange/ramp/RampReply.java",
+      "src/main/java/com/titanexchange/ramp/RampRow.java",
+      "src/main/java/com/titanexchange/ramp/RampService.java",
+      "src/main/java/com/titanexchange/ramp/RampState.java",
+      "src/main/java/com/titanexchange/ramp/RampWorker.java"
+    ],
+    "roles": [
+      "src/main/java/com/titanexchange/ramp/RampAdminController.java",
+      "src/main/java/com/titanexchange/ramp/RampAdminPage.java",
+      "src/main/java/com/titanexchange/ramp/RampConfiguration.java",
+      "src/main/java/com/titanexchange/ramp/RampController.java",
+      "src/main/java/com/titanexchange/ramp/RampGateway.java",
+      "src/main/java/com/titanexchange/ramp/RampHttpGateway.java",
+      "src/main/java/com/titanexchange/ramp/RampMapper.java",
+      "src/main/java/com/titanexchange/ramp/RampReply.java",
+      "src/main/java/com/titanexchange/ramp/RampRow.java",
+      "src/main/java/com/titanexchange/ramp/RampService.java",
+      "src/main/java/com/titanexchange/ramp/RampState.java",
+      "src/main/java/com/titanexchange/ramp/RampWorker.java"
     ]
   },
   {
@@ -606,7 +641,8 @@
       "dev/ha/cluster/README.md",
       "dev/partner/README.md",
       "dev/settlement/README.md",
-      "dev/rust/README.md"
+      "dev/rust/README.md",
+      "dev/ramp/README.md"
     ],
     "roles": []
   },

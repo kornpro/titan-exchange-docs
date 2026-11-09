@@ -97,3 +97,7 @@ OIDC는 로그인 연동, 세션은 로그인 상태, CSRF 보호는 브라우�
 - [AdminWithdrawalHistory.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminWithdrawalHistory.java)
 - [AdminWithdrawalHistoryMapper.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminWithdrawalHistoryMapper.java)
 - [AdminWithdrawalMonitorController.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminWithdrawalMonitorController.java)
+
+## Ramp 연결
+
+RAMP_MANAGE 권한으로 /admin/ramps/ui에서 모의 계약 승인·재개·환불·대사를 조치합니다. 사유와 감사 기록을 남깁니다. [업무와 코드 설명](ramp.md).

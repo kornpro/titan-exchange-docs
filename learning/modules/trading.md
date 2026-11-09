@@ -95,3 +95,10 @@ TradingRequest → TradingEngine의 제한된 큐 → 단일 처리 스레드
 - [WithdrawalMapper.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/WithdrawalMapper.java)
 - [WithdrawalProcessor.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/WithdrawalProcessor.java)
 - [WithdrawalTransferProcessor.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/WithdrawalTransferProcessor.java)
+
+## 10단계 Ramp 연결
+
+고정 견적 → 공급자 예약 → 외부 입금 확인 → 교환 → 지급/환불을 추가했습니다. 금융 변경은 엔진에서, 외부 연락은 작업자에서 처리합니다. [쉬운 설명](ramp.md).
+
+- [RampProcessor.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/RampProcessor.java)
+- [RampTask.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/trading/RampTask.java)

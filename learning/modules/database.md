@@ -47,3 +47,7 @@ DB 장애와 커밋 응답 유실은 다릅니다. 성공 응답을 못 받았�
 - [overview](../../database/overview.md)
 - [erd](../../database/erd.md)
 - [conventions](../../development/conventions.md)
+
+## Ramp 연결
+
+V42는 ramp_profiles·ramps·ramp_attempts·ramp_checks·ramp_audit를 추가합니다. 예약금 합산에는 고객과 공급자 예약을 모두 반영합니다. [업무와 코드 설명](ramp.md).

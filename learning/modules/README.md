@@ -33,6 +33,7 @@ logging / alert / admin     : 사람이 어떻게 추적하고 조치하는가?
 | `kafka` | [Kafka 주문 결과 전달](kafka.md) |
 | `outbox` | [일반 HTTP 결과 알림](outbox.md) |
 | `partner` | [회사 API와 서명 콜백](partner.md) |
+| `ramp` | [돈과 코인을 바꾸는 Ramp](ramp.md) |
 | `settlement` | [파트너 T+0 정산](settlement.md) |
 | `deposit` | [모의 입금 관찰](deposit.md) |
 | `withdrawal` | [출금 실행과 지갑 경계](withdrawal.md) |

@@ -65,3 +65,7 @@ Snapshot은 출발 사진, Journal은 그 뒤의 변경 기록, checksum은 내�
 - [OrderReplayMapper.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/replay/OrderReplayMapper.java)
 - [OrderReplayService.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/replay/OrderReplayService.java)
 - [ReplayHash.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/replay/ReplayHash.java)
+
+## Ramp 연결
+
+금융 재생 상태에 ramps를 추가했습니다. 기존 기록에 없는 배열은 빈 목록으로 읽고 Ramp 예약금도 검증합니다. [업무와 코드 설명](ramp.md).

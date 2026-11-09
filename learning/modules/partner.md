@@ -67,3 +67,7 @@ PartnerApiFilter → 회사/키/권한/한도 확인 → PartnerController → �
 - [PartnerMapper.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/partner/PartnerMapper.java)
 - [PartnerSecurityConfiguration.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/partner/PartnerSecurityConfiguration.java)
 - [PartnerSignature.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/partner/PartnerSignature.java)
+
+## Ramp 연결
+
+Ramp 전용 키 권한은 기존 주문·정산 권한과 별개입니다. 키 발급 시 관리자 RAMP_MANAGE도 확인합니다. [업무와 코드 설명](ramp.md).

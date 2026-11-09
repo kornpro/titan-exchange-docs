@@ -138,3 +138,11 @@ SettlementProcessor는 돈과 상태를 함께 바꾸는 곳, SettlementHttpGate
 
 API와 작업자는 기본 비활성입니다. 기존 개발 앱에 자동 적용된 것으로 생각하지 마세요.
 정산 테스트를 IDE에서 개별 실행할 때도 테스트 전용 DB가 필요합니다. 개발 DB에 테스트 설정을 연결하지 않습니다.
+
+## Ramp 모의 기관 추가
+
+기존 Python 3의 표준 라이브러리(HTTPS·SQLite)를 사용합니다. 별도 pip 설치는 필요 없습니다. 모의 기관 기본 포트는 HTTPS 18448입니다. 기존 T+0 기관 포트와 다릅니다. 앱의 Ramp API·작업자는 기본적으로 꺼져 있습니다.
+
+IntelliJ 실행 구성에는 RAMP_API_ENABLED, RAMP_WORKER_ENABLED, RAMP_PROVIDER_URL, RAMP_PROVIDER_KEY_ID, RAMP_PROVIDER_SECRET, RAMP_SYSTEM_ACTOR_ID를 준비하고 로컬 인증서 신뢰 설정을 적용합니다. 관리자에서 공급자 계정·모의 가격·수수료·원입금처·수취처를 설정합니다. 공급자 잔고가 없으면 견적을 수락할 수 없습니다.
+
+[인증서 생성 → 기관 실행 → IDE 설정 → 계약/키 → 견적 수락 → 종료 명령](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/dev/ramp/README.md)을 순서대로 따르세요. 기관 종료 전 앱 작업자를 먼저 멈춥니다. 재시작 실습에서는 기관 SQLite 파일을 보존합니다. 인증서·비밀값·실행 DB는 커밋하지 않습니다. 신규 IDE 설치나 실제 금융기관 연결을 이번 기능 검증에 포함하지 않습니다.
