@@ -505,7 +505,11 @@
       "src/main/java/com/titanexchange/admin/AdminWithdrawalController.java",
       "src/main/java/com/titanexchange/admin/AdminWithdrawalHistory.java",
       "src/main/java/com/titanexchange/admin/AdminWithdrawalHistoryMapper.java",
-      "src/main/java/com/titanexchange/admin/AdminWithdrawalMonitorController.java"
+      "src/main/java/com/titanexchange/admin/AdminWithdrawalMonitorController.java",
+      "src/main/java/com/titanexchange/admin/AdminCapacityController.java",
+      "src/main/java/com/titanexchange/admin/CapacityPlanner.java",
+      "src/main/java/com/titanexchange/admin/CapacityInventory.java",
+      "src/main/java/com/titanexchange/admin/CapacityMapper.java"
     ],
     "roles": [
       "src/main/java/com/titanexchange/admin/AdminSecurityConfiguration.java",
@@ -517,7 +521,11 @@
       "src/main/java/com/titanexchange/admin/AdminOutboxService.java",
       "src/main/java/com/titanexchange/admin/AdminKafkaService.java",
       "src/main/java/com/titanexchange/admin/AdminFinancialReplayController.java",
-      "src/main/java/com/titanexchange/admin/AdminBitcoinOpeningController.java"
+      "src/main/java/com/titanexchange/admin/AdminBitcoinOpeningController.java",
+      "src/main/java/com/titanexchange/admin/AdminCapacityController.java",
+      "src/main/java/com/titanexchange/admin/CapacityPlanner.java",
+      "src/main/java/com/titanexchange/admin/CapacityInventory.java",
+      "src/main/java/com/titanexchange/admin/CapacityMapper.java"
     ]
   },
   {
@@ -642,7 +650,8 @@
       "dev/partner/README.md",
       "dev/settlement/README.md",
       "dev/rust/README.md",
-      "dev/ramp/README.md"
+      "dev/ramp/README.md",
+      "dev/scale/README.md"
     ],
     "roles": []
   },

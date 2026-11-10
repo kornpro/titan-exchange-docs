@@ -440,3 +440,7 @@ flowchart LR
 ## Ramp의 금융 경계
 
 회사 → RampService → 공통 엔진/RampProcessor → 원장·Ramp 상태. 별도 RampWorker → 서명 HTTPS 모의 기관 → 공통 엔진에 결과 보고. 주문장 대신 고정 견적 공급자와 교환하며, 입금 확인과 지급 모두 모의 기관입니다. 금융 저장 중 외부 HTTP를 기다리지 않습니다. [10단계 상세](stage10-ramp.md).
+
+## 용량 점검의 경계
+
+관리자 → CapacityPlanner는 입력 가정만 계산합니다. 관리자 → CapacityInventory → CapacityMapper는 PostgreSQL 통계/파티션 카탈로그를 읽습니다. 금융 엔진·원장을 변경하지 않습니다. 관측은 앱당30초 캐시·SQL3초 제한입니다. DB 원본·단일 금융 소유권·Redis 조회 사본·Kafka 결과 전달의 경계를 유지합니다. [실행과 완료 기준](scale-completion.md).

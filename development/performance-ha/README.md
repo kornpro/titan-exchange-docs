@@ -110,3 +110,5 @@
 각 클래스가 왜 필요한지 보려면 [모듈별 쉬운 코드 설명](../../learning/modules/README.md)을 함께 읽으세요.
 
 - [10단계 On-Off Ramp: 돈 1,001과 코인 10으로 읽기](stage10-ramp.md)
+
+- [대규모 시스템 설계 완료 범위·용량 계산·증설/축소](scale-completion.md)
