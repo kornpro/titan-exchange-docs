@@ -73,3 +73,5 @@ IntelliJ에서는 각 패키지의 `package-info.java`에서 짧은 설명과 �
 이번 보완은 실행 동작을 바꾸지 않습니다. 기능 완료/실제 검증 범위는 [진행표](../../development/performance-ha/progress.md)를 기준으로 봅니다.
 
 - [VASP 모의 심사와 보안](compliance.md): 신원 확인 → 자료 준비 → 다른 담당자 승인 → 금융 접수.
+
+- [OTP와 출금 허용 주소](withdrawalsecurity.md): 주소 등록·대기·출금 검사·보안 알림.

@@ -1461,3 +1461,10 @@ JDK 25.0.3, aarch64 로컬 Mac, 임시 PostgreSQL 18.1, 테스트 JVM 최대 hea
 차단은 새 접수를 막습니다. 이미 주문장에 있는 주문과 진행 중인 송금을 자동 취소하지 않습니다.
 실제 신원조회나 트래블룰 연결은 아닙니다. 모의 참조로 업무 순서를 익힙니다.
 자세한 설명: development/performance-ha/vasp-security.md 및 learning/module-guide.txt의 compliance 장
+
+
+2026-11-10: 출금할 목적지부터 잠가 두기
+로그인을 했다고 아무 주소로나 출금하게 두지 않습니다. 인증 앱의 숫자로 주소를 등록하고, 기본24시간 기다린 뒤 그 주소로만 출금합니다. 월요일9시 등록이면 화요일9시부터 가능합니다.
+한 번 쓴 OTP는 주소 작업이 실패해도 다시 쓰지 않습니다. 주소 삭제는 앞으로 새 출금을 막는 것이며 이미 접수한 출금을 취소하는 것이 아닙니다.
+알림은 앱 안에 기록합니다. 실제 이메일이나 SMS 발송은 아닙니다. 키를 잃으면 등록된 OTP를 읽을 수 없으므로 DB와 별도로 안전하게 백업합니다.
+자세한 설명: development/performance-ha/withdrawal-address-security.md, learning/module-guide.txt의 withdrawalsecurity 장.

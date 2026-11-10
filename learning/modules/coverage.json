@@ -652,7 +652,8 @@
       "dev/rust/README.md",
       "dev/ramp/README.md",
       "dev/scale/README.md",
-      "dev/compliance/README.md"
+      "dev/compliance/README.md",
+      "dev/withdrawal-security/README.md"
     ],
     "roles": []
   },
@@ -690,6 +691,27 @@
       "src/main/java/com/titanexchange/compliance/ComplianceGate.java",
       "src/main/java/com/titanexchange/compliance/ComplianceMapper.java",
       "src/main/java/com/titanexchange/compliance/ComplianceReviewService.java"
+    ]
+  },
+  {
+    "module": "withdrawalsecurity",
+    "title": "OTP와 출금 허용 주소",
+    "package": "withdrawalsecurity",
+    "sources": [
+      "src/main/java/com/titanexchange/withdrawalsecurity/CustomerOtpService.java",
+      "src/main/java/com/titanexchange/withdrawalsecurity/OtpSecretCipher.java",
+      "src/main/java/com/titanexchange/withdrawalsecurity/Totp.java",
+      "src/main/java/com/titanexchange/withdrawalsecurity/WithdrawalAddressService.java",
+      "src/main/java/com/titanexchange/withdrawalsecurity/WithdrawalSecurityController.java",
+      "src/main/java/com/titanexchange/withdrawalsecurity/WithdrawalSecurityMapper.java"
+    ],
+    "roles": [
+      "src/main/java/com/titanexchange/withdrawalsecurity/CustomerOtpService.java",
+      "src/main/java/com/titanexchange/withdrawalsecurity/OtpSecretCipher.java",
+      "src/main/java/com/titanexchange/withdrawalsecurity/Totp.java",
+      "src/main/java/com/titanexchange/withdrawalsecurity/WithdrawalAddressService.java",
+      "src/main/java/com/titanexchange/withdrawalsecurity/WithdrawalSecurityController.java",
+      "src/main/java/com/titanexchange/withdrawalsecurity/WithdrawalSecurityMapper.java"
     ]
   }
 ]

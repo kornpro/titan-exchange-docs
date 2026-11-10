@@ -79,3 +79,7 @@ OrderController → OrderGateway → TradingEngine → 결과 또는 처리 대�
 - [WithdrawalQueryService.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/WithdrawalQueryService.java)
 - [WithdrawalSearch.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/WithdrawalSearch.java)
 - [WithdrawalView.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/api/WithdrawalView.java)
+
+
+## 출금 주소 보안 연결
+[주소 보안 모듈](withdrawalsecurity.md)은 OTP로 등록하고 대기 시간이 지난 목적지만 신규 출금에 허용합니다. 고객 화면과 공개 API 모두 WithdrawalProcessor의 금융 관문을 거칩니다. 기존 요청 결과 재조회·취소는 유지합니다. 고객 보안 화면은 `/trade/security`이며 최초 OTP 등록에 최근 OIDC 인증을 요구합니다.

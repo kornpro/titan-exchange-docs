@@ -54,3 +54,7 @@ OIDC 로그인 → CustomerWebIdentity에서 검증된 고객 토큰/권한 확�
 - [CustomerTransferController.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/customer/CustomerTransferController.java)
 - [CustomerWebConfiguration.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/customer/CustomerWebConfiguration.java)
 - [CustomerWebIdentity.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/customer/CustomerWebIdentity.java)
+
+
+## 출금 주소 보안 연결
+[주소 보안 모듈](withdrawalsecurity.md)은 OTP로 등록하고 대기 시간이 지난 목적지만 신규 출금에 허용합니다. 고객 화면과 공개 API 모두 WithdrawalProcessor의 금융 관문을 거칩니다. 기존 요청 결과 재조회·취소는 유지합니다. 고객 보안 화면은 `/trade/security`이며 최초 OTP 등록에 최근 OIDC 인증을 요구합니다.
