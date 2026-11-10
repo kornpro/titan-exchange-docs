@@ -146,3 +146,7 @@ API와 작업자는 기본 비활성입니다. 기존 개발 앱에 자동 적�
 IntelliJ 실행 구성에는 RAMP_API_ENABLED, RAMP_WORKER_ENABLED, RAMP_PROVIDER_URL, RAMP_PROVIDER_KEY_ID, RAMP_PROVIDER_SECRET, RAMP_SYSTEM_ACTOR_ID를 준비하고 로컬 인증서 신뢰 설정을 적용합니다. 관리자에서 공급자 계정·모의 가격·수수료·원입금처·수취처를 설정합니다. 공급자 잔고가 없으면 견적을 수락할 수 없습니다.
 
 [인증서 생성 → 기관 실행 → IDE 설정 → 계약/키 → 견적 수락 → 종료 명령](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/dev/ramp/README.md)을 순서대로 따르세요. 기관 종료 전 앱 작업자를 먼저 멈춥니다. 재시작 실습에서는 기관 SQLite 파일을 보존합니다. 인증서·비밀값·실행 DB는 커밋하지 않습니다. 신규 IDE 설치나 실제 금융기관 연결을 이번 기능 검증에 포함하지 않습니다.
+
+
+## 모의 심사 기능 실행 옵션
+추가 설치 도구는 없습니다. 앱 환경 변수 COMPLIANCE_ENABLED=true로 켜며 기본 false입니다. 모든 금융 처리 앱에 동일하게 적용하고 재시작합니다. DB 풀은 별도 심사 트랜잭션을 위한 여유 연결이 필요하므로 1로 설정하지 않습니다. `/admin/compliance`에서 서로 다른 두 관리자가 자료 준비와 승인을 수행합니다. [상세 순서](../performance-ha/vasp-security.md)를 참고하세요. 실제 개인정보·개인키를 입력하지 않습니다.

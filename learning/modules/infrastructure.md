@@ -75,3 +75,5 @@ dev/start.sh → 로컬 개발 서비스/앱
 ## 용량과 확장 검증
 
 [dev/scale/README.md](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/dev/scale/README.md)는 임시 DB에서 용량 도구·공유 예약·인계·HTTP 과부하를 실행합니다. 기존 개발 DB를 수정하지 않습니다. 실행 한도와 결과를 설계/실습/운영 검증으로 구분합니다.
+
+모의 심사 전용 DB 검증 진입점: `dev/compliance/README.md`. 기존 개발 DB와 분리하여 실행하고 생성한 컨테이너만 정리합니다.

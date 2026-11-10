@@ -64,7 +64,7 @@ Redis·Kafka는 공고에 직접 명시된 필수 기술이 아니라 이 프로
 | GC·Zero-allocation | [할당과 측정](../../learning/handbook/04-gc-allocation.md) | 교육 작성, 새 측정 미실행 |
 | Atomic·Lock-Free·Disruptor | [동시성 원리](../../learning/handbook/05-concurrency.md) | 교육 작성, Disruptor 선택형 어댑터 구현·성능 비교 후속 |
 | Sequencing·Journaling·Snapshot | [상태와 복구](../../learning/handbook/06-recovery.md) | DB 복구와 향후 저널 설계 구분 |
-| VASP·규제·보안 | [한국 규제 업무](../../learning/handbook/07-vasp.md) | 공식 출처·시행 확인 한계 표시, 운영 통제 미완성 |
+| VASP·규제·보안 | [한국 규제 업무](../../learning/handbook/07-vasp.md) | 모의 접수 통제 구현. 실제 기관 연결·운영 인증은 별도 |
 | 대규모 설계와 장애 설명 | [연결 사례](../../learning/handbook/08-connected-examples.md) | 숫자는 설계 예시, 성능 결과 아님 |
 
 개발 때 해당 장의 현재/계획과 코드 진입점을 갱신하고 `learning/handbook/export_text.py`로 텍스트본도 함께 갱신합니다.
@@ -214,3 +214,8 @@ src/rustLab과 native/fee-kernel을 별도 실습으로 두며 제품 bootJar에
 ## 대규모 시스템 설계 완료 근거
 
 용량·상태 소유권·분할 프로토타입·과부하·데이터 증가·증설/축소·장애 영역에 대한 결과물을 연결했습니다. 운영 경험 평가는 제외하며 설계/제품 기능/로컬 검증/실환경 미검증을 별도로 기록합니다. [실행과 완료 기준](scale-completion.md).
+
+
+## 2026-11-10 VASP·보안 업무 적용
+
+[모의 심사와 금융 접수 관문](vasp-security.md)을 구현했습니다. 신원 확인, 사업자 소유자 참조, 거래별 자료, 이중 승인, 만료, 신규 접수 차단과 감사 기록을 PostgreSQL에 둡니다. 실제 신원/제재/트래블룰 사업자와 STR 제출은 연결하지 않았습니다. COMPLIANCE_ENABLED 기본 false이며 모든 금융 인스턴스에서 설정을 일치시켜야 합니다. 고객별 행 잠금으로 상태 변경과 금융 접수 순서를 정하고 목록 100건·기간 31일·미종결 사건 고객별 1,000건으로 제한합니다. 기존 접수 거래의 동결이 아니며 전체 DB 백업에 심사 상태를 포함해야 합니다. 대규모 실부하에서의 처리량은 이번 검증 범위가 아닙니다.

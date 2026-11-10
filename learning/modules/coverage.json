@@ -651,7 +651,8 @@
       "dev/settlement/README.md",
       "dev/rust/README.md",
       "dev/ramp/README.md",
-      "dev/scale/README.md"
+      "dev/scale/README.md",
+      "dev/compliance/README.md"
     ],
     "roles": []
   },
@@ -670,6 +671,25 @@
       "src/rustLab/java/com/titanexchange/rustlab/RustFees.java",
       "src/rustLab/java/com/titanexchange/rustlab/FeeVerification.java",
       "src/rustLab/java/com/titanexchange/rustlab/FeeComparison.java"
+    ]
+  },
+  {
+    "module": "compliance",
+    "title": "VASP 모의 심사와 보안",
+    "package": "compliance",
+    "sources": [
+      "src/main/java/com/titanexchange/compliance/ComplianceCases.java",
+      "src/main/java/com/titanexchange/compliance/ComplianceController.java",
+      "src/main/java/com/titanexchange/compliance/ComplianceGate.java",
+      "src/main/java/com/titanexchange/compliance/ComplianceMapper.java",
+      "src/main/java/com/titanexchange/compliance/ComplianceReviewService.java"
+    ],
+    "roles": [
+      "src/main/java/com/titanexchange/compliance/ComplianceCases.java",
+      "src/main/java/com/titanexchange/compliance/ComplianceController.java",
+      "src/main/java/com/titanexchange/compliance/ComplianceGate.java",
+      "src/main/java/com/titanexchange/compliance/ComplianceMapper.java",
+      "src/main/java/com/titanexchange/compliance/ComplianceReviewService.java"
     ]
   }
 ]

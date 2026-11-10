@@ -112,3 +112,5 @@
 - [10단계 On-Off Ramp: 돈 1,001과 코인 10으로 읽기](stage10-ramp.md)
 
 - [대규모 시스템 설계 완료 범위·용량 계산·증설/축소](scale-completion.md)
+
+- [VASP·보안 업무: 모의 심사와 금융 접수](vasp-security.md) — 신원 확인, 두 사람 승인, 만료·차단·감사.

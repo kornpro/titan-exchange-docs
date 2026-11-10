@@ -543,3 +543,7 @@ IntelliJ 실행 구성에는 RAMP_API_ENABLED, RAMP_WORKER_ENABLED, RAMP_PROVIDE
 ## 증설·저장 용량 점검
 
 기존 관리자에서 `/admin/capacity`를 엽니다. ORDER_READ 권한이 필요합니다. 추가 서비스 설치는 없습니다. 카탈로그 관측과 미래 가정 계산을 구분합니다. [쉬운 순서·계산·증설 절차](../performance-ha/scale-completion.md). 로컬 재현은 소스에서 `python3 dev/scale/verify.py`이며 JDK25·Python3·Docker/PostgreSQL18.1을 사용합니다. 기존 개발 DB와 별도 임시 DB만 생성·정리합니다.
+
+
+## 모의 심사 기능 실행 옵션
+추가 설치 도구는 없습니다. 앱 환경 변수 COMPLIANCE_ENABLED=true로 켜며 기본 false입니다. 모든 금융 처리 앱에 동일하게 적용하고 재시작합니다. DB 풀은 별도 심사 트랜잭션을 위한 여유 연결이 필요하므로 1로 설정하지 않습니다. `/admin/compliance`에서 서로 다른 두 관리자가 자료 준비와 승인을 수행합니다. [상세 순서](../performance-ha/vasp-security.md)를 참고하세요. 실제 개인정보·개인키를 입력하지 않습니다.

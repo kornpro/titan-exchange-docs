@@ -116,3 +116,8 @@ RAMP_MANAGE 권한으로 /admin/ramps/ui에서 모의 계약 승인·재개·환
 | [CapacityMapper](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/CapacityMapper.java) | 추정 행수 상위50개와 향후18개 파티션의 연결/실제범위를 읽습니다. 금융행 COUNT와 생성/삭제를 하지 않습니다. |
 
 [숫자 예시·적용 범위·실제 검증·운영 절차](../../development/performance-ha/scale-completion.md). 파티션 이름만으로 범위가 올바르다고 보장하지 않으며 현재 앱 설정을 자동 변경하지 않습니다.
+
+
+## 신규 접수의 심사 연결
+
+[compliance 모듈](compliance.md)이 신원/거래 승인을 확인합니다. 주문·Ramp 견적·쓰기 키 발급은 신원 확인, 출금·정산 생성·Ramp 수락은 거래별 승인까지 확인합니다. 기존 완료 요청 재조회와 취소는 유지합니다. 이미 접수된 거래를 자동 중단하지 않습니다. 금융 판단 전에 승인 자료를 다시 검사하고 권한은 화면뿐 아니라 서비스에서도 확인합니다.

@@ -1452,3 +1452,12 @@ JDK 25.0.3, aarch64 로컬 Mac, 임시 PostgreSQL 18.1, 테스트 JVM 최대 hea
 `AdminCapacityController → CapacityPlanner`는 가정 계산입니다. `AdminCapacityController → CapacityInventory → CapacityMapper`는 실제 DB 관측입니다. 둘을 분리했기 때문에 현재 데이터 크기와 미래 가정을 혼동하지 않습니다.
 
 계산기는 순수 Java로 DB·네트워크를 호출하지 않습니다. Mapper는 카탈로그만 읽고 금융 테이블을 COUNT하지 않습니다. 기존 거래 엔진·예약·원장 코드를 변경하지 않았습니다. 검증 실행기는 `dev/scale/verify.py`, 입력 뜻과 실행 명령은 [소스 실행 안내](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/dev/scale/README.md), 클래스 역할은 [관리자 모듈](../../learning/modules/admin.md)을 참고하세요.
+
+
+2026-11-10: 돈을 보내기 전 확인하는 문
+로그인은 열쇠 확인입니다. 심사는 그 사람이 돈을 보낼 조건을 갖췄는지 확인하는 별도 업무입니다.
+100개 출금이 보류되면 잔고를 줄이지 않고 심사 서류를 남깁니다. A가 자료를 넣고 B가 승인합니다. 원래 요청을 다시 보내면 실제 접수합니다.
+신원 확인과 출금 한 건의 확인은 다릅니다. 신원을 승인한 뒤 출금 자체의 자료도 승인해야 합니다.
+차단은 새 접수를 막습니다. 이미 주문장에 있는 주문과 진행 중인 송금을 자동 취소하지 않습니다.
+실제 신원조회나 트래블룰 연결은 아닙니다. 모의 참조로 업무 순서를 익힙니다.
+자세한 설명: development/performance-ha/vasp-security.md 및 learning/module-guide.txt의 compliance 장
