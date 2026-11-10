@@ -80,3 +80,5 @@ IntelliJ 실행 구성에는 RAMP_API_ENABLED, RAMP_WORKER_ENABLED, RAMP_PROVIDE
 
 ## 출금 허용 주소와 OTP
 추가 서버 설치는 없습니다. 소스 루트에서 `python3 dev/withdrawal-security/configure.py`를 실행하면 Git 제외 경로에 로컬 암호화 키와 활성화 설정이 생깁니다. `dev/start.sh`의 다음 실행부터 읽습니다. IntelliJ 직접 실행은 같은 파일의 값을 환경 변수에 설정합니다. 키는 재시작할 때 새로 만들지 않습니다. [쉬운 설정·사용 순서](../performance-ha/withdrawal-address-security.md)를 참고하세요. 기존 실행 앱은 자동 전환되지 않습니다.
+
+기존 인증 서버에서는 `python3 dev/customer_web_setup.py`로 OTP 등록에 필요한 실제 로그인 시각 전달 설정을 갱신하고 다시 로그인합니다. 서버가 잠시 재시작되지만 기존 계정은 유지됩니다. 실행 앱 검사는 `python3 dev/withdrawal-security/live_smoke.py`이며 seller 모의 계정에 OTP가 등록된 상태로 남습니다. [사용 순서와 비밀 파일 보관](../performance-ha/withdrawal-address-security.md)을 확인하세요.

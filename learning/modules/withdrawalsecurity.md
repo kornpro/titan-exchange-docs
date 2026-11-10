@@ -42,3 +42,17 @@ OTP 알고리즘은 Totp, 비밀 보호는 OtpSecretCipher, 인증 시도 정책
 - `src/main/java/com/titanexchange/withdrawalsecurity/WithdrawalAddressService.java`
 - `src/main/java/com/titanexchange/withdrawalsecurity/WithdrawalSecurityController.java`
 - `src/main/java/com/titanexchange/withdrawalsecurity/WithdrawalSecurityMapper.java`
+
+## 실행 앱에서 OTP 확인하기 (2026-11-10)
+
+OTP 등록은 집 현관의 새 열쇠를 만드는 일과 비슷합니다. 로그인했다는 사실만으로는 부족해서, 방금 비밀번호를 확인한 사람인지도 검사합니다. 이때 인증 서버가 보내는 `auth_time`이 “비밀번호를 확인한 시각”입니다. 토큰을 새로 만든 시각인 `iat`과는 다릅니다.
+
+기존 로컬 인증 서버는 이 시각을 전달하지 않아 최초 등록이 거절됐습니다. `dev/prepare.py`의 고객 클라이언트에 Keycloak의 AUTH_TIME 세션 정보를 ID 토큰으로 보내는 매퍼를 추가했습니다. 앱의 5분 이내 인증 조건은 유지합니다. 정보가 없으면 등록을 거절하고, 진단 로그에는 시각 정보의 유무와 경과 초만 남깁니다. OTP나 토큰은 로그에 넣지 않습니다.
+
+기존 환경은 소스 루트에서 `python3 dev/customer_web_setup.py`를 실행한 뒤 다시 로그인하세요. 이 과정에서 로컬 인증 서버가 잠깐 재시작됩니다. 기존 고객과 거래 DB를 지우지 않습니다. 새로 만드는 환경에는 설정이 이미 들어 있습니다.
+
+실행 중인 앱을 검사하려면 `python3 dev/withdrawal-security/live_smoke.py`를 실행합니다. seller 모의 계정으로 실제 HTTPS와 Keycloak을 거쳐 OTP를 등록하고, 잘못된 여섯 자리 번호 거절 → 올바른 번호로 주소 등록 → 같은 번호 재사용 거절 → 24시간 대기 중 출금 거절 → 다음 번호로 시험 주소 삭제 → 고객 보안 알림 표시를 확인합니다. 번호가 바뀌기를 기다리므로 약1분 걸립니다.
+
+seller의 OTP 등록은 유지합니다. 검증용 설정 키는 Git에서 제외된 `dev/runtime/seller-otp-smoke-secret.json`에 권한600으로 보관하며 출력하지 않습니다. 기존 등록을 강제로 초기화하지 않습니다. 결과 보고서 `dev/runtime/withdrawal-security-live-smoke.json`에는 비밀값을 넣지 않습니다. 직접 체험은 buyer 모의 계정으로 `/trade/security`에 로그인해 본인의 인증 앱을 등록하세요.
+
+검사 중 대기 시간을 줄이거나 자산을 실제 전송하지 않습니다. 휴대전화 인증 앱을 직접 누르는 검증, 운영 지갑 송금, 보안 침투 검증은 별도입니다.
