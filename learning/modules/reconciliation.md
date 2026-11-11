@@ -85,3 +85,10 @@ BatchService → 대상 조금씩 진행 → 불일치/실행 이력 → 관리�
 - [TransferResultNote.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/TransferResultNote.java)
 - [TransferResultNoteMapper.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/TransferResultNoteMapper.java)
 - [TransferResultNoteService.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/reconciliation/TransferResultNoteService.java)
+
+## 이번 공통 모듈 적용 (2026-11-11)
+
+- TransferBatchResult: JsonSupport를 사용합니다.
+- TransferBatchService: JsonSupport를 사용합니다.
+
+업무 순서·상태·SQL·트랜잭션 판단은 이 모듈에 남깁니다. [공통 도구별 호출 순서와 장애 처리](common.md)를 함께 읽으세요.

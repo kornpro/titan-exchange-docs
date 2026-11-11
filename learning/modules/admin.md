@@ -121,3 +121,12 @@ RAMP_MANAGE 권한으로 /admin/ramps/ui에서 모의 계약 승인·재개·환
 ## 신규 접수의 심사 연결
 
 [compliance 모듈](compliance.md)이 신원/거래 승인을 확인합니다. 주문·Ramp 견적·쓰기 키 발급은 신원 확인, 출금·정산 생성·Ramp 수락은 거래별 승인까지 확인합니다. 기존 완료 요청 재조회와 취소는 유지합니다. 이미 접수된 거래를 자동 중단하지 않습니다. 금융 판단 전에 승인 자료를 다시 검사하고 권한은 화면뿐 아니라 서비스에서도 확인합니다.
+
+## 이번 공통 모듈 적용 (2026-11-11)
+
+- AdminCapacityController: JsonSupport를 사용합니다.
+- AdminOperationController: JsonSupport를 사용합니다.
+- AdminOutboxService: JsonSupport를 사용합니다.
+- AdminWithdrawalController: JsonSupport를 사용합니다.
+
+업무 순서·상태·SQL·트랜잭션 판단은 이 모듈에 남깁니다. [공통 도구별 호출 순서와 장애 처리](common.md)를 함께 읽으세요.

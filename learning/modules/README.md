@@ -75,3 +75,5 @@ IntelliJ에서는 각 패키지의 `package-info.java`에서 짧은 설명과 �
 - [VASP 모의 심사와 보안](compliance.md): 신원 확인 → 자료 준비 → 다른 담당자 승인 → 금융 접수.
 
 - [OTP와 출금 허용 주소](withdrawalsecurity.md): 주소 등록·대기·출금 검사·보안 알림.
+
+기술 공통1~12번의 실제 사용처와 업무 경계는 [공통 모듈 안내](common.md)를 읽으세요.

@@ -73,3 +73,12 @@ Kafka 성공 뒤 DB 완료 기록 전에 끊기면 같은 이벤트가 재전달
 - [KafkaRetentionMapper.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/kafka/KafkaRetentionMapper.java)
 - [KafkaRetentionSchedule.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/kafka/KafkaRetentionSchedule.java)
 - [KafkaRetentionService.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/kafka/KafkaRetentionService.java)
+
+## 이번 공통 모듈 적용 (2026-11-11)
+
+- KafkaOrderClients: KafkaTransport를 사용합니다.
+- KafkaOrderInbox: JsonSupport를 사용합니다.
+- KafkaOrderPublisher: JsonSupport, KafkaTransport를 사용합니다.
+- KafkaOrderReceiver: JsonSupport, KafkaTransport를 사용합니다.
+
+업무 순서·상태·SQL·트랜잭션 판단은 이 모듈에 남깁니다. [공통 도구별 호출 순서와 장애 처리](common.md)를 함께 읽으세요.

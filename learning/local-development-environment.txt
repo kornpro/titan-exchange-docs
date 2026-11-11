@@ -965,6 +965,10 @@ IntelliJ 실행 구성에는 RAMP_API_ENABLED, RAMP_WORKER_ENABLED, RAMP_PROVIDE
 
 기존 인증 서버에서는 `python3 dev/customer_web_setup.py`로 OTP 등록에 필요한 실제 로그인 시각 전달 설정을 갱신하고 다시 로그인합니다. 서버가 잠시 재시작되지만 기존 계정은 유지됩니다. 실행 앱 검사는 `python3 dev/withdrawal-security/live_smoke.py`이며 seller 모의 계정에 OTP가 등록된 상태로 남습니다. 사용 순서와 비밀 파일 보관 (../performance-ha/withdrawal-address-security.md)을 확인하세요.
 
+공통화 적용 중 확인한 개발 인증서 만료
+
+2026-11-11 재시작 시 개발 HTTPS 인증서 만료가 확인되어 기존 인증서/키 저장소를 Git 제외 폴더에 백업하고 인증서를 갱신했습니다. 기존 로컬 개인키로 새30일 인증서를 만들고 Java 서버/신뢰 저장소를 다시 생성한 뒤 Keycloak을 재시작합니다. 거래 DB와 OTP 암호화 키는 그대로 둡니다. 재현 명령은 소스 `dev/README.md`의 인증서 갱신 절차를 따르세요. 브라우저는 새 인증서를 별도로 확인할 수 있습니다.
+
 
 ========================================================================
 04-troubleshooting.md

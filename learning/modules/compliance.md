@@ -36,3 +36,10 @@ ComplianceDatabaseTest는 전용 DB 금융 경로·자료 변경·만료·중복
 - `src/main/java/com/titanexchange/compliance/ComplianceGate.java`
 - `src/main/java/com/titanexchange/compliance/ComplianceMapper.java`
 - `src/main/java/com/titanexchange/compliance/ComplianceReviewService.java`
+
+## 이번 공통 모듈 적용 (2026-11-11)
+
+- ComplianceController: JsonSupport를 사용합니다.
+- ComplianceReviewService: JsonSupport를 사용합니다.
+
+업무 순서·상태·SQL·트랜잭션 판단은 이 모듈에 남깁니다. [공통 도구별 호출 순서와 장애 처리](common.md)를 함께 읽으세요.

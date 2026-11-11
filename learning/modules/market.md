@@ -61,3 +61,9 @@ Redis가 고장 나면 DB 대체 조회를 제한합니다. 한도가 찼다고 
 - [MarketSummary.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/market/MarketSummary.java)
 - [RedisMarketSnapshotCache.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/market/RedisMarketSnapshotCache.java)
 - [RedisMarketSnapshotStore.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/market/RedisMarketSnapshotStore.java)
+
+## 이번 공통 모듈 적용 (2026-11-11)
+
+- RedisMarketSnapshotStore: JsonSupport, RedisStore를 사용합니다.
+
+업무 순서·상태·SQL·트랜잭션 판단은 이 모듈에 남깁니다. [공통 도구별 호출 순서와 장애 처리](common.md)를 함께 읽으세요.

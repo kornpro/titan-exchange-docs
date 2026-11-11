@@ -57,3 +57,12 @@ Outbox는 보내지 못한 편지를 보관하는 우편함입니다. 담당권�
 - [OutboxSender.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/outbox/OutboxSender.java)
 - [OutboxStore.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/outbox/OutboxStore.java)
 - [OutboxWorker.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/outbox/OutboxWorker.java)
+
+## 이번 공통 모듈 적용 (2026-11-11)
+
+- DeliveryResult: DeliveryStatus를 사용합니다.
+- OutboxConfiguration: RestClients를 사용합니다.
+- OutboxSender: TraceHeaders를 사용합니다.
+- OutboxStore: Checks, RetryDelay를 사용합니다.
+
+업무 순서·상태·SQL·트랜잭션 판단은 이 모듈에 남깁니다. [공통 도구별 호출 순서와 장애 처리](common.md)를 함께 읽으세요.

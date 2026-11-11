@@ -59,3 +59,9 @@ RPC/HTTP 실패는 미지급 증거가 아닙니다. 담당권 만료 후 다음
 - [WithdrawalMonitorMapper.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/withdrawal/WithdrawalMonitorMapper.java)
 - [WithdrawalTransferMapper.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/withdrawal/WithdrawalTransferMapper.java)
 - [WithdrawalWorker.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/withdrawal/WithdrawalWorker.java)
+
+## 이번 공통 모듈 적용 (2026-11-11)
+
+- SimulatedWallet: JsonSupport를 사용합니다.
+
+업무 순서·상태·SQL·트랜잭션 판단은 이 모듈에 남깁니다. [공통 도구별 호출 순서와 장애 처리](common.md)를 함께 읽으세요.

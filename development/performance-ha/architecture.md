@@ -458,3 +458,7 @@ flowchart LR
 OTP 실제 앱 연결: 로컬 Keycloak 고객 클라이언트는 AUTH_TIME 세션 정보를 ID 토큰의 auth_time으로 전달합니다. 앱은 최초 등록 시 실제 인증 후5분 이내인지 확인하며 누락 시 거절합니다. 기존 환경 설정 갱신과 실행 앱 확인 절차는 [주소·OTP 안내](withdrawal-address-security.md)를 따릅니다.
 
 보안 화면 직접 접근의 로그인 복귀를 추가했습니다. GET /trade/security만 돌아올 주소를 저장하고 API 미인증 응답과 금융 요청의 재실행 금지는 유지합니다.
+
+## 기술 공통1~12번 적용
+
+기존 업무 모듈 → common의 작은 도구 → 라이브러리 순서로 호출합니다. logging은 기존 공통을 재사용합니다. JSON·Redis·Kafka·RestClient·작업자·재시도·결과·오류·페이지·암호·검증을 분리하되 금융 순서와 재시도 여부는 업무에 남깁니다. [적용표와 쉬운 설명](common-modules.md). 별도 Gradle 배포 모듈이나 새 인프라를 도입한 작업은 아닙니다.

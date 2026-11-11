@@ -116,3 +116,7 @@
 - [VASP·보안 업무: 모의 심사와 금융 접수](vasp-security.md) — 신원 확인, 두 사람 승인, 만료·차단·감사.
 
 - [출금 허용 주소·OTP](withdrawal-address-security.md): 고객 화면과 실제 금융 관문.
+
+## 기술 공통 도구
+
+JSON·Redis·Kafka·RestClient 등을 실제 업무에 연결한 [12개 공통화 안내](common-modules.md)와 [클래스별 교육자료](../../learning/modules/common.md)를 읽으세요. 업무의 금액·순서·권한·재시도 판단은 기존 모듈에 남습니다.

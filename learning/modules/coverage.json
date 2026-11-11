@@ -713,5 +713,38 @@
       "src/main/java/com/titanexchange/withdrawalsecurity/WithdrawalSecurityController.java",
       "src/main/java/com/titanexchange/withdrawalsecurity/WithdrawalSecurityMapper.java"
     ]
+  },
+  {
+    "module": "common",
+    "title": "12개 기술 공통 모듈",
+    "package": "common",
+    "sources": [
+      "src/main/java/com/titanexchange/common/ApiProblems.java",
+      "src/main/java/com/titanexchange/common/Checks.java",
+      "src/main/java/com/titanexchange/common/CryptoSupport.java",
+      "src/main/java/com/titanexchange/common/DeliveryStatus.java",
+      "src/main/java/com/titanexchange/common/JsonSupport.java",
+      "src/main/java/com/titanexchange/common/KafkaTransport.java",
+      "src/main/java/com/titanexchange/common/PageSlice.java",
+      "src/main/java/com/titanexchange/common/PollingWorkers.java",
+      "src/main/java/com/titanexchange/common/RedisStore.java",
+      "src/main/java/com/titanexchange/common/RestClients.java",
+      "src/main/java/com/titanexchange/common/RetryDelay.java",
+      "src/main/java/com/titanexchange/common/TraceHeaders.java"
+    ],
+    "roles": [
+      "src/main/java/com/titanexchange/common/JsonSupport.java",
+      "src/main/java/com/titanexchange/common/RedisStore.java",
+      "src/main/java/com/titanexchange/common/TraceHeaders.java",
+      "src/main/java/com/titanexchange/common/KafkaTransport.java",
+      "src/main/java/com/titanexchange/common/RestClients.java",
+      "src/main/java/com/titanexchange/common/PollingWorkers.java",
+      "src/main/java/com/titanexchange/common/RetryDelay.java",
+      "src/main/java/com/titanexchange/common/DeliveryStatus.java",
+      "src/main/java/com/titanexchange/common/ApiProblems.java",
+      "src/main/java/com/titanexchange/common/PageSlice.java",
+      "src/main/java/com/titanexchange/common/CryptoSupport.java",
+      "src/main/java/com/titanexchange/common/Checks.java"
+    ]
   }
 ]

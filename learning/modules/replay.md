@@ -69,3 +69,13 @@ Snapshot은 출발 사진, Journal은 그 뒤의 변경 기록, checksum은 내�
 ## Ramp 연결
 
 금융 재생 상태에 ramps를 추가했습니다. 기존 기록에 없는 배열은 빈 목록으로 읽고 Ramp 예약금도 검증합니다. [업무와 코드 설명](ramp.md).
+
+## 이번 공통 모듈 적용 (2026-11-11)
+
+- BalanceDecisionService: JsonSupport를 사용합니다.
+- FinancialReplayService: JsonSupport를 사용합니다.
+- FinancialStateReader: JsonSupport를 사용합니다.
+- MatchingReplayService: JsonSupport를 사용합니다.
+- OrderReplayService: JsonSupport를 사용합니다.
+
+업무 순서·상태·SQL·트랜잭션 판단은 이 모듈에 남깁니다. [공통 도구별 호출 순서와 장애 처리](common.md)를 함께 읽으세요.

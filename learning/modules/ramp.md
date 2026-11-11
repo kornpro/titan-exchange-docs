@@ -63,3 +63,12 @@ RampController → RampService → RampTask → TradingEngine → RampProcessor
 - [RampService.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/ramp/RampService.java)
 - [RampState.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/ramp/RampState.java)
 - [RampWorker.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/ramp/RampWorker.java)
+
+## 이번 공통 모듈 적용 (2026-11-11)
+
+- RampConfiguration: RestClients를 사용합니다.
+- RampHttpGateway: JsonSupport, TraceHeaders를 사용합니다.
+- RampService: JsonSupport를 사용합니다.
+- RampWorker: PollingWorkers를 사용합니다.
+
+업무 순서·상태·SQL·트랜잭션 판단은 이 모듈에 남깁니다. [공통 도구별 호출 순서와 장애 처리](common.md)를 함께 읽으세요.
