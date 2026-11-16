@@ -130,3 +130,6 @@ RAMP_MANAGE 권한으로 /admin/ramps/ui에서 모의 계약 승인·재개·환
 - AdminWithdrawalController: JsonSupport를 사용합니다.
 
 업무 순서·상태·SQL·트랜잭션 판단은 이 모듈에 남깁니다. [공통 도구별 호출 순서와 장애 처리](common.md)를 함께 읽으세요.
+
+
+고객 분석 화면은 /admin/analytics입니다. ORDER_READ 권한이 필요하고 AnalyticsController가 ClickHouse에서 분석 결과만 조회합니다. 저장소 실패는 503으로 표시합니다. [연결 모듈](analytics.md).

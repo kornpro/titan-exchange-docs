@@ -146,3 +146,11 @@ OpenSSL로 만든 로컬 인증서를 실습용 Java 신뢰 저장소에 넣어 
 IntelliJ 실행 구성에는 RAMP_API_ENABLED, RAMP_WORKER_ENABLED, RAMP_PROVIDER_URL, RAMP_PROVIDER_KEY_ID, RAMP_PROVIDER_SECRET, RAMP_SYSTEM_ACTOR_ID를 준비하고 로컬 인증서 신뢰 설정을 적용합니다. 관리자에서 공급자 계정·모의 가격·수수료·원입금처·수취처를 설정합니다. 공급자 잔고가 없으면 견적을 수락할 수 없습니다.
 
 [인증서 생성 → 기관 실행 → IDE 설정 → 계약/키 → 견적 수락 → 종료 명령](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/dev/ramp/README.md)을 순서대로 따르세요. 기관 종료 전 앱 작업자를 먼저 멈춥니다. 재시작 실습에서는 기관 SQLite 파일을 보존합니다. 인증서·비밀값·실행 DB는 커밋하지 않습니다. 신규 IDE 설치나 실제 금융기관 연결을 이번 기능 검증에 포함하지 않습니다.
+
+
+## 선택 기능: 고객 분석
+ClickHouse 25.8 LTS는 dev/analytics/compose.yml의 Docker 컨테이너로 실행합니다. 포트는 localhost:18123입니다.
+Kafka Streams는 별도 서버 설치가 아니라 Java 의존성입니다. JDK 25로 빌드하고 분석 JAR는 Java 21 대상으로 컴파일합니다.
+IntelliJ에서 Gradle 새로고침 후 7개 하위 모듈을 확인하세요. AnalyticsExample 인수로 streams/sink를 각각 실행합니다.
+Run Configuration에서 환경변수를 주입하되 공유 설정에 비밀값을 저장하지 마세요.
+[준비·실행·화면·종료 순서](../performance-ha/customer-analytics.md).

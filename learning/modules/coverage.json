@@ -626,7 +626,9 @@
     "module": "database",
     "title": "PostgreSQL·MyBatis·스키마",
     "package": null,
-    "sources": [],
+    "sources": [
+      "src/main/resources/db/migration/V45__analytics_outbox.sql"
+    ],
     "roles": [
       "src/main/java/com/titanexchange/trading/TradingMapper.java",
       "src/main/java/com/titanexchange/trading/TradingRows.java",
@@ -745,6 +747,62 @@
       "src/main/java/com/titanexchange/common/PageSlice.java",
       "src/main/java/com/titanexchange/common/CryptoSupport.java",
       "src/main/java/com/titanexchange/common/Checks.java"
+    ]
+  },
+  {
+    "module": "analytics",
+    "title": "Titan 고객 분석 연결",
+    "package": "analytics",
+    "sources": [
+      "src/main/java/com/titanexchange/analytics/AnalyticsConfiguration.java",
+      "src/main/java/com/titanexchange/analytics/AnalyticsController.java",
+      "src/main/java/com/titanexchange/analytics/AnalyticsOutboxMapper.java",
+      "src/main/java/com/titanexchange/analytics/AnalyticsPageAdvice.java",
+      "src/main/java/com/titanexchange/analytics/AnalyticsRelay.java"
+    ],
+    "roles": [
+      "src/main/java/com/titanexchange/analytics/AnalyticsConfiguration.java",
+      "src/main/java/com/titanexchange/analytics/AnalyticsController.java",
+      "src/main/java/com/titanexchange/analytics/AnalyticsOutboxMapper.java",
+      "src/main/java/com/titanexchange/analytics/AnalyticsPageAdvice.java",
+      "src/main/java/com/titanexchange/analytics/AnalyticsRelay.java"
+    ]
+  },
+  {
+    "module": "analytics-libraries",
+    "title": "독립 분석 Gradle 라이브러리",
+    "package": null,
+    "sources": [
+      "modules/analytics-clickhouse/src/main/java/com/titan/analytics/clickhouse/ClickHouseAnalytics.java",
+      "modules/analytics-clickhouse/src/main/java/com/titan/analytics/clickhouse/ClickHouseSink.java",
+      "modules/analytics-example/src/main/java/com/titan/analytics/example/AnalyticsExample.java",
+      "modules/event-core/src/main/java/com/titan/analytics/core/AnalyticsEvent.java",
+      "modules/event-core/src/main/java/com/titan/analytics/core/EventPublisher.java",
+      "modules/event-core/src/main/java/com/titan/analytics/core/MetricSnapshot.java",
+      "modules/event-ingestion/src/main/java/com/titan/analytics/ingestion/EventIngestion.java",
+      "modules/event-kafka/src/main/java/com/titan/analytics/kafka/EventTrace.java",
+      "modules/event-kafka/src/main/java/com/titan/analytics/kafka/JsonSerde.java",
+      "modules/event-kafka/src/main/java/com/titan/analytics/kafka/KafkaEventPublisher.java",
+      "modules/event-streams/src/main/java/com/titan/analytics/streams/AnalyticsTopology.java",
+      "modules/event-streams/src/main/java/com/titan/analytics/streams/EventGate.java",
+      "modules/event-streams/src/main/java/com/titan/analytics/streams/MetricTotal.java",
+      "modules/titan-analytics/src/main/java/com/titan/analytics/titan/TitanEvents.java"
+    ],
+    "roles": [
+      "modules/analytics-clickhouse/src/main/java/com/titan/analytics/clickhouse/ClickHouseAnalytics.java",
+      "modules/analytics-clickhouse/src/main/java/com/titan/analytics/clickhouse/ClickHouseSink.java",
+      "modules/analytics-example/src/main/java/com/titan/analytics/example/AnalyticsExample.java",
+      "modules/event-core/src/main/java/com/titan/analytics/core/AnalyticsEvent.java",
+      "modules/event-core/src/main/java/com/titan/analytics/core/EventPublisher.java",
+      "modules/event-core/src/main/java/com/titan/analytics/core/MetricSnapshot.java",
+      "modules/event-ingestion/src/main/java/com/titan/analytics/ingestion/EventIngestion.java",
+      "modules/event-kafka/src/main/java/com/titan/analytics/kafka/EventTrace.java",
+      "modules/event-kafka/src/main/java/com/titan/analytics/kafka/JsonSerde.java",
+      "modules/event-kafka/src/main/java/com/titan/analytics/kafka/KafkaEventPublisher.java",
+      "modules/event-streams/src/main/java/com/titan/analytics/streams/AnalyticsTopology.java",
+      "modules/event-streams/src/main/java/com/titan/analytics/streams/EventGate.java",
+      "modules/event-streams/src/main/java/com/titan/analytics/streams/MetricTotal.java",
+      "modules/titan-analytics/src/main/java/com/titan/analytics/titan/TitanEvents.java"
     ]
   }
 ]

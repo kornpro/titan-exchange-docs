@@ -120,3 +120,6 @@
 ## 기술 공통 도구
 
 JSON·Redis·Kafka·RestClient 등을 실제 업무에 연결한 [12개 공통화 안내](common-modules.md)와 [클래스별 교육자료](../../learning/modules/common.md)를 읽으세요. 업무의 금액·순서·권한·재시도 판단은 기존 모듈에 남습니다.
+
+
+[고객 분석: 독립 모듈·설치·실행·장애 처리](customer-analytics.md)

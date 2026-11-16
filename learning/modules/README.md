@@ -3,7 +3,7 @@
 “Kafka 공통 클래스는 어디 있나요?”라는 질문에 답하듯 모든 모듈을 같은 깊이로 설명합니다.
 기존 업무 문서는 있었지만 패키지별 역할·공통부·실패 처리의 설명 수준이 일정하지 않았습니다. 이 안내서가 그 사이를 연결합니다.
 
-여기서 모듈은 Gradle 하위 프로젝트를 뜻하지 않습니다. 현재 한 Spring Boot 앱 안의 **Java 패키지별 역할**과 DB·인프라·실습 영역을 말합니다.
+기존 업무 모듈은 한 Spring Boot 앱 안의 Java 패키지별 역할입니다. 새 고객 분석은 실제 독립 Gradle 하위 프로젝트 7개로 분리되어 별도 JAR로 사용할 수 있습니다.
 제품 Java 패키지는 모두 아래 목록에 포함합니다. 큰 trading 패키지의 큐/HA는 별도 안내로 나눴습니다.
 `TitanExchangeApplication`은 앱을 시작하는 루트 진입점이며 자체 금융 업무를 갖지 않습니다.
 
@@ -77,3 +77,9 @@ IntelliJ에서는 각 패키지의 `package-info.java`에서 짧은 설명과 �
 - [OTP와 출금 허용 주소](withdrawalsecurity.md): 주소 등록·대기·출금 검사·보안 알림.
 
 기술 공통1~12번의 실제 사용처와 업무 경계는 [공통 모듈 안내](common.md)를 읽으세요.
+
+
+| 추가 모듈 | 설명 |
+|---|---|
+| analytics | [Titan 분석 연결](analytics.md) |
+| analytics-libraries | [독립 Gradle 분석 모듈](analytics-libraries.md) |

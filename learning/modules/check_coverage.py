@@ -40,6 +40,13 @@ for item in items:
         info = java / package / 'package-info.java'
         if not info.exists() or ('learning/modules/' + package + '.md') not in info.read_text(encoding='utf-8'):
             errors.append(f'{package}: 코드 패키지 설명/문서 링크 없음')
+# 독립 Gradle 라이브러리도 새 클래스가 설명 목록에서 빠지지 않게 확인합니다.
+library_item = next((item for item in items if item['module'] == 'analytics-libraries'), None)
+if library_item:
+    actual = {p.relative_to(source).as_posix() for p in (source / 'modules').rglob('*.java')
+              if '/src/main/java/' in p.as_posix() and p.name != 'package-info.java'}
+    if actual != set(library_item['sources']):
+        errors.append('analytics-libraries: Java 소스 범위가 안내서와 다릅니다.')
 root_files = {p.name for p in java.glob('*.java')}
 if root_files != {'TitanExchangeApplication.java'}:
     errors.append(f'루트 진입점 설명 확인 필요: {sorted(root_files)}')

@@ -1,6 +1,46 @@
 # 현재 어디까지 했나요?
 
-최종 갱신: 2026-11-11
+최종 갱신: 2026-11-16
+
+## 고객 데이터 분석 기본 파이프라인 완료 (2026-11-16)
+
+### 구현
+- 독립 Gradle 모듈 7개: event-core, event-ingestion, event-kafka, event-streams, analytics-clickhouse, titan-analytics, analytics-example.
+- 공통 JAR는 Java 21 대상으로 컴파일하며 저장소 빌드는 기존 JDK 25입니다. 수집만 의존하면 Kafka/Streams/ClickHouse가 따라오지 않습니다.
+- 고객 행동 수집(인증·CSRF·4KB·허용 화면·서버 식별), 확정 업무 Outbox, 고객별/전체 1분 집계, ClickHouse 스냅샷 저장, 관리자 조회.
+- 주문 결과·시장 체결·고객 거래·수수료·입금 반영·출금 확인·입출금 평균 소요 시간.
+- V45 수집 스위치는 기본 꺼짐입니다. ANALYTICS_ENABLED와 DB 수집 설정을 별도로 켜야 합니다.
+- 기존 주문 결과 Kafka 토픽과 매칭 순서는 유지합니다. Root 앱 패키지에 Kafka Streams/RocksDB가 포함되지 않는 것을 확인했습니다.
+- MDC UUID/부모/실행 순번을 유지하며 분석 작업자 로그도 Filebeat→Logstash→Elasticsearch로 연결합니다.
+
+### 실제 검증
+- 전체 앱 단위/로컬 HTTP 테스트 129개 PASS, 독립 모듈 테스트 6개 PASS.
+- 전용 PostgreSQL DB 테스트 42개 중 40개 PASS, 2개 SKIP. 생략한 두 건은 Bitcoin regtest 외부 연결 조건부 테스트입니다.
+- 분석 Outbox 트랜잭션 rollback, 실패한 발송의 대기 보존, 주문 재요청 중복 방지, 수수료 단위, 입출금 완료/소요 시간 검증 PASS.
+- 실제 단일 Kafka 브로커(4.1.1), 잠금파일의 Kafka Streams Java 라이브러리, ClickHouse 25.8 LTS를 전용 컨테이너로 연결해 PASS.
+- 구매 사건 중복 발송은 1건으로 집계, 실제 Titan 확정 체결/수수료 전달 PASS.
+- Sink offset을 처음으로 되돌린 뒤 물리 저장 행이 실제 두 배 이상 늘었음을 확인하고 FINAL 집계 결과는 같음을 확인 PASS.
+- Streams 프로세스 재시작 후 집계 이어가기 PASS.
+- ClickHouse 중단 시 Sink 실패/미확정 배치 보존, 저장소 및 Sink 재시작 후 누락 없이 반영 PASS.
+- 독립 Gradle 프로젝트(dev/analytics/reuse-example)가 Maven 로컬 JAR만으로 실행 PASS.
+- 관리자 템플릿 실제 렌더링, 저장소 실패 시 503 표시, 입력 크기/사건 종류 검사 PASS.
+- 실제 분석 JSON 로그 2건이 Filebeat/Logstash를 거쳐 Elasticsearch에 동일 UUID, 순번 1·2, titan-logstash 태그로 색인됨 PASS.
+- bootJar는 실행 중인 기존 앱 파일을 덮어쓰지 않고 별도 경로에 패키징 PASS.
+- 문서 모듈 범위/교육 텍스트 동기화 검사 PASS.
+
+### 검증 중 수정한 문제
+- 템플릿에서 Environment bean을 직접 찾던 방식은 독립 화면 테스트에서 실패해 명시적인 모델 속성으로 변경했습니다.
+- 평균 계산 SQL에서 ClickHouse의 별칭 치환이 충돌해 집계용 서브쿼리와 출력 열을 분리했습니다.
+- 최초 장애 실습의 임의 호스트 포트를 고정 포트 예약 방식으로 수정한 뒤 재실행했습니다. 앞선 실패를 복구 성공으로 취급하지 않고 최종 통합 실행에서 다시 확인했습니다.
+- 다중 모듈 테스트 이름 필터는 루트 :test로 범위를 지정하도록 안내했습니다.
+
+### 범위와 실행 상태
+이번 검증은 로컬 단일 호스트입니다. 운영 부하 한계·독립 서버 장애·운영 자산·실제 고객 데이터는 검증하지 않았습니다.
+기존 실행 거래 앱을 새 기능으로 재시작하지 않았습니다. 기본 비활성으로 제공하며 안내에 따라 활성화합니다.
+관리자 화면은 전체 지표를 표시하고 고객별 집계는 저장합니다. 고객 세그먼트/퍼널/AI 분석 화면은 별도 확장입니다.
+Schema Registry·Debezium·Iceberg·Flink는 이번 기본 파이프라인에 포함하지 않습니다.
+[업무·설치·실행·재사용 안내](customer-analytics.md), 교육 텍스트: learning/customer-analytics.txt.
+
 
 **기술 공통1~12번 구현·기존 사용처 적용을 완료했습니다.** [공통 모듈 안내](common-modules.md). 검증 결과와 최초 고가용성 테스트 실패/재검증 내역은 아래 기록에 구분했습니다.
 

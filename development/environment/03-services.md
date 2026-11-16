@@ -557,3 +557,11 @@ IntelliJ 실행 구성에는 RAMP_API_ENABLED, RAMP_WORKER_ENABLED, RAMP_PROVIDE
 ## 공통화 적용 중 확인한 개발 인증서 만료
 
 2026-11-11 재시작 시 개발 HTTPS 인증서 만료가 확인되어 기존 인증서/키 저장소를 Git 제외 폴더에 백업하고 인증서를 갱신했습니다. 기존 로컬 개인키로 새30일 인증서를 만들고 Java 서버/신뢰 저장소를 다시 생성한 뒤 Keycloak을 재시작합니다. 거래 DB와 OTP 암호화 키는 그대로 둡니다. 재현 명령은 소스 `dev/README.md`의 인증서 갱신 절차를 따르세요. 브라우저는 새 인증서를 별도로 확인할 수 있습니다.
+
+
+## 선택 기능: 고객 분석
+ClickHouse 25.8 LTS는 dev/analytics/compose.yml의 Docker 컨테이너로 실행합니다. 포트는 localhost:18123입니다.
+Kafka Streams는 별도 서버 설치가 아니라 Java 의존성입니다. JDK 25로 빌드하고 분석 JAR는 Java 21 대상으로 컴파일합니다.
+IntelliJ에서 Gradle 새로고침 후 7개 하위 모듈을 확인하세요. AnalyticsExample 인수로 streams/sink를 각각 실행합니다.
+Run Configuration에서 환경변수를 주입하되 공유 설정에 비밀값을 저장하지 마세요.
+[준비·실행·화면·종료 순서](../performance-ha/customer-analytics.md).

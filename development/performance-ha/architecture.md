@@ -462,3 +462,14 @@ OTP 실제 앱 연결: 로컬 Keycloak 고객 클라이언트는 AUTH_TIME 세�
 ## 기술 공통1~12번 적용
 
 기존 업무 모듈 → common의 작은 도구 → 라이브러리 순서로 호출합니다. logging은 기존 공통을 재사용합니다. JSON·Redis·Kafka·RestClient·작업자·재시도·결과·오류·페이지·암호·검증을 분리하되 금융 순서와 재시도 여부는 업무에 남깁니다. [적용표와 쉬운 설명](common-modules.md). 별도 Gradle 배포 모듈이나 새 인프라를 도입한 작업은 아닙니다.
+
+
+## 고객 분석 모듈 (2026-11-16)
+독립 Gradle 모듈 7개: 수집·Kafka·Streams·ClickHouse·Titan 규칙·실행 예제를 분리합니다.
+고객 행동 API/확정 업무 Outbox → 분석 전용 Kafka → 별도 Streams → metrics → 별도 Sink → ClickHouse → 관리자 조회입니다.
+기존 주문 결과 토픽과 매칭 순서는 변경하지 않습니다. DB 트리거의 Outbox 기록 비용은 추가되며 성능 개선으로 주장하지 않습니다.
+금융 기준은 PostgreSQL, 분석 결과는 ClickHouse입니다. 외부 장애가 매칭에서 네트워크를 기다리게 하지는 않지만 DB 공간은 공유합니다.
+고객 키별 3파티션, 25시간 중복 상태, 24시간 지연 허용, 1분 집계입니다. 기존 파티션 변경/재계산은 새 pipeline으로 이동합니다.
+Kafka 7일·ClickHouse 90일을 기본으로 하며 보관량·상태 크기·소비 지연을 측정해 조정해야 합니다.
+초당 1,000건 입력 제한은 보장 처리량이 아닙니다. 다중 호스트 HA·부하 한계·장기 원본 저장·AI 모델은 별도 범위입니다.
+[자세한 업무·실행 안내](customer-analytics.md), [실제 검증 상태](progress.md).

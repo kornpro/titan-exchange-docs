@@ -51,3 +51,6 @@ DB 장애와 커밋 응답 유실은 다릅니다. 성공 응답을 못 받았�
 ## Ramp 연결
 
 V42는 ramp_profiles·ramps·ramp_attempts·ramp_checks·ramp_audit를 추가합니다. 예약금 합산에는 고객과 공급자 예약을 모두 반영합니다. [업무와 코드 설명](ramp.md).
+
+
+분석 Outbox: src/main/resources/db/migration/V45__analytics_outbox.sql에서 수집 스위치(기본 꺼짐)와 확정 업무 트리거를 추가합니다. 네트워크 호출은 없습니다. 수집 ON/OFF와 저장 공간 영향은 [고객 분석](analytics.md)을 참고하세요.

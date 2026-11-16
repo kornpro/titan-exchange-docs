@@ -79,3 +79,6 @@ dev/start.sh → 로컬 개발 서비스/앱
 모의 심사 전용 DB 검증 진입점: `dev/compliance/README.md`. 기존 개발 DB와 분리하여 실행하고 생성한 컨테이너만 정리합니다.
 
 출금 주소 검증/로컬 키 준비: `dev/withdrawal-security/README.md`. 키 생성은 기존 파일을 덮어쓰지 않으며 전용 DB 검증은 개발 데이터를 건드리지 않습니다.
+
+
+분석 작업자는 dev/runtime/analytics-logs/*.json에 기록합니다. Filebeat의 titan-analytics-workers 입력이 MDC를 최상위 UUID·순번 필드로 옮기며 기존 Logstash를 거쳐 같은 Elasticsearch 인덱스로 전달합니다. 로컬 CLI trace 로그로 순번 1,2와 titan-logstash 태그를 확인했습니다. [실행 안내](../../development/performance-ha/customer-analytics.md).

@@ -1605,3 +1605,10 @@ common 패키지의12개 클래스를 만들고 기존 업무 사용처까지 �
 - 운영 자산 연결·운영 부하 측정·서로 다른 호스트 장애 검증을 추가 수행한 작업은 아닙니다.
 
 재현: 소스의 ./gradlew test, PARTNER_TEST_FILTER='*' python3 dev/partner/verify.py, PARTNER_TEST_FILTER='*EngineFailoverDatabaseTest' python3 dev/partner/verify.py, python3 dev/redis/verify.py, python3 dev/kafka/verify.py. JDK25와 Docker가 필요합니다. 검증은 임시 컨테이너를 만들고 자신이 만든 것만 정리합니다. JSON/API/저널 형식과 금융 순서를 유지하며 DB 스키마 변경은 없습니다.
+
+고객 분석 모듈 (2026-11-16)
+거래 앱은 돈을 기록하고 분석 앱은 복사받은 사건을 계산합니다.
+한 체결의 시장 지표와 매수/매도 고객 지표를 모두 더하면 거래대금을 세 번 세므로 구분합니다.
+100원 누적 스냅샷을 두 번 받았다고 200원으로 더하지 않습니다. 최신 버전의 전체 결과를 읽습니다.
+처음 읽을 자료: learning/customer-analytics.txt
+실행 안내: development/performance-ha/customer-analytics.md
