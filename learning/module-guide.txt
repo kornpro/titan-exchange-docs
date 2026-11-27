@@ -1897,6 +1897,8 @@ dev/scale/README.md (https://github.com/kornpro/titan-exchange/blob/codex/low-la
 
 소스 `dev/env.sh`는 `dev/environment.py`를 호출합니다. 구성 선택 → 필수 도구 확인 → 기존 컨테이너 준비 → 선택한 작업자와 앱 실행 순서입니다. 업무 계산을 변경하지 않으며 실행과 설정만 담당합니다. 변경 위치는 `dev/ENVIRONMENT.md`를 참고하세요.
 
+통합 실행기는 JDK 자동 선택, 인증서 복구, 파일 잠금으로 중복 실행 차단, 소켓을 통한 본인 프로세스 종료를 담당합니다. verify는 실제 서비스 연결을 확인하며 분석 예제 한 건을 남깁니다. 소켓과 비밀·결과는 Git 제외 runtime에만 둡니다.
+
 
 ========================================================================
 rustlab.md

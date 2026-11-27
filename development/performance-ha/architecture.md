@@ -478,3 +478,5 @@ Kafka 7일·ClickHouse 90일을 기본으로 하며 보관량·상태 크기·�
 ## 통합 개발 환경 실행기 (2026-11-27)
 
 개발 실행 경로: dev/env.sh → environment.py → 기존 Compose/준비 스크립트. 컨테이너: PostgreSQL·Keycloak·Redis·Kafka·Filebeat·Logstash·Elasticsearch·Kibana·ClickHouse. 호스트: 거래 Java 앱·알림 수신기·Streams·Sink. 분석 스위치는 마이그레이션 후 앱 최종 실행 전에 선택 구성에 맞춰 적용합니다. 비밀은 Git 제외 runtime에 보존합니다.
+
+통합 환경 보완: JDK 25 자동 선택, 인증서/신뢰 저장소 자동 복구와 Keycloak 인증서 지문 label, 중복 실행 파일 잠금, 저장소 전용 소켓을 통한 앱·작업자 우선 종료, 실제 연결 verify를 추가했습니다. PC 전역 Java와 OS 신뢰는 변경하지 않습니다.

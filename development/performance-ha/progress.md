@@ -2,7 +2,30 @@
 
 최종 갱신: 2026-11-27
 
-## 통합 개발 환경 실행기 (2026-11-27)
+## 통합 환경 전체 실행·종료·재시작 검증 완료 (2026-11-27 후속)
+
+### 구현
+- 기본 Java 17을 변경하지 않고 설치된 JDK 25를 자동 선택합니다. JAVA_HOME, PATH, macOS 등록 JDK, Gradle JDK를 확인합니다.
+- 만료/손상된 로컬 인증서는 개인키를 보존해 갱신하고 truststore를 맞춥니다. 인증서 지문 label로 Keycloak에도 적용합니다. OS·브라우저 신뢰는 변경하지 않습니다.
+- 중복 실행은 파일 잠금으로 차단합니다. stop은 이 저장소의 제한된 소켓으로 앱·작업자를 먼저 종료하고 선택 컨테이너를 중지합니다.
+- status는 컨테이너·앱·분석 작업자와 HTTPS 준비 상태를 보여줍니다. verify는 실제 연결과 분석 저장·로그 검색을 검사합니다.
+- 분석·Kafka·Redis 연결은 로컬 개발 주소를 사용합니다. Docker 무응답 등 외부 명령에는 제한 시간을 둡니다.
+
+### 이번 실제 검증
+- 사용자 승인으로 Docker 메모리 16GB 설정·재시작, 엔진 가용 메모리 16,752,394,240 bytes 확인. 이전 실행 컨테이너 목록을 보존하고 복원했습니다.
+- 첫 재시작에서 Docker 백엔드의 VM 연결 오류가 발생해 백엔드를 정상 종료·재시작하여 복구했습니다. 데이터 초기화/볼륨 삭제는 하지 않았습니다.
+- full 명령으로 PostgreSQL·Keycloak·Redis·Kafka·Filebeat·Logstash·Elasticsearch·Kibana·ClickHouse 및 앱·Streams·Sink 실제 기동 PASS.
+- verify 전체 6개 항목 PASS: HTTPS readiness, 인증 discovery, Redis PONG, Kafka 토픽, 중복 분석 사건의 ClickHouse 실제 한 건 집계, 새 요청의 Logstash 경유 검색/Kibana HTTP.
+- 기존 dev/smoke.py PASS: 실제 Keycloak 토큰·관리자 로그인, 주문/체결/잔고/원장, 대사, 알림 재처리/중복 방지, 시장 중지·재개·감사, 정기 점검.
+- 통합 stop → up → verify 재실행 PASS. 주문 46건·체결 16건과 개발 비밀번호·분석 키·개인키 지문이 재시작 전후 동일했습니다.
+- 프로젝트 종료 후 다른 프로젝트의 컨테이너 3개는 계속 실행됐습니다.
+- 설정·JDK 선택·비밀 보존·실제 인증서 복구/신뢰 일치 등 8개 자동 검사 PASS. 인증서 검사는 임시 폴더에서 손상 인증서로 checkend 실패 경로를 재현했습니다.
+- 최종 status: 앱/Streams/Sink running, 앱 readiness UP. 검증 결과 JSON은 Git 제외 dev/runtime에 남깁니다.
+
+### 범위
+현재 Mac의 일반 로컬 개발 구성을 검증했습니다. 새 PC의 OS 도구 자동 설치, OS·브라우저 신뢰 자동 등록, Bitcoin/Rust/HA 별도 시나리오, 운영 자산 연동은 이 통합 실행기의 완료 범위가 아닙니다. 아래 초기 기록의 8GB 차단·전체 미검증 상태는 이번 후속으로 해소했습니다.
+
+## 통합 개발 환경 실행기 (2026-11-27 초기 기록)
 
 - 구현: 소스 dev/env.sh 단일 명령, doctor/up/infra/status/logs/stop, base/full과 --with 기능 선택, --dry-run.
 - full: 기존 Compose를 재사용하여 DB·인증·Redis·Kafka·Filebeat·Logstash·Elasticsearch·Kibana·ClickHouse를 준비하고 Java 앱·Streams·Sink를 함께 실행합니다.

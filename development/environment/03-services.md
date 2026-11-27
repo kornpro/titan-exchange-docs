@@ -1,11 +1,16 @@
-# 통합 실행기 (2026-11-27 추가)
+# 개발 서비스 통합 실행
+
+`./dev/env.sh verify --profile full`은 HTTPS·인증·Redis·Kafka·실제 ClickHouse 저장·Logstash 경유 검색·Kibana 응답을 확인합니다. 분석 예제 한 건이 추가되고 JSON 결과가 runtime에 남습니다.
+만료된 개발 인증서는 기존 개인키를 보존해 자동 갱신하고 앱 신뢰 저장소와 인증 서버도 맞춥니다. 브라우저·OS 신뢰는 자동 변경하지 않습니다.
+
+## 통합 실행기 (2026-11-27 추가)
 
 소스 저장소의 `dev/ENVIRONMENT.md`에 한 명령 실행 안내가 있습니다.
 `./dev/env.sh doctor`로 필수 도구를 확인하고 `./dev/env.sh up --profile full`로 일반 개발 구성을 시작합니다.
 기본 구성은 `up`, 추가 선택은 `--with redis,kafka,logs,analytics`입니다.
-`infra`는 컨테이너만, `status`는 컨테이너 상태, `logs`는 최근 로그를 보여줍니다.
-종료는 실행 터미널의 Ctrl+C 후 `./dev/env.sh stop --profile full`입니다. 데이터 볼륨은 보존합니다.
-Docker Desktop·JDK 25·Python·OpenSSL·curl은 최초 1회 준비합니다. full은 Docker 메모리 최소 12GB가 필요합니다.
+`infra`는 컨테이너만, `status`는 컨테이너·앱·작업자·HTTPS 준비 상태, `logs`는 최근 로그를 보여줍니다.
+종료는 `./dev/env.sh stop --profile full` 한 명령입니다. 이 저장소의 앱·작업자부터 정상 종료합니다. 데이터 볼륨은 보존합니다.
+Docker Desktop·JDK 25·Python·OpenSSL·curl은 최초 1회 준비합니다. 설치된 JDK 25는 자동 선택하며 전역 Java 설정을 바꾸지 않습니다. full은 Docker 메모리 최소 12GB가 필요합니다.
 앱과 분석 작업자는 호스트 Java에서 실행합니다. Bitcoin regtest·Rust·HA 실습은 별도 시나리오입니다.
 
 # 3. 기본 거래 환경 → Kibana → Bitcoin 순서로 켜기
