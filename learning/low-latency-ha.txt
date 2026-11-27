@@ -1612,3 +1612,13 @@ common 패키지의12개 클래스를 만들고 기존 업무 사용처까지 �
 100원 누적 스냅샷을 두 번 받았다고 200원으로 더하지 않습니다. 최신 버전의 전체 결과를 읽습니다.
 처음 읽을 자료: learning/customer-analytics.txt
 실행 안내: development/performance-ha/customer-analytics.md
+
+
+[한 명령으로 개발 환경 켜기: 2026-11-27]
+Docker는 서비스별 상자입니다. Kafka나 DB를 PC에 따로 설치할 필요 없이 정해진 상자를 켭니다.
+env.sh는 상자와 거래 프로그램을 순서대로 켜는 안내자입니다. up --profile full은 일반 개발 구성 전체를 켭니다.
+분석을 선택하면 사건을 계산하는 streams와 계산 결과를 저장하는 sink도 같이 켭니다.
+처음 내려받은 이미지와 저장 데이터는 재실행 때 다시 사용합니다. 비밀번호도 바꾸지 않습니다.
+Ctrl+C는 이번에 켠 앱과 작업자를 끝냅니다. stop은 상자만 멈추고 데이터는 지우지 않습니다.
+Docker와 JDK 자체는 처음 한 번 준비해야 합니다. Bitcoin/HA 실습과 운영 자산은 별도입니다.
+상세 실행 안내: 소스 dev/ENVIRONMENT.md, 문서 development/environment/03-services.md.

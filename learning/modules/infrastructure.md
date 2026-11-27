@@ -82,3 +82,8 @@ dev/start.sh → 로컬 개발 서비스/앱
 
 
 분석 작업자는 dev/runtime/analytics-logs/*.json에 기록합니다. Filebeat의 titan-analytics-workers 입력이 MDC를 최상위 UUID·순번 필드로 옮기며 기존 Logstash를 거쳐 같은 Elasticsearch 인덱스로 전달합니다. 로컬 CLI trace 로그로 순번 1,2와 titan-logstash 태그를 확인했습니다. [실행 안내](../../development/performance-ha/customer-analytics.md).
+
+
+## 일반 개발 환경의 통합 진입점
+
+소스 `dev/env.sh`는 `dev/environment.py`를 호출합니다. 구성 선택 → 필수 도구 확인 → 기존 컨테이너 준비 → 선택한 작업자와 앱 실행 순서입니다. 업무 계산을 변경하지 않으며 실행과 설정만 담당합니다. 변경 위치는 `dev/ENVIRONMENT.md`를 참고하세요.

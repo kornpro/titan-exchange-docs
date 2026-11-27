@@ -1,3 +1,13 @@
+# 통합 실행기 (2026-11-27 추가)
+
+소스 저장소의 `dev/ENVIRONMENT.md`에 한 명령 실행 안내가 있습니다.
+`./dev/env.sh doctor`로 필수 도구를 확인하고 `./dev/env.sh up --profile full`로 일반 개발 구성을 시작합니다.
+기본 구성은 `up`, 추가 선택은 `--with redis,kafka,logs,analytics`입니다.
+`infra`는 컨테이너만, `status`는 컨테이너 상태, `logs`는 최근 로그를 보여줍니다.
+종료는 실행 터미널의 Ctrl+C 후 `./dev/env.sh stop --profile full`입니다. 데이터 볼륨은 보존합니다.
+Docker Desktop·JDK 25·Python·OpenSSL·curl은 최초 1회 준비합니다. full은 Docker 메모리 최소 12GB가 필요합니다.
+앱과 분석 작업자는 호스트 Java에서 실행합니다. Bitcoin regtest·Rust·HA 실습은 별도 시나리오입니다.
+
 # 3. 기본 거래 환경 → Kibana → Bitcoin 순서로 켜기
 
 [전체 목차](README.md) · [문제 해결](04-troubleshooting.md)

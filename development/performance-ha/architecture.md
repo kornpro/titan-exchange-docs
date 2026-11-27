@@ -473,3 +473,8 @@ OTP 실제 앱 연결: 로컬 Keycloak 고객 클라이언트는 AUTH_TIME 세�
 Kafka 7일·ClickHouse 90일을 기본으로 하며 보관량·상태 크기·소비 지연을 측정해 조정해야 합니다.
 초당 1,000건 입력 제한은 보장 처리량이 아닙니다. 다중 호스트 HA·부하 한계·장기 원본 저장·AI 모델은 별도 범위입니다.
 [자세한 업무·실행 안내](customer-analytics.md), [실제 검증 상태](progress.md).
+
+
+## 통합 개발 환경 실행기 (2026-11-27)
+
+개발 실행 경로: dev/env.sh → environment.py → 기존 Compose/준비 스크립트. 컨테이너: PostgreSQL·Keycloak·Redis·Kafka·Filebeat·Logstash·Elasticsearch·Kibana·ClickHouse. 호스트: 거래 Java 앱·알림 수신기·Streams·Sink. 분석 스위치는 마이그레이션 후 앱 최종 실행 전에 선택 구성에 맞춰 적용합니다. 비밀은 Git 제외 runtime에 보존합니다.

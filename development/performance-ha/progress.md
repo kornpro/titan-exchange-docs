@@ -1,6 +1,18 @@
 # 현재 어디까지 했나요?
 
-최종 갱신: 2026-11-16
+최종 갱신: 2026-11-27
+
+## 통합 개발 환경 실행기 (2026-11-27)
+
+- 구현: 소스 dev/env.sh 단일 명령, doctor/up/infra/status/logs/stop, base/full과 --with 기능 선택, --dry-run.
+- full: 기존 Compose를 재사용하여 DB·인증·Redis·Kafka·Filebeat·Logstash·Elasticsearch·Kibana·ClickHouse를 준비하고 Java 앱·Streams·Sink를 함께 실행합니다.
+- 기존 비밀과 볼륨 보존, 기존 앱 포트 충돌 차단, 생성한 자식만 종료, 분석 수집 스위치 자동 연결을 포함합니다.
+- 실제 검증: 설정 보존·기능 의존성·읽기 명령·외부 설정 채택·dry-run 5개 검사 PASS, 셸 문법 PASS, 환경 교육 텍스트 일치 PASS.
+- 실제 기본 구성 기동 PASS: Docker PostgreSQL/Keycloak 준비, bootJar 성공, 기존 주문·잔고·원장 보존, HTTPS readiness 응답 UP.
+- 현재 Docker 메모리 약 8GB에서 full의 12GB 미만 사전 차단 확인. 전체 구성 동시 기동과 종료·작업자 장애의 실환경 통합 검증은 이번에 하지 않았습니다.
+- 기존 Java 환경은 17을 가리켜 이번 실행에는 설치된 JDK 25의 JAVA_HOME을 명시했습니다. 필수 도구 설치와 JDK 선택은 최초 준비 항목입니다.
+- 범위 제외: 호스트 도구 자동 설치, 인증서 자동 갱신, Bitcoin/Rust/HA 시나리오 일괄 실행, 운영 배포. 일반 개발 환경 자동화와 구분합니다.
+- 사용법: 소스 dev/ENVIRONMENT.md 및 문서 development/environment/03-services.md.
 
 ## 고객 데이터 분석 기본 파이프라인 완료 (2026-11-16)
 
