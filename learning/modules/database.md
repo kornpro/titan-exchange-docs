@@ -54,3 +54,6 @@ V42는 ramp_profiles·ramps·ramp_attempts·ramp_checks·ramp_audit를 추가합
 
 
 분석 Outbox: src/main/resources/db/migration/V45__analytics_outbox.sql에서 수집 스위치(기본 꺼짐)와 확정 업무 트리거를 추가합니다. 네트워크 호출은 없습니다. 수집 ON/OFF와 저장 공간 영향은 [고객 분석](analytics.md)을 참고하세요.
+
+
+V47 대용량 이력: 원본 체결과 전달 대기표를 함께 저장하고 고객별 조회 사본에 전달합니다. 실제 읽기 복제본과 사본 조회 선택, 완료 대기표 제거, 부모 통계와 보관/복원은 [history 모듈](history.md)을 함께 읽으세요.

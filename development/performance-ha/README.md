@@ -125,3 +125,5 @@ JSON·Redis·Kafka·RestClient 등을 실제 업무에 연결한 [12개 공통�
 
 
 [고객 분석: 독립 모듈·설치·실행·장애 처리](customer-analytics.md)
+
+- [대용량 데이터 전체 처리](large-data.md): 조회 분산·샤딩·통계·색인·보관·복원.

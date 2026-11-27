@@ -599,3 +599,8 @@ Run Configuration에서 환경변수를 주입하되 공유 설정에 비밀값�
 ## V46 이후 DB 실행
 
 일반 통합 실행은 PostgreSQL2GiB/CPU2개 튜닝 프로필을 사용합니다. 앱은 titan_local_app으로 실행하며 관리 계정은 migration/seed에만 씁니다. 비밀은 dev/runtime/postgres-app.json에 보존합니다. 관리자 /admin/capacity에서 참조 점검 상태를 확인하고, 대량 적재 뒤 bash dev/postgres/maintain.sh로 부모 통계와 SQL 관측을 확인합니다. [원리와 전후 측정](../performance-ha/database-no-fk-tuning.md).
+
+
+## 대용량 조회 DB
+
+full 또는 --with data를 선택하면 PostgreSQL 읽기 복제본(55440)과 고객 이력 샤드 두 대(55441/55442)를 자동 준비합니다. 별도 설치 명령은 없습니다. full은 Docker 가용 메모리 14GiB 이상을 요구하며 16GB 이상 설정을 권장합니다. [쉽게 읽는 설명](../../learning/database-large-data.txt)과 [운영 명령](../performance-ha/large-data.md)을 보세요. 종료는 기존 dev/env.sh stop --profile full이며 자료 볼륨은 보존합니다.

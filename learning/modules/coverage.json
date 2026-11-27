@@ -807,5 +807,17 @@
       "modules/event-streams/src/main/java/com/titan/analytics/streams/MetricTotal.java",
       "modules/titan-analytics/src/main/java/com/titan/analytics/titan/TitanEvents.java"
     ]
+  },
+  {
+    "module": "history",
+    "title": "대용량 고객 이력 분산 조회",
+    "package": "history",
+    "sources": [
+      "src/main/java/com/titanexchange/history/HistoryShards.java",
+      "src/main/java/com/titanexchange/history/ReplicaReads.java",
+      "src/main/java/com/titanexchange/history/TradeHistoryProjection.java",
+      "src/main/java/com/titanexchange/history/TradeHistoryReads.java"
+    ],
+    "roles": []
   }
 ]
