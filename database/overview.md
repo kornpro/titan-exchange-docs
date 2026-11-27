@@ -75,7 +75,7 @@ UUID만으로는 날짜 파티션을 좁힐 수 없다. 거래 검색은 기간�
 
 명령의 결과·중복 방지 정보는 월별 분할하지 않는다. `(actor_id, request_id)`의 전 기간 유일성을 유지한다. 이 테이블 또한 무한히 작지는 않으므로 보존·분리 정책은 중복 방지 기간 계약과 함께 결정해야 한다.
 
-파티션은 현재 월과 최소 다음 3개월을 미리 준비한다. 이 스크립트는 생성만 하며 자동 삭제하지 않는다. 초기 설치와 복구에서는 필요한 과거 월도 명시적으로 준비한다. 생성 작업의 잠금은 짧은 관리 구간에 실행하고 운영에서는 분리 생성 후 ATTACH 방식도 검토한다.
+파티션은 기준 연도 1월부터 5개 연도 전체(60개월)를 미리 준비한다. 개발 실행의 기본 기준은 현재 UTC 연도이며 PARTITION_START_YEAR로 명시할 수 있다. 예를 들어 2026년 기준이면 2026-01-01 이상 2031-01-01 미만이다. 이는 5년치 저장 공간 준비이며 5년 경과 자료의 자동 삭제 정책이 아니다. 재실행은 누락분만 추가하고 기존 월은 유지한다. 이 스크립트는 생성만 하며 자동 삭제하지 않는다. 초기 설치와 복구에서는 필요한 과거 월도 명시적으로 준비한다. 생성 작업의 잠금은 짧은 관리 구간에 실행하고 운영에서는 분리 생성 후 ATTACH 방식도 검토한다.
 
 외래 키가 연결된 파티션은 독립적으로 DROP/DETACH할 수 있다고 가정하지 않는다. account_trades, ledger_entries, ledger_transactions, trades 및 outbox가 참조하는 events의 관계를 고려한 별도 보관 절차가 필요하다. 데이터와 참조 무결성을 검증하기 전에는 삭제하지 않는다.
 
@@ -147,7 +147,7 @@ lease 만료는 외부 호출 실패의 증명이 아니다. 이전 시도는 UN
 
 ```sh
 psql -v ON_ERROR_STOP=1 -f src/main/resources/db/migration/V1__initial_schema.sql
-psql -v ON_ERROR_STOP=1 -v start_month=2026-10-01 -v month_count=4 -f db/operations/create_partitions.sql
+psql -v ON_ERROR_STOP=1 -v start_month=2026-01-01 -v month_count=60 -f db/operations/create_partitions.sql
 psql -v ON_ERROR_STOP=1 -f db/tests/schema_checks.sql
 ```
 

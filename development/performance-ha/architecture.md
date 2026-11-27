@@ -496,3 +496,8 @@ AdminNavigationAdvice → adminFeatures → 공통 layout 및 Kafka 화면 링�
 ## 2026-11-27 터미널과 분리된 개발 환경 실행
 
 env.sh up → 잠금 획득 → 입출력과 세션이 분리된 감독 프로세스 → 앱/분석 작업자입니다. 잠금 FD를 감독 프로세스에 넘겨 시작 명령 종료 후에도 중복 실행을 막습니다. stop은 기존 로컬 제어 소켓으로 요청합니다. 실제 앱과 수신기 준비 후에만 완료 표식을 만듭니다.
+
+
+## 2026-11-27 5년 파티션 준비
+
+앱은 부모 exchange.trades를 사용하고 PostgreSQL이 PARTITION OF 관계로 월별 하위를 조회/저장합니다. dev/start.sh는 PARTITION_START_YEAR(기본 UTC 현재 연도)부터 60개월을 create_partitions.sql로 준비합니다. 기존 파티션과 데이터는 유지하며 관리 DDL 잠금 대기는 5초로 제한합니다.
