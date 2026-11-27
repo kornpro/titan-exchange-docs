@@ -491,3 +491,8 @@ AdminNavigationAdvice → adminFeatures → 공통 layout 및 Kafka 화면 링�
 앱 → foundation-core/json/http/redis/kafka/logging/servlet/workers → 외부 라이브러리 구조입니다. 거래소 클래스의 역방향 참조를 검사하며, 일반 classpath 배포를 기준으로 합니다. DB 스키마와 금융 순서는 유지했습니다. [10가지 정리 기준·사용 예제·트랜잭션 설명](reusable-modules.md).
 
 로그 원본 검증도 앱 ECS와 분석 작업자 MDC 파일을 함께 읽습니다. Kibana의 같은 root_uuid에는 여러 프로세스 로그가 합쳐지므로 앱 파일 하나만과 비교하지 않습니다.
+
+
+## 2026-11-27 터미널과 분리된 개발 환경 실행
+
+env.sh up → 잠금 획득 → 입출력과 세션이 분리된 감독 프로세스 → 앱/분석 작업자입니다. 잠금 FD를 감독 프로세스에 넘겨 시작 명령 종료 후에도 중복 실행을 막습니다. stop은 기존 로컬 제어 소켓으로 요청합니다. 실제 앱과 수신기 준비 후에만 완료 표식을 만듭니다.

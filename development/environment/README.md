@@ -1,6 +1,6 @@
 # 새 컴퓨터에서 Titan 실행하기 — IntelliJ 기준
 
-최종 확인: 2026-10-30. 버전·실행 경로는 현재 소스 설정을 기준으로 합니다. **macOS와 IntelliJ를 기준으로 설치부터 첫 화면까지 설명합니다.** Bitcoin 실행 도구는 현재 Apple Silicon(ARM64) 전용입니다. Windows·Linux·Intel Mac에서 모든 도구가 검증된 것처럼 안내하지 않습니다.
+설치 기준 확인: 2026-10-30. 통합 백그라운드 실행 보완: 2026-11-27. 버전·실행 경로는 현재 소스 설정을 기준으로 합니다. **macOS와 IntelliJ를 기준으로 설치부터 첫 화면까지 설명합니다.** Bitcoin 실행 도구는 현재 Apple Silicon(ARM64) 전용입니다. Windows·Linux·Intel Mac에서 모든 도구가 검증된 것처럼 안내하지 않습니다.
 
 개발 환경은 작은 상점과 비슷합니다. IntelliJ는 작업대, Java는 기계를 돌리는 동력, Gradle은 부품을 모아 조립하는 도구입니다. PostgreSQL은 장부 보관소, Keycloak은 출입증 발급소, Kibana는 기록을 찾는 화면입니다. 한꺼번에 외우지 말고 아래 순서로 하나씩 켭니다.
 
@@ -82,3 +82,7 @@ IntelliJ 실행 구성에는 RAMP_API_ENABLED, RAMP_WORKER_ENABLED, RAMP_PROVIDE
 추가 서버 설치는 없습니다. 소스 루트에서 `python3 dev/withdrawal-security/configure.py`를 실행하면 Git 제외 경로에 로컬 암호화 키와 활성화 설정이 생깁니다. `dev/start.sh`의 다음 실행부터 읽습니다. IntelliJ 직접 실행은 같은 파일의 값을 환경 변수에 설정합니다. 키는 재시작할 때 새로 만들지 않습니다. [쉬운 설정·사용 순서](../performance-ha/withdrawal-address-security.md)를 참고하세요. 기존 실행 앱은 자동 전환되지 않습니다.
 
 기존 인증 서버에서는 `python3 dev/customer_web_setup.py`로 OTP 등록에 필요한 실제 로그인 시각 전달 설정을 갱신하고 다시 로그인합니다. 서버가 잠시 재시작되지만 기존 계정은 유지됩니다. 실행 앱 검사는 `python3 dev/withdrawal-security/live_smoke.py`이며 seller 모의 계정에 OTP가 등록된 상태로 남습니다. [사용 순서와 비밀 파일 보관](../performance-ha/withdrawal-address-security.md)을 확인하세요.
+
+## 일상 실행은 스위치 두 개로
+
+켜기: `./dev/env.sh up --profile full`. 끄기: `./dev/env.sh stop --profile full`. 켠 뒤 터미널을 닫아도 앱이 유지됩니다. 컴퓨터 재부팅 뒤에는 다시 켜야 합니다. 상세 상태·실패 확인은 [매일 사용](04-troubleshooting.md)을 보세요.

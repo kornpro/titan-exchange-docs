@@ -5,26 +5,25 @@
 ## 1. 아침에 켜는 순서
 
 1. Docker Desktop을 실행합니다.
-2. IntelliJ에서 프로젝트를 열고 JDK 25 설정을 확인합니다.
-3. 터미널에서 `./dev/start.sh`로 기본 환경을 켭니다. Bitcoin 기능을 쓰는 날은 노드를 먼저 켜고 3장의 옵션을 같은 터미널에 설정합니다.
-4. 준비 완료 후 고객·관리자 화면을 확인합니다.
-5. 로그 검색이 필요하면 별도 터미널에서 `./dev/observability/start.sh`를 실행합니다.
+2. 소스 폴더에서 `./dev/env.sh up --profile full`을 실행합니다.
+3. 준비 완료 후 입력창이 돌아오면 고객·관리자 화면을 엽니다. 터미널을 닫아도 앱은 유지됩니다.
+4. 상태는 `./dev/env.sh status --profile full`, 연결 검사는 `./dev/env.sh verify --profile full`입니다.
 
-앱이 이미 실행 중이면 다시 시작하지 않습니다. Docker가 켜져 있다고 Java 앱까지 켜진 것은 아닙니다. 반대로 앱 창에서 Ctrl+C를 눌러도 Docker 서버는 계속 실행됩니다.
+앱이 이미 실행 중이면 중복 시작을 거절합니다. Docker 서버와 Java 앱은 서로 다른 프로그램입니다. 시작·빌드 실패는 `dev/runtime/environment.log`, 업무 오류는 `dev/runtime/app.log`를 읽으세요. 시작 확인 중 Ctrl+C는 대기만 끝내며 앱 종료 명령이 아닙니다.
 
 ## 2. 저녁에 끄는 순서 — 데이터 유지
 
-앱 실행 터미널에서 Ctrl+C를 누릅니다. 일반 start.sh 모드라면 앱과 수신기가 같이 종료됩니다. 디버깅 모드는 두 터미널을 각각 종료합니다. 그런 뒤 사용한 서비스만 종료합니다.
-
 ```sh
-./dev/observability/services.sh stop
-python3 dev/bitcoin_regtest.py stop
-./dev/services.sh stop
+./dev/env.sh stop --profile full
 ```
 
-Bitcoin을 설치·실행하지 않았다면 가운데 명령은 건너뜁니다. Kibana도 사용하지 않았다면 첫 명령을 건너뜁니다. 이 종료는 거래 DB·지갑·로그 데이터를 삭제하지 않습니다.
+앱과 분석 작업자를 먼저 정상 종료하고 이 개발 환경의 컨테이너를 중지합니다. DB·로그·비밀번호는 보존합니다. 다시 켤 때 같은 up 명령을 사용합니다.
 
-다음 실행 때는 단순히 Docker만 켜는 대신 1절 순서를 따릅니다. 앱 로그·인증서·비밀번호가 있는 `dev/runtime`을 ‘캐시겠지’ 하고 지우면 안 됩니다. DB volume은 남아 있는데 비밀번호 파일만 새로 만들면 기존 DB와 비밀번호가 달라질 수 있습니다.
+별도로 실행한 Bitcoin 노드는 `python3 dev/bitcoin_regtest.py stop`으로 종료합니다. 개별 `start.sh`/IDE 디버깅은 실행한 터미널이나 IDE에서 종료하는 기존 방식을 사용합니다. 통합 실행기는 다른 프로젝트나 별도 실습 프로세스를 찾아서 죽이지 않습니다.
+
+시작 중에는 Docker 준비가 끝나야 제어 소켓을 사용할 수 있습니다. 이때 stop이 아직 준비 중이라고 안내하면 environment.log를 확인하고 준비 후 다시 실행하세요. 준비 확인은 최대15분 기다린 뒤 끝나지만 백그라운드 작업을 강제 종료하지 않습니다. OS 부팅 시 자동 실행이나 장애 자동 재시작은 이번 기능이 아닙니다.
+
+`dev/runtime`은 비밀번호·인증서·실행 기록을 보관하므로 캐시처럼 지우지 마세요.
 
 ## 3. 포트 지도
 
@@ -75,7 +74,7 @@ lsof -nP -iTCP:18443 -sTCP:LISTEN
 lsof -nP -iTCP:18445 -sTCP:LISTEN
 ```
 
-내가 실행한 창을 찾아 Ctrl+C로 정상 종료합니다. 모르는 프로세스에 `kill -9`를 일괄 사용하지 않습니다.
+통합 실행은 `./dev/env.sh stop --profile full`로, 직접 실행/디버깅은 해당 창의 Ctrl+C나 IDE 종료로 정상 종료합니다. 모르는 프로세스에 `kill -9`를 일괄 사용하지 않습니다.
 
 ## 5. 어떤 로그를 보나요?
 

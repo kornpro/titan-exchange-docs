@@ -7,15 +7,18 @@
 
 소스 저장소의 `dev/ENVIRONMENT.md`에 한 명령 실행 안내가 있습니다.
 `./dev/env.sh doctor`로 필수 도구를 확인하고 `./dev/env.sh up --profile full`로 일반 개발 구성을 시작합니다.
+시작 명령은 준비 후 입력창을 돌려주며, 터미널을 닫아도 앱과 분석 작업자는 계속 실행됩니다. 준비 중 창을 닫아도 이어집니다. 시작 로그는 `dev/runtime/environment.log`입니다.
 기본 구성은 `up`, 추가 선택은 `--with redis,kafka,logs,analytics`입니다.
 `infra`는 컨테이너만, `status`는 컨테이너·앱·작업자·HTTPS 준비 상태, `logs`는 최근 로그를 보여줍니다.
 종료는 `./dev/env.sh stop --profile full` 한 명령입니다. 이 저장소의 앱·작업자부터 정상 종료합니다. 데이터 볼륨은 보존합니다.
 Docker Desktop·JDK 25·Python·OpenSSL·curl은 최초 1회 준비합니다. 설치된 JDK 25는 자동 선택하며 전역 Java 설정을 바꾸지 않습니다. full은 Docker 메모리 최소 12GB가 필요합니다.
 앱과 분석 작업자는 호스트 Java에서 실행합니다. Bitcoin regtest·Rust·HA 실습은 별도 시나리오입니다.
 
-# 3. 기본 거래 환경 → Kibana → Bitcoin 순서로 켜기
+# 3. 개별 실습: 기본 거래 환경 → Kibana → Bitcoin 순서로 켜기
 
 [전체 목차](README.md) · [문제 해결](04-troubleshooting.md)
+
+이 아래는 직접 실행·디버깅을 위한 개별 실습 방식입니다. `start.sh`는 전경 실행이므로 Ctrl+C로 종료합니다. 일상 실행은 위의 `env.sh up/stop`을 사용하세요.
 
 모든 명령은 소스 저장소의 `titanproject` 루트에서 실행합니다. Docker Desktop이 켜져 있어야 합니다. 처음부터 모든 기능을 한꺼번에 켜지 말고, 기본 화면을 확인한 뒤 로그와 블록체인을 추가합니다.
 
