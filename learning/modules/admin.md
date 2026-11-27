@@ -142,3 +142,8 @@ RAMP_MANAGE 권한으로 /admin/ramps/ui에서 모의 계약 승인·재개·환
 AdminNavigationAdvice가 설정을 읽어 adminFeatures로 전달하고, layout.html이 설정과 adminAccess 권한을 함께 확인합니다. 주소를 직접 입력하는 경우에는 AdminSecurityConfiguration이 여전히 권한을 검사합니다. 메뉴 숨김은 보안 검사를 대체하지 않습니다.
 
 변경 확인: AdminNavigationTest는 기능 꺼짐·권한 없음·둘 다 충족하는 세 경우의 실제 HTML을 확인합니다. dev/admin_pages_smoke.py는 실행 중 앱에 관리자로 로그인해 화면 링크를 GET으로 방문하고 실패 주소를 남깁니다. 이 검사는 버튼을 눌러 주문을 변경하지 않습니다.
+
+
+## V46 이후 참조 정합성
+
+AdminCapacityController는 reference_audit_state의 상태만 읽어 관계 점검 목록을 표시합니다. 전체 이력 스캔을 화면 요청에서 실행하지 않습니다. PENDING/SCANNING/OK/BROKEN/ERROR와 마지막 전체 순회 완료 시각을 구분합니다.

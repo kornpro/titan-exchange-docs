@@ -556,13 +556,15 @@
       "src/main/java/com/titanexchange/config/CustomerJwtConfiguration.java",
       "src/main/java/com/titanexchange/config/HttpsEndpoint.java",
       "src/main/java/com/titanexchange/config/JwksRequestLoggingInterceptor.java",
-      "src/main/java/com/titanexchange/config/SecurityConfiguration.java"
+      "src/main/java/com/titanexchange/config/SecurityConfiguration.java",
+      "src/main/java/com/titanexchange/config/ReferenceAudit.java"
     ],
     "roles": [
       "src/main/java/com/titanexchange/config/SecurityConfiguration.java",
       "src/main/java/com/titanexchange/config/CustomerJwtConfiguration.java",
       "src/main/java/com/titanexchange/config/JwksRequestLoggingInterceptor.java",
-      "src/main/java/com/titanexchange/config/HttpsEndpoint.java"
+      "src/main/java/com/titanexchange/config/HttpsEndpoint.java",
+      "src/main/java/com/titanexchange/config/ReferenceAudit.java"
     ]
   },
   {

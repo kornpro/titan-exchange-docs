@@ -121,3 +121,8 @@ TradingRequest → TradingEngine의 제한된 큐 → 단일 처리 스레드
 - WithdrawalProcessor: JsonSupport를 사용합니다.
 
 업무 순서·상태·SQL·트랜잭션 판단은 이 모듈에 남깁니다. [공통 도구별 호출 순서와 장애 처리](common.md)를 함께 읽으세요.
+
+
+## V46 이후 참조 정합성
+
+LedgerWriter는 계정·자산과 명령·주체·기준 시각을 같은 트랜잭션에서 확인하고 SHARE 잠금으로 보호합니다. 없는 자산의 잔고는 ensureBalance에서 생성하지 않습니다. 외래 키를 제거해도 PK/UNIQUE/CHECK와 금융 합계 검증은 유지합니다.

@@ -594,3 +594,8 @@ Run Configuration에서 환경변수를 주입하되 공유 설정에 비밀값�
 처음 한 번 생성한 파티션은 앱을 꺼도 DB에 남습니다. 같은 기준으로 다시 실행하면 기존 것을 재사용합니다. 매달 사람이 DDL을 작성할 필요가 없습니다. 이 동작은 5년 자동 삭제나 운영 정기 스케줄러가 아닙니다. 준비 범위가 끝나기 전에 다음 기간을 관리 SQL로 추가하고, 과거 복구는 필요한 기간을 별도로 준비합니다.
 
 수동 관리 SQL은 db/operations/create_partitions.sql이며 start_month=2026-01-01, month_count=60으로 실행합니다. 관리 연결에서 수행하며 잠금을 5초 넘게 기다리면 전체 생성 작업을 롤백합니다. 원인을 확인한 뒤 같은 명령으로 재시도합니다. 거래 데이터나 기존 파티션은 삭제하지 않습니다.
+
+
+## V46 이후 DB 실행
+
+일반 통합 실행은 PostgreSQL2GiB/CPU2개 튜닝 프로필을 사용합니다. 앱은 titan_local_app으로 실행하며 관리 계정은 migration/seed에만 씁니다. 비밀은 dev/runtime/postgres-app.json에 보존합니다. 관리자 /admin/capacity에서 참조 점검 상태를 확인하고, 대량 적재 뒤 bash dev/postgres/maintain.sh로 부모 통계와 SQL 관측을 확인합니다. [원리와 전후 측정](../performance-ha/database-no-fk-tuning.md).

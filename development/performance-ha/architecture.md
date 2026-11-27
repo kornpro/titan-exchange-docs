@@ -501,3 +501,8 @@ env.sh up → 잠금 획득 → 입출력과 세션이 분리된 감독 프로�
 ## 2026-11-27 5년 파티션 준비
 
 앱은 부모 exchange.trades를 사용하고 PostgreSQL이 PARTITION OF 관계로 월별 하위를 조회/저장합니다. dev/start.sh는 PARTITION_START_YEAR(기본 UTC 현재 연도)부터 60개월을 create_partitions.sql로 준비합니다. 기존 파티션과 데이터는 유지하며 관리 DDL 잠금 대기는 5초로 제한합니다.
+
+
+## 2026-11-27 외래 키 제거·DB 튜닝
+
+V46 관계 정의 보존 → FK 제거 → 업무 사전 검증/앱 역할 제한 → ReferenceAudit PK 페이지 검사 → 관리자 상태/UUID 로그입니다. 로컬 앱은 migration 관리자와 분리된 titan_local_app을 사용합니다. FK와 같은 모든 임의 SQL의 커밋 전 보장은 하지 않습니다. [동작과 실행·측정 범위](database-no-fk-tuning.md).

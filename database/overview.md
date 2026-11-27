@@ -1,3 +1,5 @@
+> 최신 기준: V46부터 물리 외래 키는 제거합니다. 아래 관계 설명은 논리적인 업무 관계이며 PK/UNIQUE/CHECK는 유지합니다. [현재 동작과 검증](../development/performance-ha/database-no-fk-tuning.md)을 우선하세요.
+
 # 현물 거래 시스템 데이터베이스 설계
 
 DB는 여러 장으로 나뉜 기록장입니다. accounts는 돈의 주인과 용도, balances는 지금 금액, orders는 주문, trades는 성사된 거래, ledger_entries는 돈이 변한 이유를 적습니다. 시작 자금 표는 비교에 쓸 출발 숫자만 적으며 고객 돈을 바꾸지 않습니다.
@@ -69,7 +71,7 @@ commands.recorded_at는 커밋 완료 시각이 아니라 명령의 기준 시�
 
 월별 분할 대상은 trades, account_trades, ledger_transactions, ledger_entries, transaction_events, admin_audit_logs다. 업무 데이터는 commands.recorded_at를 동일하게 복사하고, 감사로그는 occurred_at로 분할한다. 월 경계는 UTC 기준이다.
 
-파티션 테이블의 기본 키는 `(recorded_at, id)`다. 원장 항목 등 하위 테이블도 날짜와 ID를 함께 참조한다. 명령 ID와 recorded_at의 복합 외래 키 때문에 동일 명령을 다른 달로 임의 이동시킬 수 없다.
+체결 테이블의 기본 키는 `(recorded_at, id)`다. 원장 항목 등 연관 자료도 날짜와 ID를 함께 사용한다. V46부터 물리 외래 키는 없으며 원장 저장 시 명령 ID와 기준 시각을 Java에서 확인한다. 앱 DB 역할은 다른 자료가 참조하는 식별자 컬럼의 변경을 허용하지 않는다.
 
 UUID만으로는 날짜 파티션을 좁힐 수 없다. 거래 검색은 기간을 받고, command_id가 있으면 일반 테이블 commands에서 recorded_at를 먼저 찾는다. 주문·체결 상세 링크와 API 커서에는 필요한 기준 시각을 함께 제공한다. 기간 없는 UUID 검색은 여러 파티션을 확인할 수 있으며 즉시 응답을 보장하지 않는다.
 
@@ -77,7 +79,7 @@ UUID만으로는 날짜 파티션을 좁힐 수 없다. 거래 검색은 기간�
 
 파티션은 기준 연도 1월부터 5개 연도 전체(60개월)를 미리 준비한다. 개발 실행의 기본 기준은 현재 UTC 연도이며 PARTITION_START_YEAR로 명시할 수 있다. 예를 들어 2026년 기준이면 2026-01-01 이상 2031-01-01 미만이다. 이는 5년치 저장 공간 준비이며 5년 경과 자료의 자동 삭제 정책이 아니다. 재실행은 누락분만 추가하고 기존 월은 유지한다. 이 스크립트는 생성만 하며 자동 삭제하지 않는다. 초기 설치와 복구에서는 필요한 과거 월도 명시적으로 준비한다. 생성 작업의 잠금은 짧은 관리 구간에 실행하고 운영에서는 분리 생성 후 ATTACH 방식도 검토한다.
 
-외래 키가 연결된 파티션은 독립적으로 DROP/DETACH할 수 있다고 가정하지 않는다. account_trades, ledger_entries, ledger_transactions, trades 및 outbox가 참조하는 events의 관계를 고려한 별도 보관 절차가 필요하다. 데이터와 참조 무결성을 검증하기 전에는 삭제하지 않는다.
+물리 외래 키를 제거해도 업무 관계는 남는다. account_trades, ledger_entries, ledger_transactions, trades 및 outbox가 참조하는 events의 관계를 고려한 별도 보관 절차가 필요하다. DROP/DETACH 전에 관련 자료의 보관 범위와 참조 점검을 확인한다. 앱 계정에는 이러한 DDL 권한이 없다.
 
 ## DB에서 막는 오류와 Java에서 검증할 규칙
 
@@ -87,8 +89,8 @@ UUID만으로는 날짜 파티션을 좁힐 수 없다. 거래 검색은 기간�
 | 같은 요청 키에 다른 명령 내용 | Java 정규화 + payload_hash 비교 |
 | 고객 잔고 음수, NaN | DB CHECK/domain |
 | 주문 수량 보존과 상태별 잔여량 | DB CHECK |
-| 존재하지 않는 주문·시장·규칙 참조 | DB FK |
-| 명령과 체결·원장의 기준 시각 불일치 | DB 복합 FK |
+| 존재하지 않는 주문·시장·규칙 참조 | 업무 처리 중 조회·검증 + 삭제 제한 + 사후 참조 점검 |
+| 명령과 체결·원장의 기준 시각 불일치 | 명령 시각 복사·원장 저장 전 확인 + 식별자 변경 제한 + 사후 참조 점검 |
 | 자산별 원장 증감 합계 0 | Java 정산 검증 + 정기 SQL 대사 |
 | 잔고 현재 값과 누적 원장 일치 | Java 동일 tx 갱신 + 재계산 대사 |
 | BUY/SELL 주문 소유자와 account_trades 일치 | Java 체결 저장 로직 및 통합 테스트 |
@@ -197,4 +199,4 @@ V20은 transfer_result_notes(10컬럼)를 추가합니다. 회차+입출금의 �
 `bitcoin_wallet_openings`는 지갑 비교에 쓸 시작 자금·근거·변경 이유를 보관합니다. 기존 기록을 덮어쓰지 않고 새 행을 추가합니다. 최신 기준은 지갑 RPC 주소와 청산 계정별로 찾습니다. `admins`와 `accounts`를 참조하고 금액은 음수를 허용하지 않습니다. 고객 잔고나 원장을 생성하는 테이블이 아닙니다. 자세한 입력칸은 [컬럼 사전](columns.md), 사용 순서는 [시작 자금 안내](../development/bitcoin-opening-guide.md)를 봅니다. 현재 스키마는 V1~V27 migration 전체가 기준입니다.
 
 
-2026-11-27 실제 설정·키 점검: [쉬운 DB 교육자료](../learning/database-large-data.txt), [전체 PK/FK 목록](key-audit-2026-11-27.csv). 논리 테이블92개에 PK92개·FK147개가 남아 있습니다. 외래 키 제거 요청은 아직 미반영이며 이번 작업은 읽기 전용 점검과 임시 테이블 검증입니다.
+2026-11-27 V46 적용 전 기록: [기존 PK/FK 목록](key-audit-2026-11-27.csv)은 논리 테이블92개·PK92개·FK147개였던 과거 상태다. 현재 상태와 보완 장치는 [외래 키 제거 안내](../development/performance-ha/database-no-fk-tuning.md), 쉬운 교육은 [DB 교육자료](../learning/database-large-data.txt)를 따른다. 최종 스키마는 V46까지의 migration 전체를 기준으로 한다.

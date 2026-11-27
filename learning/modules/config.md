@@ -53,3 +53,8 @@ HTTPS 주소 검사처럼 여러 모듈에서 같은 규칙인 부분은 공통�
 - [HttpsEndpoint.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/config/HttpsEndpoint.java)
 - [JwksRequestLoggingInterceptor.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/config/JwksRequestLoggingInterceptor.java)
 - [SecurityConfiguration.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/config/SecurityConfiguration.java)
+
+
+## 외래 키 없는 관계 점검
+
+[ReferenceAudit](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/config/ReferenceAudit.java)는 업무 돈을 수정하지 않고 참조 누락을 찾아냅니다. 5초마다 관계 하나를 고르고 상태 행을 잠근 뒤 PK 기준1000건을 검사합니다. SQL 제한3초·잠금 대기1초입니다. 성공하면 커서를 저장하고 실패하면 savepoint로 되돌려 ERROR를 기록합니다. 전체 순회가 끝나야 OK이며 관리자 capacity 화면에서 마지막 완료 시각도 확인합니다. 같은 페이지의 중복 작업은 SKIP LOCKED로 방지합니다. 입력 검증은 LedgerWriter 등 업무 서비스에 남습니다. 설정은 titan.reference-audit, SQL은 V46, 상태는 reference_audit_state입니다. 이는 커밋 전 DB 외래 키를 트리거로 재구현한 장치가 아닙니다.
