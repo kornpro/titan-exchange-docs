@@ -195,3 +195,6 @@ V20은 transfer_result_notes(10컬럼)를 추가합니다. 회차+입출금의 �
 ## V27: 시작 자금 기록
 
 `bitcoin_wallet_openings`는 지갑 비교에 쓸 시작 자금·근거·변경 이유를 보관합니다. 기존 기록을 덮어쓰지 않고 새 행을 추가합니다. 최신 기준은 지갑 RPC 주소와 청산 계정별로 찾습니다. `admins`와 `accounts`를 참조하고 금액은 음수를 허용하지 않습니다. 고객 잔고나 원장을 생성하는 테이블이 아닙니다. 자세한 입력칸은 [컬럼 사전](columns.md), 사용 순서는 [시작 자금 안내](../development/bitcoin-opening-guide.md)를 봅니다. 현재 스키마는 V1~V27 migration 전체가 기준입니다.
+
+
+2026-11-27 실제 설정·키 점검: [쉬운 DB 교육자료](../learning/database-large-data.txt), [전체 PK/FK 목록](key-audit-2026-11-27.csv). 논리 테이블92개에 PK92개·FK147개가 남아 있습니다. 외래 키 제거 요청은 아직 미반영이며 이번 작업은 읽기 전용 점검과 임시 테이블 검증입니다.

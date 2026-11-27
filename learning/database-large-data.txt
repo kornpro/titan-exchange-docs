@@ -1,0 +1,119 @@
+거래소 DB와 대용량 조회: 현재 구현을 읽는 안내
+확인일: 2026-11-27. 현재 로컬 PostgreSQL 18.1, exchange 스키마 기준.
+
+1. 먼저 키 세 가지를 구분합니다
+파티션 키(recorded_at)는 어느 월의 저장소에 넣을지 결정합니다.
+기본 키(PRIMARY KEY)는 한 테이블 안에서 행을 구분하며 중복과 NULL을 금지합니다.
+외래 키(FOREIGN KEY ... REFERENCES)는 다른 테이블에 해당 값이 있는지 검사합니다.
+다른 테이블과 연결되는 물리적 제약을 없애려면 외래 키가 대상입니다.
+기본 키 제거는 별개이며 이번 확인 작업에서 어느 제약도 삭제하지 않았습니다.
+현재 논리 테이블 92개(일반86개+파티션 부모6개)에 기본 키92개, 외래 키147개가 있습니다.
+하위 파티션에 복제된 제약은 제외한 숫자입니다. 전체 정의는 database/key-audit-2026-11-27.csv입니다.
+외래 키를 사용하지 않겠다는 요청은 아직 반영되지 않았습니다. 서비스의 참조 검증과 동시 삭제 방지 등 대체 보장도 함께 확인해야 합니다.
+
+2. PostgreSQL 파티션은 무엇인가요?
+trades는 앱이 읽고 쓰는 부모입니다. 실제 행은 PARTITION OF로 연결된 월별 자식 테이블에 있습니다.
+이름이 trades_2026_11이라고 자동으로 연결되는 것은 아닙니다. DB에 등록된 연결 관계가 기준입니다.
+INSERT INTO exchange.trades는 값에 맞는 자식에 저장합니다.
+SELECT FROM exchange.trades는 자식의 데이터를 포함합니다. 수동 UNION이나 월별 테이블 이름 조합은 필요 없습니다.
+recorded_at=2026-11-15 12:30:45.123+00은 그대로 저장되고 저장 위치만 11월 파티션입니다.
+FROM 경계는 포함, TO 경계는 제외합니다. 12월1일00시는 12월로 갑니다.
+범위에 맞는 파티션이 없으면 INSERT가 실패합니다. 값만 보고 월별 테이블이 자동 생성되지는 않습니다.
+현재 개발 시작 스크립트는 기준 연도부터5개 연도60개월을 관리 SQL로 미리 생성합니다.
+2026년 기준이면 2026년1월~2030년12월이며 생성 후 DB에 계속 남습니다.
+5년 준비는5년 후 자동 삭제 정책이나5년치 물량 처리 성능 보장이 아닙니다.
+
+3. 파티션에 기본 키는 필수인가요?
+필수 아닙니다. 실제 로컬 DB에서 기본 키 없는 임시 파티션 테이블을 생성하고 저장/조회를 확인한 뒤 롤백했습니다.
+기본 키를 만들겠다면 파티션 부모의 기본 키에 모든 파티션 키 컬럼을 포함해야 합니다.
+현재 trades의 PRIMARY KEY(recorded_at,id)는 같은 시각과 ID 조합을 중복 금지합니다.
+id 단독으로 모든 월에서 유일하다는 DB 제약과는 다릅니다.
+PARTITION OF는 저장 구조 연결이고 FOREIGN KEY는 데이터 참조 검사이므로 서로 대체하지 않습니다.
+
+4. MySQL과 무엇이 다른가요?
+둘 다 한 논리 테이블을 범위 등 기준으로 나누는 개념입니다.
+MySQL은 CREATE TABLE 안에 PARTITION p01 ... 형태로 주로 표현합니다.
+PostgreSQL은 부모 PARTITION BY와 자식 CREATE TABLE ... PARTITION OF를 따로 표현합니다.
+현재 사용자의 MySQL 예제는 별도 숫자 part_key이며 현재 거래소는 recorded_at 날짜 범위입니다.
+이는 엔진 자체가 강제하는 차이가 아니라 선택한 분할 기준의 차이입니다.
+
+5. 현재 어떤 저장소를 설치했나요?
+Docker Compose의 postgres:18.1을 사용하며 로컬55439포트와 영구 볼륨을 사용합니다.
+Spring Boot가 MyBatis XML SQL로 접근하고 Flyway가 버전별 스키마를 적용합니다.
+일반 개발 구성은 PostgreSQL 하나이며 HA 복제 구성은 별도 실습입니다.
+Redis는 공개 시세 캐시, Kafka는 비동기 이벤트 전달, ClickHouse는 분석 집계 저장을 담당합니다.
+Redis로 금융 잔고의 최종 판단을 대신하지 않습니다.
+분석 경로는 업무 Outbox → Kafka → Kafka Streams → ClickHouse입니다.
+ClickHouse minute_metrics는 월별 파티션과 ReplacingMergeTree(version)를 사용합니다.
+이는 고객 분석의 분 단위 집계이며 PostgreSQL 전체 거래 이력을 자동 복제하는 기능이 아닙니다.
+Elasticsearch/Kibana는 로그 검색 경로이며 거래 장부를 대신하지 않습니다.
+
+6. 조회를 빠르게 만드는 구현
+가. 월별 파티션: 날짜 조건으로 읽을 월을 줄입니다. 거래·계정별 체결·원장거래·원장항목·거래이벤트·관리자감사6종입니다.
+나. 복합 B-tree 인덱스: 계정 또는 시장을 먼저 찾고 시간/ID 순서로 읽습니다. 파티션이 월별 서랍이라면 인덱스는 서랍 안의 색인입니다.
+다. 커서 페이징: 이전 페이지의 마지막 시간/ID보다 뒤인 자료를 제한된 개수만 가져옵니다. 깊은 OFFSET으로 이전 수십만 건을 건너뛰지 않습니다.
+라. account_trades 조회 전용 테이블: 고객별 체결 위치를 얇게 저장하고 필요한 페이지를 고른 뒤 상세를 연결합니다. 매수/매도 조건으로 전체 체결을 매번 뒤지지 않도록 합니다.
+마. 부분 인덱스: 미체결 주문이나 미발송 알림처럼 처리할 행에만 색인을 둡니다. 완료된 전체 이력 때문에 작업 검색 색인이 무한히 커지는 것을 줄입니다.
+바. INCLUDE 인덱스: 일부 대사 경로에서 필요한 값을 인덱스에 함께 둡니다. 실제 테이블 방문 감소 여부는 실행 계획과 가시성 상태에 따라 달라집니다.
+사. 작업 제한: 연결 풀 최대10개, 연결 획득 대기3초, MyBatis 기본 SQL 제한5초 설정입니다. 경로별 재정의와 풀 밖 전용 연결이 있으므로 전체 DB 연결이10개라는 뜻은 아닙니다.
+아. SKIP LOCKED: 일부 Outbox 등 작업자가 이미 다른 작업자가 잡은 행을 건너뛰도록 합니다. 모든 업무 잠금을 제거하는 기능은 아닙니다.
+
+7. 실제 PostgreSQL 설정값
+shared_buffers=128MiB: PostgreSQL 공유 데이터 캐시.
+work_mem=4MiB: 정렬/해시 연산별 기본 메모리 한도. 전체 서버의 총 사용 한도가 아닙니다.
+maintenance_work_mem=64MiB: 일부 유지관리 작업의 메모리 기준.
+effective_cache_size=4GiB: 실행 계획용 캐시 가정값. 4GiB 메모리를 실제 예약하는 설정이 아닙니다.
+max_connections=100: 연결 수 한도.
+autovacuum=on: 오래된 행 버전 정리/통계 관리를 자동 수행.
+enable_partition_pruning=on: 불필요한 파티션 제외 사용.
+max_parallel_workers_per_gather=2: 해당 병렬 계획의 작업자 상한. 모든 쿼리가 두 개로 병렬 실행되는 뜻이 아닙니다.
+shared_preload_libraries는 비어 있습니다. 이번 점검에서 pg_stat_statements 운영 수집을 구성했다고 확인한 것은 아닙니다.
+현재 설정은 대부분 개발용 기본값입니다. 운영 물량에 맞춘 메모리/I/O 튜닝 완료 상태가 아닙니다.
+Docker 전체 메모리를 PostgreSQL 전용 메모리로 계산하면 안 됩니다. 다른 컨테이너도 같이 사용합니다.
+
+8. 올바르게 조회하는 예
+SELECT id, recorded_at, price, quantity
+FROM exchange.trades
+WHERE market_id = :marketId
+  AND recorded_at >= :from
+  AND recorded_at < :to
+ORDER BY recorded_at DESC, id DESC
+LIMIT 50;
+
+다음 페이지에는 아래 조건을 추가합니다.
+AND (recorded_at,id) < (:lastTime,:lastId)
+실제 SQL에서는 ORDER BY 앞의 WHERE 조건에 추가합니다.
+날짜 컬럼을 문자열로 변환해 비교하기보다 날짜 범위 자체로 비교합니다.
+EXPLAIN (ANALYZE, BUFFERS)로 실제 읽은 행/페이지와 시간을 확인합니다.
+ANALYZE 옵션은 쿼리를 실제 실행하므로 큰 조회에도 비용이 듭니다.
+빠르다는 판단은 실행 계획뿐 아니라 실제 목표 물량과 동시 사용자 수로 측정해야 합니다.
+
+9. 아직 보완할 것
+- 외래 키147개 제거 요청과 대체 정합성 검증은 미반영입니다. 기본 키까지 같이 없애는 작업으로 해석하지 않습니다.
+- 실제 하루 체결 수, 보관량, 동시 조회 목표에 따른 DB 메모리/I/O와 인덱스 측정.
+- 대량 적재 후 부모 테이블 ANALYZE 운영 절차. autovacuum만으로 부모 파티션 통계 갱신까지 해결된다고 가정하지 않습니다.
+- 장기 보관/분리/복원, 생성 범위 만료 감시. 현재 용량 화면은 가까운3개월만 검사하며5년 전체를 상시 검사하는 화면은 아닙니다.
+- 일반 개발 환경의 읽기 복제본 라우팅, 샤딩, 전용 운영 DB 구성은 기본 적용이 아닙니다.
+- BRIN/GIN, 데이터 압축, 물리 배치 등은 필요한 쿼리와 물량 측정 후 선택합니다. 모두 설치해야 하는 도구 목록이 아닙니다.
+
+10. 직접 확인한 근거
+현재 논리 테이블92개, 파티션 부모6개, 월별 자식360개.
+이전 실제 조회에서 부모 trades만 읽어10월15건과11월4건을 조회했습니다.
+11월 날짜 범위의 EXPLAIN에서11월 자식 하나만 읽는 계획을 확인했습니다.
+이번 확인에서는 PK 없는 임시 파티션의 INSERT/SELECT가 성공했고 .123 밀리초가 그대로 반환됐습니다. 검증 후 롤백했습니다.
+현재 데이터로 경로를 확인한 결과이지 수억 건의 성능 보장이 아닙니다.
+
+참고 코드
+- dev/compose.yml: PostgreSQL/Redis/Kafka 설치
+- src/main/resources/application.yml: 연결 풀/MyBatis 설정
+- db/operations/create_partitions.sql: 월별 준비
+- src/main/resources/mappers/CustomerHistoryMapper.xml: 커서와 고객별 체결 페이지
+- src/main/resources/db/migration/V1__initial_schema.sql: 기본 스키마와 인덱스
+- modules/analytics-clickhouse/src/main/java/com/titan/analytics/clickhouse/ClickHouseAnalytics.java: 분석 테이블
+
+공식 문서
+https://www.postgresql.org/docs/18/ddl-partitioning.html
+https://www.postgresql.org/docs/18/ddl-constraints.html
+https://www.postgresql.org/docs/18/runtime-config-resource.html
+https://www.postgresql.org/docs/18/routine-vacuuming.html
+https://dev.mysql.com/doc/refman/8.0/en/partitioning-overview.html
