@@ -1,5 +1,7 @@
 # 처음부터 배우는 거래소 백엔드 개발
 
+이번 DB 변경은 [외래 키 제거·대용량 설정 첫 설명](database-no-fk-first-steps.txt)부터 읽으세요. 주문 한 건의 예시 → 용어 → 점검 화면 → 실행 명령 → 코드 순서입니다. 전체 조회 구조는 [DB와 대용량 조회](database-large-data.txt)에서 이어집니다.
+
 개발 도구가 낯설면 [설치부터 IntelliJ 실행까지](../development/environment/README.md) 또는 [전체 텍스트](local-development-environment.txt)를 먼저 읽으세요.
 
 [거래소·Rust·고성능 엔진 교육서](handbook/README.md)를 추가했습니다. Rust부터 VASP, 매칭·지갑·GC·동시성·복구까지 8개 장과 [전체 텍스트본](handbook/handbook.txt)으로 읽을 수 있습니다.

@@ -17,6 +17,8 @@
 
 ## 처음에는 이 순서로 읽으세요
 
+최근 DB 변경을 이해하려면 [외래 키 제거·DB 튜닝 첫 설명](../../learning/database-no-fk-first-steps.txt) → [구현 상세](database-no-fk-tuning.md) → [실제 검증 기록](progress.md) 순서로 읽으세요.
+
 | 순서 | 자료 | 읽고 나면 알 수 있는 것 |
 |---|---|---|
 | 1 | [쉬운 교육 텍스트](../../learning/low-latency-ha.txt) | Redis·Kafka·엔진·복구가 각각 무슨 일을 하는가 |
