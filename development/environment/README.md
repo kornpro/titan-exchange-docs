@@ -6,6 +6,10 @@
 
 ## 어디부터 읽나요?
 
+**처음이면 [0장: 설치 → 고객/관리자 로그인 → 첫 동작 확인](00-first-start.md)부터 따라 하세요.**
+
+새 Mac의 필수 도구는 소스의 `bash dev/setup.sh --install --start`로 준비합니다. OS 승인·Docker 최초 안내·메모리·브라우저 인증서 신뢰는 직접 확인합니다.
+
 | 순서 | 안내 | 끝나면 되는 것 |
 |---|---|---|
 | 1 | [도구 설치와 저장소 받기](01-install.md) | Java·Docker·보조 도구·소스 준비 |
@@ -19,8 +23,8 @@
 
 | 구분 | 구성 | 준비 방법 |
 |---|---|---|
-| 직접 설치 | IntelliJ, JDK 25, Docker Desktop | 설치 프로그램 |
-| 보조 도구 | Git, GitHub CLI, Python 3, OpenSSL 3 | 이 안내에서는 Homebrew 사용 |
+| 설치 스크립트 | JDK 25, Docker Desktop, 선택 IntelliJ | setup.sh --install, IDE는 --ide |
+| 보조 도구 | Git, Python 3, OpenSSL 3, curl | setup.sh가 Homebrew로 준비. GitHub CLI는 선택 수동 설치 |
 | 프로젝트 조립 도구 | Gradle 9.1.0 | 저장소의 `./gradlew`가 받음 |
 | Java 라이브러리 | Spring Boot 4.1.1, MyBatis 4.1.0, Security, Thymeleaf, Flyway, JDBC 드라이버 | Gradle이 버전 설정에 맞춰 받음 |
 | 거래용 서버 | PostgreSQL 18.1, Keycloak 26.8.0 | Docker 이미지로 실행 |

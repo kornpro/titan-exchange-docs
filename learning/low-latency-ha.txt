@@ -1755,3 +1755,14 @@ fsync, synchronous_commit, full_page_writes는 켭니다. PostgreSQL의2GiB는 D
 
 대용량 데이터 처리 후속 (2026-11-27)
 금융 장부는 원본 DB에서 함께 확정합니다. 읽기는 최신 여부를 확인한 복제본과 고객별 이력 DB로 분산합니다. 오래된 달은 검증된 백업을 만든 뒤 연결된 파티션의 저장 위치만 옮깁니다. 쉽게 풀어쓴 별도 자료: learning/database-large-data.txt. 코드별 설명: learning/modules/history.md.
+
+
+[새 PC에서 처음 켜기 — 2026-11-27]
+먼저 development/environment/00-first-start.md 또는 learning/local-development-environment.txt를 읽으세요.
+비유하면 setup.sh는 작업 도구를 준비하고 env.sh는 준비된 가게를 여는 역할입니다.
+새 Mac에서 bash dev/setup.sh --install --start를 실행하면 없는 도구를 설치하고 full 환경을 시작합니다.
+OS 승인, Docker 처음 안내와 메모리 배정, 브라우저 인증서 신뢰는 직접 확인합니다.
+고객은 buyer, 관리자는 operator입니다. 비밀번호는 각 PC에서 생성되며 accounts.py로 직접 터미널에서 확인합니다.
+고객과 관리자는 다른 브라우저 프로필로 로그인하면 계정이 섞이지 않습니다.
+터미널을 닫아도 앱은 유지됩니다. 종료는 ./dev/env.sh stop --profile full입니다.
+현재 Mac 도구 점검과 자동 검사 14개를 통과했습니다. 새 PC 실제 최초 설치를 실행해 확인했다는 뜻은 아닙니다.
