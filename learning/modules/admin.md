@@ -23,6 +23,7 @@ OIDC는 로그인 연동, 세션은 로그인 상태, CSRF 보호는 브라우�
 |---|---|
 | [AdminSecurityConfiguration](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminSecurityConfiguration.java) | 관리자 경로의 로그인·권한·CSRF 정책. |
 | [AdminAuthorization](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminAuthorization.java) | 현재 DB의 관리자/권한을 확인하는 공통 경계. |
+| [AdminNavigationAdvice](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminNavigationAdvice.java) | 선택 기능의 활성화 여부를 화면에 전달합니다. 메뉴는 활성화 여부와 권한을 함께 검사합니다. |
 | [AdminAccess](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminAccess.java) | 이번 요청에서 확인한 관리자 정보. |
 | [AdminController](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminController.java) | 기본 관리자 페이지/조회 입구. |
 | [AdminOperationController](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminOperationController.java) | 주문·시장 등 관리 조치의 입구. |
@@ -133,3 +134,11 @@ RAMP_MANAGE 권한으로 /admin/ramps/ui에서 모의 계약 승인·재개·환
 
 
 고객 분석 화면은 /admin/analytics입니다. ORDER_READ 권한이 필요하고 AnalyticsController가 ClickHouse에서 분석 결과만 조회합니다. 저장소 실패는 503으로 표시합니다. [연결 모듈](analytics.md).
+
+## 메뉴가 보이는 조건
+
+가게 문이 닫혔는데 간판만 켜져 있으면 고객이 헛걸음합니다. 관리자 메뉴도 같습니다. Ramp 기능을 끈 상태에서는 Ramp 메뉴를 숨깁니다. 기능을 켜도 해당 관리자에게 RAMP_MANAGE 권한이 있어야 메뉴가 보입니다.
+
+AdminNavigationAdvice가 설정을 읽어 adminFeatures로 전달하고, layout.html이 설정과 adminAccess 권한을 함께 확인합니다. 주소를 직접 입력하는 경우에는 AdminSecurityConfiguration이 여전히 권한을 검사합니다. 메뉴 숨김은 보안 검사를 대체하지 않습니다.
+
+변경 확인: AdminNavigationTest는 기능 꺼짐·권한 없음·둘 다 충족하는 세 경우의 실제 HTML을 확인합니다. dev/admin_pages_smoke.py는 실행 중 앱에 관리자로 로그인해 화면 링크를 GET으로 방문하고 실패 주소를 남깁니다. 이 검사는 버튼을 눌러 주문을 변경하지 않습니다.

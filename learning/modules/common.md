@@ -4,7 +4,7 @@
 
 정산 결과를 외부 기관에 알려주는 일을 생각해 봅시다. 업무 코드는 “누구에게 얼마를 지급했는지”를 정합니다. 공통 코드는 “JSON으로 바꾸고, 연결 시간을 제한하고, 요청 결과를 기록하는 방법”을 담당합니다. 두 곳에서 똑같이 하던 일을 한 곳에서 관리하는 것이 공통화입니다.
 
-이번 범위는 합의한 기술 공통1~12번입니다. 고객/관리자 권한 확인과 금액 검증(13·14번)을 새 구조로 통합한 작업은 아닙니다. 공통 클래스를 만들기만 한 것이 아니라 아래 실제 사용처에 연결했습니다. 독립 Gradle 라이브러리를 배포한 것은 아니며 현재 소스의 common 패키지입니다.
+이번 범위는 합의한 기술 공통1~12번입니다. 고객/관리자 권한 확인과 금액 검증(13·14번)을 새 구조로 통합한 작업은 아닙니다. 공통 클래스를 만들기만 한 것이 아니라 아래 실제 사용처에 연결했습니다. 현재는 8개 foundation-* Gradle 라이브러리로 분리되어 필요한 것만 의존할 수 있습니다. 로컬 Maven 발행과 저장소 밖 소비자 예제로 확인합니다. [분리 구조·최소 예제·설정·트랜잭션 경계](../../development/performance-ha/reusable-modules.md)를 함께 읽으세요.
 
 ## 용어를 쉽게 풀면
 
@@ -25,7 +25,7 @@ TTL은 캐시를 얼마 동안 보관할지입니다. offset은 Kafka에서 어�
 | 3 | 로그·비동기 추적 / TraceHeaders | logging의 UUID/MDC/TracedTask를 유지하고 HTTP 추적 헤더를 공유합니다. | 정산·Ramp·Outbox·파트너 콜백 |
 | 4 | Kafka / KafkaTransport | 클라이언트 생성·send·처리한 한 건의 offset 확정을 제공합니다. | KafkaOrderClients/Publisher/Receiver |
 | 5 | RestClient / RestClients | 연결/응답 제한 시간과 요청 계측을 공유합니다. 라이브러리의 GET/POST API를 그대로 사용합니다. | Outbox·파트너 콜백·정산·Ramp 설정 |
-| 6 | 작업자 실행 / PollingWorkers | 시작·반복·유휴 대기·중단·종료 대기를 담당합니다. | SettlementWorker와 RampWorker |
+| 6 | 작업자 실행 / PollingWorkers | 시작·반복·유휴 대기·중단·종료 대기를 담당합니다. | SettlementWorker·RampWorker·AnalyticsRelay |
 | 7 | 재시도 간격 / RetryDelay | 초기 간격부터 두 배씩 늘려 최대 간격에서 멈춥니다. | OutboxStore와 PartnerCallbackStore |
 | 8 | 외부 요청 결과 / DeliveryStatus | SUCCESS/TEMPORARY_FAILURE/PERMANENT_FAILURE/UNKNOWN을 구분합니다. | Outbox DeliveryResult와 PartnerCallbackStore |
 | 9 | 오류 응답 / ApiProblems | ProblemDetail에 실행 UUID와 루트 UUID를 붙입니다. | ApiExceptionHandler |
@@ -48,7 +48,7 @@ TTL은 캐시를 얼마 동안 보관할지입니다. offset은 Kafka에서 어�
 
 ## 고장 나거나 중복 요청이 들어오면
 
-Redis 장애는 기존 시세 서비스가 DB 조회 제한과 함께 처리합니다. Kafka 발송 결과가 불명확하면 기존 주문 발행자가 같은 이벤트를 재처리하고 수신자가 중복을 제거합니다. HTTP 시간 초과는 정산 성공/실패로 단정하지 않습니다. 작업자 종료 신호는 interrupt로 전달하고 기존10초 종료 확인을 유지합니다. JSON 오류는 그대로 상위 업무로 전달됩니다. 공통화 때문에 실패를 정상 응답으로 바꾸는 처리는 없습니다.
+Redis 장애는 기존 시세 서비스가 DB 조회 제한과 함께 처리합니다. Kafka 발송 결과가 불명확하면 기존 주문 발행자가 같은 이벤트를 재처리하고 수신자가 중복을 제거합니다. HTTP 시간 초과는 정산 성공/실패로 단정하지 않습니다. 작업자 종료 신호는 interrupt로 전달하고 전체 작업자의 종료 확인을 합쳐 기본10초로 제한합니다. 대기 시간이 지나도 살아 있으면 종료 미확인 오류로 남기고 재시작하지 않습니다. JSON 오류는 그대로 상위 업무로 전달됩니다. 공통화 때문에 실패를 정상 응답으로 바꾸는 처리는 없습니다.
 
 ## 어디를 고치고 어떻게 확인하나요?
 
@@ -75,29 +75,29 @@ int seconds = RetryDelay.seconds(attempt, 5, 300);
 
 ## 소스 위치
 
-- `src/main/java/com/titanexchange/common/JsonSupport.java`
+- `modules/foundation-json/src/main/java/com/titanexchange/common/JsonSupport.java`
 
-- `src/main/java/com/titanexchange/common/RedisStore.java`
+- `modules/foundation-redis/src/main/java/com/titanexchange/common/RedisStore.java`
 
-- `src/main/java/com/titanexchange/common/TraceHeaders.java`
+- `modules/foundation-http/src/main/java/com/titanexchange/common/TraceHeaders.java`
 
-- `src/main/java/com/titanexchange/common/KafkaTransport.java`
+- `modules/foundation-kafka/src/main/java/com/titanexchange/common/KafkaTransport.java`
 
-- `src/main/java/com/titanexchange/common/RestClients.java`
+- `modules/foundation-http/src/main/java/com/titanexchange/common/RestClients.java`
 
-- `src/main/java/com/titanexchange/common/PollingWorkers.java`
+- `modules/foundation-workers/src/main/java/com/titanexchange/common/PollingWorkers.java`
 
-- `src/main/java/com/titanexchange/common/RetryDelay.java`
+- `modules/foundation-core/src/main/java/com/titanexchange/common/RetryDelay.java`
 
-- `src/main/java/com/titanexchange/common/DeliveryStatus.java`
+- `modules/foundation-core/src/main/java/com/titanexchange/common/DeliveryStatus.java`
 
-- `src/main/java/com/titanexchange/common/ApiProblems.java`
+- `modules/foundation-http/src/main/java/com/titanexchange/common/ApiProblems.java`
 
-- `src/main/java/com/titanexchange/common/PageSlice.java`
+- `modules/foundation-core/src/main/java/com/titanexchange/common/PageSlice.java`
 
-- `src/main/java/com/titanexchange/common/CryptoSupport.java`
+- `modules/foundation-core/src/main/java/com/titanexchange/common/CryptoSupport.java`
 
-- `src/main/java/com/titanexchange/common/Checks.java`
+- `modules/foundation-core/src/main/java/com/titanexchange/common/Checks.java`
 
 ## 기술 공통1~12번 구현·검증 결과 (2026-11-11)
 

@@ -83,3 +83,7 @@ IntelliJ에서는 각 패키지의 `package-info.java`에서 짧은 설명과 �
 |---|---|
 | analytics | [Titan 분석 연결](analytics.md) |
 | analytics-libraries | [독립 Gradle 분석 모듈](analytics-libraries.md) |
+
+## 독립 라이브러리로 가져가기
+
+공통 도구의 8개 Gradle 라이브러리, 저장소 밖 소비자9개, 트랜잭션/종료 경계는 [재사용 안내](../../development/performance-ha/reusable-modules.md)를 보세요. 코드를 읽을 때 common과 logging의 소스 위치가 modules/foundation-*로 옮겨진 점에 유의하세요.

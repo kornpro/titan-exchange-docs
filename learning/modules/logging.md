@@ -21,12 +21,12 @@ HTTP Filter → TraceContext/MdcScope → 엔진 또는 비동기 자식 실행
 
 | 클래스/파일 | 맡은 일 |
 |---|---|
-| [Slf4jMDCFilter](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/Slf4jMDCFilter.java) | HTTP 요청의 추적 범위를 열고 정리합니다. |
-| [Slf4jMDCFilterConfiguration](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/Slf4jMDCFilterConfiguration.java) | HTTP 필터 등록. |
-| [TraceContext](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/TraceContext.java) | 루트·실행·부모 UUID와 실행별 증가 순번. |
-| [MdcScope](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/MdcScope.java) | try-with-resources 범위에서 MDC 설정/복원. |
-| [TracedTask](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/TracedTask.java) | 부모를 제출 시점에 잡아 자식 Runnable로 실행합니다. |
-| [TraceSequenceFilter](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/TraceSequenceFilter.java) | 로그 이벤트에 실행 순번을 붙이는 필터. |
+| [Slf4jMDCFilter](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/modules/foundation-servlet/src/main/java/com/titanexchange/logging/Slf4jMDCFilter.java) | HTTP 요청의 추적 범위를 열고 정리합니다. |
+| [Slf4jMDCFilterConfiguration](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/modules/foundation-servlet/src/main/java/com/titanexchange/logging/Slf4jMDCFilterConfiguration.java) | HTTP 필터 등록. |
+| [TraceContext](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/modules/foundation-logging/src/main/java/com/titanexchange/logging/TraceContext.java) | 루트·실행·부모 UUID와 실행별 증가 순번. |
+| [MdcScope](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/modules/foundation-logging/src/main/java/com/titanexchange/logging/MdcScope.java) | try-with-resources 범위에서 MDC 설정/복원. |
+| [TracedTask](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/modules/foundation-logging/src/main/java/com/titanexchange/logging/TracedTask.java) | 부모를 제출 시점에 잡아 자식 Runnable로 실행합니다. |
+| [TraceSequenceFilter](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/modules/foundation-logging/src/main/java/com/titanexchange/logging/TraceSequenceFilter.java) | 로그 이벤트에 실행 순번을 붙이는 필터. |
 
 ## 공통 처리와 업무별 처리
 
@@ -51,9 +51,13 @@ HTTP Filter → TraceContext/MdcScope → 엔진 또는 비동기 자식 실행
 
 주요 역할은 위 표에서 먼저 읽습니다. 아래는 자료형·Mapper·설정까지 포함한 위치 목록입니다.
 
-- [MdcScope.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/MdcScope.java)
-- [Slf4jMDCFilter.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/Slf4jMDCFilter.java)
-- [Slf4jMDCFilterConfiguration.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/Slf4jMDCFilterConfiguration.java)
-- [TraceContext.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/TraceContext.java)
-- [TraceSequenceFilter.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/TraceSequenceFilter.java)
-- [TracedTask.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/TracedTask.java)
+- [MdcScope.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/modules/foundation-logging/src/main/java/com/titanexchange/logging/MdcScope.java)
+- [Slf4jMDCFilter.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/modules/foundation-servlet/src/main/java/com/titanexchange/logging/Slf4jMDCFilter.java)
+- [Slf4jMDCFilterConfiguration.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/modules/foundation-servlet/src/main/java/com/titanexchange/logging/Slf4jMDCFilterConfiguration.java)
+- [TraceContext.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/modules/foundation-logging/src/main/java/com/titanexchange/logging/TraceContext.java)
+- [TraceSequenceFilter.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/modules/foundation-logging/src/main/java/com/titanexchange/logging/TraceSequenceFilter.java)
+- [TracedTask.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/modules/foundation-logging/src/main/java/com/titanexchange/logging/TracedTask.java)
+
+## 독립 사용
+
+추적 본체는 foundation-logging, 웹 필터는 foundation-servlet로 분리했습니다. HTTP 클라이언트만 쓰는 프로젝트는 servlet 모듈이 필요 없습니다. examples/reuse/logging은 부모/자식 UUID와 MDC 정리를, servlet 예제는 설정 Bean 생성을 확인합니다. 자세한 설정·실패 규칙은 [공통 라이브러리 안내](../../development/performance-ha/reusable-modules.md)를 보세요.

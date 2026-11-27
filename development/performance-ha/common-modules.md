@@ -75,29 +75,29 @@ int seconds = RetryDelay.seconds(attempt, 5, 300);
 
 ## 소스 위치
 
-- `src/main/java/com/titanexchange/common/JsonSupport.java`
+- `modules/foundation-json/src/main/java/com/titanexchange/common/JsonSupport.java`
 
-- `src/main/java/com/titanexchange/common/RedisStore.java`
+- `modules/foundation-redis/src/main/java/com/titanexchange/common/RedisStore.java`
 
-- `src/main/java/com/titanexchange/common/TraceHeaders.java`
+- `modules/foundation-http/src/main/java/com/titanexchange/common/TraceHeaders.java`
 
-- `src/main/java/com/titanexchange/common/KafkaTransport.java`
+- `modules/foundation-kafka/src/main/java/com/titanexchange/common/KafkaTransport.java`
 
-- `src/main/java/com/titanexchange/common/RestClients.java`
+- `modules/foundation-http/src/main/java/com/titanexchange/common/RestClients.java`
 
-- `src/main/java/com/titanexchange/common/PollingWorkers.java`
+- `modules/foundation-workers/src/main/java/com/titanexchange/common/PollingWorkers.java`
 
-- `src/main/java/com/titanexchange/common/RetryDelay.java`
+- `modules/foundation-core/src/main/java/com/titanexchange/common/RetryDelay.java`
 
-- `src/main/java/com/titanexchange/common/DeliveryStatus.java`
+- `modules/foundation-core/src/main/java/com/titanexchange/common/DeliveryStatus.java`
 
-- `src/main/java/com/titanexchange/common/ApiProblems.java`
+- `modules/foundation-http/src/main/java/com/titanexchange/common/ApiProblems.java`
 
-- `src/main/java/com/titanexchange/common/PageSlice.java`
+- `modules/foundation-core/src/main/java/com/titanexchange/common/PageSlice.java`
 
-- `src/main/java/com/titanexchange/common/CryptoSupport.java`
+- `modules/foundation-core/src/main/java/com/titanexchange/common/CryptoSupport.java`
 
-- `src/main/java/com/titanexchange/common/Checks.java`
+- `modules/foundation-core/src/main/java/com/titanexchange/common/Checks.java`
 
 ## 기술 공통1~12번 구현·검증 결과 (2026-11-11)
 

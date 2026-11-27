@@ -489,6 +489,7 @@
       "src/main/java/com/titanexchange/admin/AdminKafkaService.java",
       "src/main/java/com/titanexchange/admin/AdminMapper.java",
       "src/main/java/com/titanexchange/admin/AdminMarketMapper.java",
+      "src/main/java/com/titanexchange/admin/AdminNavigationAdvice.java",
       "src/main/java/com/titanexchange/admin/AdminOperationController.java",
       "src/main/java/com/titanexchange/admin/AdminOrder.java",
       "src/main/java/com/titanexchange/admin/AdminOrderReplayController.java",
@@ -569,20 +570,20 @@
     "title": "UUID·MDC·실행 순서 로그",
     "package": "logging",
     "sources": [
-      "src/main/java/com/titanexchange/logging/MdcScope.java",
-      "src/main/java/com/titanexchange/logging/Slf4jMDCFilter.java",
-      "src/main/java/com/titanexchange/logging/Slf4jMDCFilterConfiguration.java",
-      "src/main/java/com/titanexchange/logging/TraceContext.java",
-      "src/main/java/com/titanexchange/logging/TraceSequenceFilter.java",
-      "src/main/java/com/titanexchange/logging/TracedTask.java"
+      "modules/foundation-logging/src/main/java/com/titanexchange/logging/MdcScope.java",
+      "modules/foundation-servlet/src/main/java/com/titanexchange/logging/Slf4jMDCFilter.java",
+      "modules/foundation-servlet/src/main/java/com/titanexchange/logging/Slf4jMDCFilterConfiguration.java",
+      "modules/foundation-logging/src/main/java/com/titanexchange/logging/TraceContext.java",
+      "modules/foundation-logging/src/main/java/com/titanexchange/logging/TraceSequenceFilter.java",
+      "modules/foundation-logging/src/main/java/com/titanexchange/logging/TracedTask.java"
     ],
     "roles": [
-      "src/main/java/com/titanexchange/logging/Slf4jMDCFilter.java",
-      "src/main/java/com/titanexchange/logging/Slf4jMDCFilterConfiguration.java",
-      "src/main/java/com/titanexchange/logging/TraceContext.java",
-      "src/main/java/com/titanexchange/logging/MdcScope.java",
-      "src/main/java/com/titanexchange/logging/TracedTask.java",
-      "src/main/java/com/titanexchange/logging/TraceSequenceFilter.java"
+      "modules/foundation-servlet/src/main/java/com/titanexchange/logging/Slf4jMDCFilter.java",
+      "modules/foundation-servlet/src/main/java/com/titanexchange/logging/Slf4jMDCFilterConfiguration.java",
+      "modules/foundation-logging/src/main/java/com/titanexchange/logging/TraceContext.java",
+      "modules/foundation-logging/src/main/java/com/titanexchange/logging/MdcScope.java",
+      "modules/foundation-logging/src/main/java/com/titanexchange/logging/TracedTask.java",
+      "modules/foundation-logging/src/main/java/com/titanexchange/logging/TraceSequenceFilter.java"
     ]
   },
   {
@@ -721,32 +722,32 @@
     "title": "12개 기술 공통 모듈",
     "package": "common",
     "sources": [
-      "src/main/java/com/titanexchange/common/ApiProblems.java",
-      "src/main/java/com/titanexchange/common/Checks.java",
-      "src/main/java/com/titanexchange/common/CryptoSupport.java",
-      "src/main/java/com/titanexchange/common/DeliveryStatus.java",
-      "src/main/java/com/titanexchange/common/JsonSupport.java",
-      "src/main/java/com/titanexchange/common/KafkaTransport.java",
-      "src/main/java/com/titanexchange/common/PageSlice.java",
-      "src/main/java/com/titanexchange/common/PollingWorkers.java",
-      "src/main/java/com/titanexchange/common/RedisStore.java",
-      "src/main/java/com/titanexchange/common/RestClients.java",
-      "src/main/java/com/titanexchange/common/RetryDelay.java",
-      "src/main/java/com/titanexchange/common/TraceHeaders.java"
+      "modules/foundation-http/src/main/java/com/titanexchange/common/ApiProblems.java",
+      "modules/foundation-core/src/main/java/com/titanexchange/common/Checks.java",
+      "modules/foundation-core/src/main/java/com/titanexchange/common/CryptoSupport.java",
+      "modules/foundation-core/src/main/java/com/titanexchange/common/DeliveryStatus.java",
+      "modules/foundation-json/src/main/java/com/titanexchange/common/JsonSupport.java",
+      "modules/foundation-kafka/src/main/java/com/titanexchange/common/KafkaTransport.java",
+      "modules/foundation-core/src/main/java/com/titanexchange/common/PageSlice.java",
+      "modules/foundation-workers/src/main/java/com/titanexchange/common/PollingWorkers.java",
+      "modules/foundation-redis/src/main/java/com/titanexchange/common/RedisStore.java",
+      "modules/foundation-http/src/main/java/com/titanexchange/common/RestClients.java",
+      "modules/foundation-core/src/main/java/com/titanexchange/common/RetryDelay.java",
+      "modules/foundation-http/src/main/java/com/titanexchange/common/TraceHeaders.java"
     ],
     "roles": [
-      "src/main/java/com/titanexchange/common/JsonSupport.java",
-      "src/main/java/com/titanexchange/common/RedisStore.java",
-      "src/main/java/com/titanexchange/common/TraceHeaders.java",
-      "src/main/java/com/titanexchange/common/KafkaTransport.java",
-      "src/main/java/com/titanexchange/common/RestClients.java",
-      "src/main/java/com/titanexchange/common/PollingWorkers.java",
-      "src/main/java/com/titanexchange/common/RetryDelay.java",
-      "src/main/java/com/titanexchange/common/DeliveryStatus.java",
-      "src/main/java/com/titanexchange/common/ApiProblems.java",
-      "src/main/java/com/titanexchange/common/PageSlice.java",
-      "src/main/java/com/titanexchange/common/CryptoSupport.java",
-      "src/main/java/com/titanexchange/common/Checks.java"
+      "modules/foundation-json/src/main/java/com/titanexchange/common/JsonSupport.java",
+      "modules/foundation-redis/src/main/java/com/titanexchange/common/RedisStore.java",
+      "modules/foundation-http/src/main/java/com/titanexchange/common/TraceHeaders.java",
+      "modules/foundation-kafka/src/main/java/com/titanexchange/common/KafkaTransport.java",
+      "modules/foundation-http/src/main/java/com/titanexchange/common/RestClients.java",
+      "modules/foundation-workers/src/main/java/com/titanexchange/common/PollingWorkers.java",
+      "modules/foundation-core/src/main/java/com/titanexchange/common/RetryDelay.java",
+      "modules/foundation-core/src/main/java/com/titanexchange/common/DeliveryStatus.java",
+      "modules/foundation-http/src/main/java/com/titanexchange/common/ApiProblems.java",
+      "modules/foundation-core/src/main/java/com/titanexchange/common/PageSlice.java",
+      "modules/foundation-core/src/main/java/com/titanexchange/common/CryptoSupport.java",
+      "modules/foundation-core/src/main/java/com/titanexchange/common/Checks.java"
     ]
   },
   {

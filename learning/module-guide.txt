@@ -90,6 +90,10 @@ IntelliJ에서는 각 패키지의 `package-info.java`에서 짧은 설명과 �
 | analytics | Titan 분석 연결 (analytics.md) |
 | analytics-libraries | 독립 Gradle 분석 모듈 (analytics-libraries.md) |
 
+독립 라이브러리로 가져가기
+
+공통 도구의 8개 Gradle 라이브러리, 저장소 밖 소비자9개, 트랜잭션/종료 경계는 재사용 안내 (../../development/performance-ha/reusable-modules.md)를 보세요. 코드를 읽을 때 common과 logging의 소스 위치가 modules/foundation-*로 옮겨진 점에 유의하세요.
+
 
 ========================================================================
 api.md
@@ -1310,6 +1314,7 @@ OIDC는 로그인 연동, 세션은 로그인 상태, CSRF 보호는 브라우�
 |---|---|
 | AdminSecurityConfiguration (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminSecurityConfiguration.java) | 관리자 경로의 로그인·권한·CSRF 정책. |
 | AdminAuthorization (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminAuthorization.java) | 현재 DB의 관리자/권한을 확인하는 공통 경계. |
+| AdminNavigationAdvice (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminNavigationAdvice.java) | 선택 기능의 활성화 여부를 화면에 전달합니다. 메뉴는 활성화 여부와 권한을 함께 검사합니다. |
 | AdminAccess (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminAccess.java) | 이번 요청에서 확인한 관리자 정보. |
 | AdminController (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminController.java) | 기본 관리자 페이지/조회 입구. |
 | AdminOperationController (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/admin/AdminOperationController.java) | 주문·시장 등 관리 조치의 입구. |
@@ -1420,6 +1425,14 @@ compliance 모듈 (compliance.md)이 신원/거래 승인을 확인합니다. �
 
 
 고객 분석 화면은 /admin/analytics입니다. ORDER_READ 권한이 필요하고 AnalyticsController가 ClickHouse에서 분석 결과만 조회합니다. 저장소 실패는 503으로 표시합니다. 연결 모듈 (analytics.md).
+
+메뉴가 보이는 조건
+
+가게 문이 닫혔는데 간판만 켜져 있으면 고객이 헛걸음합니다. 관리자 메뉴도 같습니다. Ramp 기능을 끈 상태에서는 Ramp 메뉴를 숨깁니다. 기능을 켜도 해당 관리자에게 RAMP_MANAGE 권한이 있어야 메뉴가 보입니다.
+
+AdminNavigationAdvice가 설정을 읽어 adminFeatures로 전달하고, layout.html이 설정과 adminAccess 권한을 함께 확인합니다. 주소를 직접 입력하는 경우에는 AdminSecurityConfiguration이 여전히 권한을 검사합니다. 메뉴 숨김은 보안 검사를 대체하지 않습니다.
+
+변경 확인: AdminNavigationTest는 기능 꺼짐·권한 없음·둘 다 충족하는 세 경우의 실제 HTML을 확인합니다. dev/admin_pages_smoke.py는 실행 중 앱에 관리자로 로그인해 화면 링크를 GET으로 방문하고 실패 주소를 남깁니다. 이 검사는 버튼을 눌러 주문을 변경하지 않습니다.
 
 
 ========================================================================
@@ -1584,12 +1597,12 @@ HTTP Filter → TraceContext/MdcScope → 엔진 또는 비동기 자식 실행
 
 | 클래스/파일 | 맡은 일 |
 |---|---|
-| Slf4jMDCFilter (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/Slf4jMDCFilter.java) | HTTP 요청의 추적 범위를 열고 정리합니다. |
-| Slf4jMDCFilterConfiguration (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/Slf4jMDCFilterConfiguration.java) | HTTP 필터 등록. |
-| TraceContext (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/TraceContext.java) | 루트·실행·부모 UUID와 실행별 증가 순번. |
-| MdcScope (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/MdcScope.java) | try-with-resources 범위에서 MDC 설정/복원. |
-| TracedTask (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/TracedTask.java) | 부모를 제출 시점에 잡아 자식 Runnable로 실행합니다. |
-| TraceSequenceFilter (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/TraceSequenceFilter.java) | 로그 이벤트에 실행 순번을 붙이는 필터. |
+| Slf4jMDCFilter (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/modules/foundation-servlet/src/main/java/com/titanexchange/logging/Slf4jMDCFilter.java) | HTTP 요청의 추적 범위를 열고 정리합니다. |
+| Slf4jMDCFilterConfiguration (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/modules/foundation-servlet/src/main/java/com/titanexchange/logging/Slf4jMDCFilterConfiguration.java) | HTTP 필터 등록. |
+| TraceContext (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/modules/foundation-logging/src/main/java/com/titanexchange/logging/TraceContext.java) | 루트·실행·부모 UUID와 실행별 증가 순번. |
+| MdcScope (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/modules/foundation-logging/src/main/java/com/titanexchange/logging/MdcScope.java) | try-with-resources 범위에서 MDC 설정/복원. |
+| TracedTask (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/modules/foundation-logging/src/main/java/com/titanexchange/logging/TracedTask.java) | 부모를 제출 시점에 잡아 자식 Runnable로 실행합니다. |
+| TraceSequenceFilter (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/modules/foundation-logging/src/main/java/com/titanexchange/logging/TraceSequenceFilter.java) | 로그 이벤트에 실행 순번을 붙이는 필터. |
 
 공통 처리와 업무별 처리
 
@@ -1614,12 +1627,16 @@ HTTP Filter → TraceContext/MdcScope → 엔진 또는 비동기 자식 실행
 
 주요 역할은 위 표에서 먼저 읽습니다. 아래는 자료형·Mapper·설정까지 포함한 위치 목록입니다.
 
-- MdcScope.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/MdcScope.java)
-- Slf4jMDCFilter.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/Slf4jMDCFilter.java)
-- Slf4jMDCFilterConfiguration.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/Slf4jMDCFilterConfiguration.java)
-- TraceContext.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/TraceContext.java)
-- TraceSequenceFilter.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/TraceSequenceFilter.java)
-- TracedTask.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/src/main/java/com/titanexchange/logging/TracedTask.java)
+- MdcScope.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/modules/foundation-logging/src/main/java/com/titanexchange/logging/MdcScope.java)
+- Slf4jMDCFilter.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/modules/foundation-servlet/src/main/java/com/titanexchange/logging/Slf4jMDCFilter.java)
+- Slf4jMDCFilterConfiguration.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/modules/foundation-servlet/src/main/java/com/titanexchange/logging/Slf4jMDCFilterConfiguration.java)
+- TraceContext.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/modules/foundation-logging/src/main/java/com/titanexchange/logging/TraceContext.java)
+- TraceSequenceFilter.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/modules/foundation-logging/src/main/java/com/titanexchange/logging/TraceSequenceFilter.java)
+- TracedTask.java (https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/modules/foundation-logging/src/main/java/com/titanexchange/logging/TracedTask.java)
+
+독립 사용
+
+추적 본체는 foundation-logging, 웹 필터는 foundation-servlet로 분리했습니다. HTTP 클라이언트만 쓰는 프로젝트는 servlet 모듈이 필요 없습니다. examples/reuse/logging은 부모/자식 UUID와 MDC 정리를, servlet 예제는 설정 Bean 생성을 확인합니다. 자세한 설정·실패 규칙은 공통 라이브러리 안내 (../../development/performance-ha/reusable-modules.md)를 보세요.
 
 
 ========================================================================
@@ -2082,7 +2099,7 @@ common.md
 
 정산 결과를 외부 기관에 알려주는 일을 생각해 봅시다. 업무 코드는 “누구에게 얼마를 지급했는지”를 정합니다. 공통 코드는 “JSON으로 바꾸고, 연결 시간을 제한하고, 요청 결과를 기록하는 방법”을 담당합니다. 두 곳에서 똑같이 하던 일을 한 곳에서 관리하는 것이 공통화입니다.
 
-이번 범위는 합의한 기술 공통1~12번입니다. 고객/관리자 권한 확인과 금액 검증(13·14번)을 새 구조로 통합한 작업은 아닙니다. 공통 클래스를 만들기만 한 것이 아니라 아래 실제 사용처에 연결했습니다. 독립 Gradle 라이브러리를 배포한 것은 아니며 현재 소스의 common 패키지입니다.
+이번 범위는 합의한 기술 공통1~12번입니다. 고객/관리자 권한 확인과 금액 검증(13·14번)을 새 구조로 통합한 작업은 아닙니다. 공통 클래스를 만들기만 한 것이 아니라 아래 실제 사용처에 연결했습니다. 현재는 8개 foundation-* Gradle 라이브러리로 분리되어 필요한 것만 의존할 수 있습니다. 로컬 Maven 발행과 저장소 밖 소비자 예제로 확인합니다. 분리 구조·최소 예제·설정·트랜잭션 경계 (../../development/performance-ha/reusable-modules.md)를 함께 읽으세요.
 
 용어를 쉽게 풀면
 
@@ -2103,7 +2120,7 @@ TTL은 캐시를 얼마 동안 보관할지입니다. offset은 Kafka에서 어�
 | 3 | 로그·비동기 추적 / TraceHeaders | logging의 UUID/MDC/TracedTask를 유지하고 HTTP 추적 헤더를 공유합니다. | 정산·Ramp·Outbox·파트너 콜백 |
 | 4 | Kafka / KafkaTransport | 클라이언트 생성·send·처리한 한 건의 offset 확정을 제공합니다. | KafkaOrderClients/Publisher/Receiver |
 | 5 | RestClient / RestClients | 연결/응답 제한 시간과 요청 계측을 공유합니다. 라이브러리의 GET/POST API를 그대로 사용합니다. | Outbox·파트너 콜백·정산·Ramp 설정 |
-| 6 | 작업자 실행 / PollingWorkers | 시작·반복·유휴 대기·중단·종료 대기를 담당합니다. | SettlementWorker와 RampWorker |
+| 6 | 작업자 실행 / PollingWorkers | 시작·반복·유휴 대기·중단·종료 대기를 담당합니다. | SettlementWorker·RampWorker·AnalyticsRelay |
 | 7 | 재시도 간격 / RetryDelay | 초기 간격부터 두 배씩 늘려 최대 간격에서 멈춥니다. | OutboxStore와 PartnerCallbackStore |
 | 8 | 외부 요청 결과 / DeliveryStatus | SUCCESS/TEMPORARY_FAILURE/PERMANENT_FAILURE/UNKNOWN을 구분합니다. | Outbox DeliveryResult와 PartnerCallbackStore |
 | 9 | 오류 응답 / ApiProblems | ProblemDetail에 실행 UUID와 루트 UUID를 붙입니다. | ApiExceptionHandler |
@@ -2126,7 +2143,7 @@ TTL은 캐시를 얼마 동안 보관할지입니다. offset은 Kafka에서 어�
 
 고장 나거나 중복 요청이 들어오면
 
-Redis 장애는 기존 시세 서비스가 DB 조회 제한과 함께 처리합니다. Kafka 발송 결과가 불명확하면 기존 주문 발행자가 같은 이벤트를 재처리하고 수신자가 중복을 제거합니다. HTTP 시간 초과는 정산 성공/실패로 단정하지 않습니다. 작업자 종료 신호는 interrupt로 전달하고 기존10초 종료 확인을 유지합니다. JSON 오류는 그대로 상위 업무로 전달됩니다. 공통화 때문에 실패를 정상 응답으로 바꾸는 처리는 없습니다.
+Redis 장애는 기존 시세 서비스가 DB 조회 제한과 함께 처리합니다. Kafka 발송 결과가 불명확하면 기존 주문 발행자가 같은 이벤트를 재처리하고 수신자가 중복을 제거합니다. HTTP 시간 초과는 정산 성공/실패로 단정하지 않습니다. 작업자 종료 신호는 interrupt로 전달하고 전체 작업자의 종료 확인을 합쳐 기본10초로 제한합니다. 대기 시간이 지나도 살아 있으면 종료 미확인 오류로 남기고 재시작하지 않습니다. JSON 오류는 그대로 상위 업무로 전달됩니다. 공통화 때문에 실패를 정상 응답으로 바꾸는 처리는 없습니다.
 
 어디를 고치고 어떻게 확인하나요?
 
@@ -2153,29 +2170,29 @@ int seconds = RetryDelay.seconds(attempt, 5, 300);
 
 소스 위치
 
-- `src/main/java/com/titanexchange/common/JsonSupport.java`
+- `modules/foundation-json/src/main/java/com/titanexchange/common/JsonSupport.java`
 
-- `src/main/java/com/titanexchange/common/RedisStore.java`
+- `modules/foundation-redis/src/main/java/com/titanexchange/common/RedisStore.java`
 
-- `src/main/java/com/titanexchange/common/TraceHeaders.java`
+- `modules/foundation-http/src/main/java/com/titanexchange/common/TraceHeaders.java`
 
-- `src/main/java/com/titanexchange/common/KafkaTransport.java`
+- `modules/foundation-kafka/src/main/java/com/titanexchange/common/KafkaTransport.java`
 
-- `src/main/java/com/titanexchange/common/RestClients.java`
+- `modules/foundation-http/src/main/java/com/titanexchange/common/RestClients.java`
 
-- `src/main/java/com/titanexchange/common/PollingWorkers.java`
+- `modules/foundation-workers/src/main/java/com/titanexchange/common/PollingWorkers.java`
 
-- `src/main/java/com/titanexchange/common/RetryDelay.java`
+- `modules/foundation-core/src/main/java/com/titanexchange/common/RetryDelay.java`
 
-- `src/main/java/com/titanexchange/common/DeliveryStatus.java`
+- `modules/foundation-core/src/main/java/com/titanexchange/common/DeliveryStatus.java`
 
-- `src/main/java/com/titanexchange/common/ApiProblems.java`
+- `modules/foundation-http/src/main/java/com/titanexchange/common/ApiProblems.java`
 
-- `src/main/java/com/titanexchange/common/PageSlice.java`
+- `modules/foundation-core/src/main/java/com/titanexchange/common/PageSlice.java`
 
-- `src/main/java/com/titanexchange/common/CryptoSupport.java`
+- `modules/foundation-core/src/main/java/com/titanexchange/common/CryptoSupport.java`
 
-- `src/main/java/com/titanexchange/common/Checks.java`
+- `modules/foundation-core/src/main/java/com/titanexchange/common/Checks.java`
 
 기술 공통1~12번 구현·검증 결과 (2026-11-11)
 

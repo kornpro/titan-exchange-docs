@@ -480,3 +480,14 @@ Kafka 7일·ClickHouse 90일을 기본으로 하며 보관량·상태 크기·�
 개발 실행 경로: dev/env.sh → environment.py → 기존 Compose/준비 스크립트. 컨테이너: PostgreSQL·Keycloak·Redis·Kafka·Filebeat·Logstash·Elasticsearch·Kibana·ClickHouse. 호스트: 거래 Java 앱·알림 수신기·Streams·Sink. 분석 스위치는 마이그레이션 후 앱 최종 실행 전에 선택 구성에 맞춰 적용합니다. 비밀은 Git 제외 runtime에 보존합니다.
 
 통합 환경 보완: JDK 25 자동 선택, 인증서/신뢰 저장소 자동 복구와 Keycloak 인증서 지문 label, 중복 실행 파일 잠금, 저장소 전용 소켓을 통한 앱·작업자 우선 종료, 실제 연결 verify를 추가했습니다. PC 전역 Java와 OS 신뢰는 변경하지 않습니다.
+
+## 관리자 선택 기능의 화면 경계 (2026-11-27)
+
+AdminNavigationAdvice → adminFeatures → 공통 layout 및 Kafka 화면 링크 순서로 기능 설정을 전달합니다. 메뉴 노출은 설정과 AdminAccess 권한이 모두 충족되어야 합니다. 실제 HTTP 접근은 기존 AdminSecurityConfiguration에서 검사합니다. 금융 처리·DB 구조는 바꾸지 않습니다. [전체 점검표](../full-feature-audit.md).
+
+
+## 2026-11-27 공통 모듈 독립 사용 보강
+
+앱 → foundation-core/json/http/redis/kafka/logging/servlet/workers → 외부 라이브러리 구조입니다. 거래소 클래스의 역방향 참조를 검사하며, 일반 classpath 배포를 기준으로 합니다. DB 스키마와 금융 순서는 유지했습니다. [10가지 정리 기준·사용 예제·트랜잭션 설명](reusable-modules.md).
+
+로그 원본 검증도 앱 ECS와 분석 작업자 MDC 파일을 함께 읽습니다. Kibana의 같은 root_uuid에는 여러 프로세스 로그가 합쳐지므로 앱 파일 하나만과 비교하지 않습니다.

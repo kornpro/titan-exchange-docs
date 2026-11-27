@@ -12,7 +12,9 @@ items = json.loads((folder / 'coverage.json').read_text(encoding='utf-8'))
 java = source / 'src/main/java/com/titanexchange'
 if not java.is_dir():
     raise SystemExit('소스 저장소의 Java 경로를 찾지 못했습니다.')
-packages = {path.name for path in java.iterdir() if path.is_dir()}
+java_roots = [java] + sorted((source / 'modules').glob('foundation-*/src/main/java/com/titanexchange'))
+packages = {path.name for root in java_roots for path in root.iterdir()
+            if path.is_dir() and any(path.rglob('*.java'))}
 covered = {item['package'] for item in items if item['package']}
 errors = []
 if packages != covered:
@@ -32,21 +34,23 @@ for item in items:
             errors.append(f'{document.name}: 소스 링크 누락: {name}')
     package = item['package']
     if package:
-        actual = {p.relative_to(source).as_posix() for p in (java / package).rglob('*.java')
+        actual = {p.relative_to(source).as_posix() for root in java_roots
+                  for p in (root / package).rglob('*.java')
                   if p.name != 'package-info.java'}
         listed = set(item['sources'])
         if actual != listed:
             errors.append(f'{package}: 파일 목록 불일치: 추가={sorted(actual-listed)}, 삭제={sorted(listed-actual)}')
-        info = java / package / 'package-info.java'
-        if not info.exists() or ('learning/modules/' + package + '.md') not in info.read_text(encoding='utf-8'):
+        infos = [root / package / 'package-info.java' for root in java_roots]
+        if not any(info.exists() and ('learning/modules/' + package + '.md') in info.read_text(encoding='utf-8') for info in infos):
             errors.append(f'{package}: 코드 패키지 설명/문서 링크 없음')
 # 독립 Gradle 라이브러리도 새 클래스가 설명 목록에서 빠지지 않게 확인합니다.
 library_item = next((item for item in items if item['module'] == 'analytics-libraries'), None)
 if library_item:
     actual = {p.relative_to(source).as_posix() for p in (source / 'modules').rglob('*.java')
               if '/src/main/java/' in p.as_posix() and p.name != 'package-info.java'}
-    if actual != set(library_item['sources']):
-        errors.append('analytics-libraries: Java 소스 범위가 안내서와 다릅니다.')
+    listed = {name for item in items for name in item['sources'] if name.startswith('modules/')}
+    if actual != listed:
+        errors.append(f'독립 라이브러리 범위 불일치: 추가={sorted(actual-listed)}, 삭제={sorted(listed-actual)}')
 root_files = {p.name for p in java.glob('*.java')}
 if root_files != {'TitanExchangeApplication.java'}:
     errors.append(f'루트 진입점 설명 확인 필요: {sorted(root_files)}')

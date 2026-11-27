@@ -1,5 +1,7 @@
 # Titan Exchange 문서
 
+[2026-11-27 기능별 전체 점검](development/full-feature-audit.md)에서 실제 검사 범위·발견한 문제·보완 사항을 확인하세요.
+
 코드를 읽는 분은 [전체 모듈 설명서](learning/modules/README.md)와 [한 파일 교육 텍스트](learning/module-guide.txt)를 보세요. 업무 예시 → 용어 → 처리 순서 → 클래스 역할 → 공통/업무별 처리 → 실패와 변경 위치를 같은 형식으로 제공합니다.
 
 로그 수집은 **Filebeat → Logstash → Elasticsearch → Kibana**를 필수 경로로 사용합니다. [쉬운 Logstash 안내](development/logstash-guide.md)에서 디스크 큐와 검증 범위를 확인하세요.
@@ -181,3 +183,6 @@
 [Bitcoin 지갑 잔고 대사](development/bitcoin-wallet-check-guide.md): 실제 지갑 총액과 초기 자금·청산 원장을 비교하고 미확정 처리 시차와 기준액 부재를 구분합니다.
 
 [Bitcoin 지갑 정기 대사·이력·경보](development/bitcoin-wallet-schedule-guide.md): 정기 관측 결과 저장, 문제 상태별 중복 경보 방지, 관리자 커서 조회와 실행 UUID 추적을 설명합니다.
+
+- [공통 모듈 독립 사용: 10가지 정리 기준](development/performance-ha/reusable-modules.md) — 필요한 도구만 가져오는 방법과 실패/종료 규칙.
+- [공통 모듈 교육 텍스트](learning/reusable-modules.txt)
