@@ -9,3 +9,7 @@
 - [교육자료](../../learning/skylens.txt)
 
 원본 sky-hub-agent-front의 Vue 3·TypeScript·Pinia·Router와 레이아웃/페이지/서비스 분리 방식을 참고했습니다. 실제 Java 업무 서버와 기기 실증은 후속 범위입니다.
+
+## 실행 환경
+
+local/staging/production 프로파일과 Supabase 이전/가입/배포 순서는 [deployment.md](deployment.md)에 있습니다. 실제 외부 연결과 배포는 서비스 계정 생성 후 검증해야 합니다.

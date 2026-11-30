@@ -35,3 +35,13 @@ Login.vue → api.login → auth.login → 비밀번호 해시/역할 검사 →
 정비사는 자신의 배정 작업만 제출할 수 있고, 책임자/관리자만 배정·검토할 수 있습니다. UI 메뉴를 숨기는 것과 별도로 서버에서 권한을 검사합니다. 읽기 자료는 센터 전체에 공유합니다. 로그아웃 시 세션과 SSE 연결을 종료합니다.
 한 브라우저에서 탭만 나누면 로그인 계정을 공유합니다. 정비사/책임자를 동시에 보여주려면 별도 기기나 브라우저 프로필을 사용합니다.
 인증 구현 위치는 server/auth.mjs와 src/stores/workspace.ts이며 계정 관리·비밀번호 복구·MFA는 아직 포함하지 않습니다.
+
+
+환경 분리와 클라우드 저장 (2026-11-30)
+업무 예시: 노트북 테스트와 CEO 스테이징 자료가 서로 바뀌지 않게 한다.
+용어: 프로파일은 실행 환경 선택, Supabase는 DB와 파일 보관, Render는 화면/서버 실행이다.
+실제 동작: local은 파일, staging/production은 각각 다른 Supabase 프로젝트를 사용한다. 클라우드 설정이 빠지거나 환경 표식이 맞지 않으면 실행을 중단한다. 기존 SkyLens 인증을 유지하고 계정 해시와 세션을 DB에 보관한다. Supabase Auth 도입은 아니다. 첨부는 비공개 버킷에서 로그인 서버를 통해 제공한다. 동시 수정은 DB 버전 비교로 충돌을 검출한다.
+코드: config.mjs → storage.mjs → Supabase REST/Storage. auth.mjs는 세션 저장소를 사용한다. init-cloud.mjs는 비어 있는 대상만 초기화하며 --from-local은 스테이징에 로컬 자료를 복사한다.
+장애: 저장소 접속 실패 때 로컬로 바꾸지 않는다. 기존 제출이 저장되었는지 불확실하면 화면 재조회 후 같은 요청 식별자로 다시 보낸다. 클라우드 세션은 재시작 뒤에도 유지되지만 local은 폐기된다.
+변경 위치: skylens/docs/deployment.md, server/config.mjs, server/storage.mjs, supabase/001_storage.sql, render.yaml.
+검증: 빌드/7개 테스트 통과. Supabase 검사는 모의이며 실제 DB 권한·파일·Render 배포와 휴대폰 접속은 사용자 가입 후 확인한다. production 설정만으로 실제 운영 가능한 항공 정비 시스템이 된 것은 아니다.
