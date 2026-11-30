@@ -1,0 +1,30 @@
+SkyLens 목업을 이해하는 순서
+
+1. 업무 예시
+정비사가 휴대폰으로 항공기의 관찰 내용을 작성하고 검토를 요청합니다. 책임자의 노트북에 기록이 나타나고, 보완이나 검토 완료를 처리하면 휴대폰에도 반영됩니다. 실제 항공기의 운항을 승인하는 기능이 아닙니다.
+
+2. 용어
+Vue는 화면을 구성하고, Pinia는 화면 자료를 관리합니다. Router는 주소에 따라 페이지를 선택합니다. API 서비스는 화면의 요청을 서버로 전달합니다. SSE는 서버가 변경 사항을 브라우저로 보내는 연결입니다.
+
+3. 호출 순서
+Tasks.vue → workspace.action → api.action → server/index.mjs → state.transition → 파일 저장 → SSE → 각 기기의 Pinia 갱신.
+촬영과 녹음은 Live.vue/capture.ts → api.upload → media 폴더 저장 → 첨부 URL을 작업 기록에 포함하는 순서입니다.
+
+4. 공통/업무 경계
+공통 레이아웃·상태 뱃지·첨부 표시는 재사용합니다. 점검 기록과 검토 전환은 업무 기능입니다. 실제 안경 SDK와 AI 추론은 아직 연결하지 않았으며 화면에 모의라고 표시합니다.
+
+5. 장애와 확인
+인터넷이 없어도 같은 Wi-Fi의 노트북 서버에 접근할 수 있습니다. HTTPS를 신뢰하려면 휴대폰에 공개 CA 인증서를 설치해야 합니다. 개인키는 공유하지 않습니다. Wi-Fi의 기기 격리·방화벽은 별도로 확인합니다.
+서버 중단 시 재연결 표시가 나타납니다. 열린 페이지에서 오프라인 제출한 텍스트는 기기에 보관하며 기기 화면에서 재전송합니다. 미디어 오프라인 큐는 없습니다.
+
+6. 변경 위치와 범위 목록
+공통: src/views/layout, src/components, src/routes
+업무: src/views/pages/{Dashboard,Tasks,Live,Review,Knowledge,Devices,Login}.vue
+상태: src/stores/{workspace,capture}.ts
+통신: src/services/api.ts
+서버: server/{index,state}.mjs
+인증서: scripts/cert.mjs
+시험: tests/{state,server}.test.mjs
+
+7. 검증과 다음 단계
+Vue 빌드, 단위 상태 검사, 실제 HTTP/SSE·저장·재시작 시험, 데스크톱 UI 제출/검토 흐름을 확인했습니다. iPhone Chrome과 Android Chrome의 실제 촬영·녹음·인증서 신뢰는 기기 연결 후 검증해야 합니다. 모바일 크기의 데스크톱 화면을 확인한 것을 실기기 시험이라고 부르지 않습니다.
