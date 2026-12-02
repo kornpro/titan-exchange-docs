@@ -825,20 +825,31 @@
     "title": "독립 Rust Ballista 분석",
     "package": "",
     "sources": [
+      "applications/rust-analytics/crates/analytics-api/src/jobs.rs",
+      "applications/rust-analytics/crates/analytics-api/src/main.rs",
+      "applications/rust-analytics/crates/analytics-api/src/worker.rs",
       "applications/rust-analytics/crates/cluster-runtime/src/bin/executor.rs",
       "applications/rust-analytics/crates/cluster-runtime/src/bin/scheduler.rs",
       "applications/rust-analytics/crates/compute-ballista/examples/reuse.rs",
       "applications/rust-analytics/crates/compute-ballista/src/lib.rs",
-      "applications/rust-analytics/crates/market-analysis/src/lib.rs",
-      "applications/rust-analytics/crates/analytics-api/src/main.rs"
+      "applications/rust-analytics/crates/dataset-snapshot/src/lib.rs",
+      "applications/rust-analytics/crates/job-store/src/lib.rs",
+      "applications/rust-analytics/crates/market-analysis/src/bin/sample-generator.rs",
+      "applications/rust-analytics/crates/market-analysis/src/lib.rs"
     ],
     "roles": [
+      "applications/rust-analytics/crates/analytics-api/src/jobs.rs",
+      "applications/rust-analytics/crates/analytics-api/src/main.rs",
+      "applications/rust-analytics/crates/analytics-api/src/worker.rs",
       "applications/rust-analytics/crates/cluster-runtime/src/bin/executor.rs",
       "applications/rust-analytics/crates/cluster-runtime/src/bin/scheduler.rs",
       "applications/rust-analytics/crates/compute-ballista/examples/reuse.rs",
       "applications/rust-analytics/crates/compute-ballista/src/lib.rs",
+      "applications/rust-analytics/crates/dataset-snapshot/src/lib.rs",
+      "applications/rust-analytics/crates/job-store/src/lib.rs",
+      "applications/rust-analytics/crates/market-analysis/src/bin/sample-generator.rs",
       "applications/rust-analytics/crates/market-analysis/src/lib.rs",
-      "applications/rust-analytics/crates/analytics-api/src/main.rs"
+      "applications/rust-analytics/crates/job-store/src/schema.sql"
     ]
   }
 ]

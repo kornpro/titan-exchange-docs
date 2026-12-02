@@ -383,3 +383,12 @@ HTTP → Rust API → market-analysis → compute-ballista → scheduler → exe
 동시 계산 1개, 결과 시장 최대 1000개, HTTP 응답 대기 120초; 대기는 취소를 보장하지 않습니다.
 새 프로세스의 장애는 거래소 쓰기 경로와 분리합니다. 영구 작업 저장/복구는 후속 범위입니다.
 [설계와 쉬운 모듈 교육](rust-analytics.md). 로컬 여러 컨테이너와 독립 서버 검증을 구분합니다.
+
+## Rust 분석 2차: 대량 입력·작업·결과 보관 (2026-12-02)
+
+독립 Rust 앱에 CSV/Parquet 입력과 불변 스냅샷, SQLite 작업/결과 저장을 추가합니다.
+계산은 executor2개에 분산하고 API는 결과1000시장만 수신합니다. 중복검사는 ID별 GROUP BY입니다.
+작업은 접수키로 중복을 방지하고, 스냅샷 확정 후 QUEUED로 저장합니다.
+QUEUED→RUNNING→SUCCEEDED/FAILED; 재시작 시 RUNNING→INTERRUPTED, 명시적 재실행은 같은 사본으로 합니다.
+결과와 성공 상태를 함께 저장합니다. 원격 계산의 exactly-once와 운영 HA는 보장하지 않습니다.
+[현재 설계와 후속](rust-analytics.md). 이전 1차 기록의 “영구 작업 없음”은 이 단계에서 보완됐습니다.

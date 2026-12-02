@@ -51,6 +51,14 @@ if library_item:
     listed = {name for item in items for name in item['sources'] if name.startswith('modules/')}
     if actual != listed:
         errors.append(f'독립 라이브러리 범위 불일치: 추가={sorted(actual-listed)}, 삭제={sorted(listed-actual)}')
+# Rust crate도 새 소스가 교육자료에서 빠지지 않게 확인합니다.
+rust_item = next((item for item in items if item['module'] == 'rust-analytics'), None)
+if rust_item:
+    actual = {p.relative_to(source).as_posix()
+              for p in (source / 'applications/rust-analytics/crates').rglob('*.rs')}
+    listed = set(rust_item['sources'])
+    if actual != listed:
+        errors.append(f'Rust 소스 범위 불일치: 추가={sorted(actual-listed)}, 삭제={sorted(listed-actual)}')
 root_files = {p.name for p in java.glob('*.java')}
 if root_files != {'TitanExchangeApplication.java'}:
     errors.append(f'루트 진입점 설명 확인 필요: {sorted(root_files)}')
