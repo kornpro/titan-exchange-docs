@@ -1,5 +1,33 @@
 # 현재 어디까지 했나요?
 
+## 독립 Rust Ballista 분석 앱 (2026-12-02)
+
+### 구현
+- 소스 `applications/rust-analytics`는 독립 Cargo workspace입니다. 기존 Java 앱/Streams에 의존하지 않고 별도로 실행합니다.
+- 4개 crate: compute-ballista(공통), market-analysis(업무), analytics-api(HTTP), cluster-runtime(Ballista 시작).
+- Ballista 54.0.0 / DataFusion 54.2.0 / Rust 1.94.1 및 Cargo.lock 고정. 실제 컴파일 중 발견한 DataFusion 패치 버전 혼합 오류를 맞춰 수정했습니다.
+- Docker Compose scheduler 1개, executor 2개, API 1개. 로컬 포트 18080, 백그라운드 실행, 별도 stop/restart/status/logs/verify/test/reuse.
+- Mac에서 필요 시 Homebrew 공식 설치기와 Docker/Python 설치 진행. Rust는 빌드 컨테이너 안에만 설치. Linux는 Docker/Compose/Python 선행 설치 필요.
+- 고정 CSV 입력의 중복 ID·빈값·음수 검사, DECIMAL(30,8) 시장별 집계, 문자열 금액 응답. 동시 실행 1개/시장 1000개 제한, 요청 UUID JSON 로그.
+- 빌드 2 CPU/6GiB 상한, 실행 컨테이너 메모리 상한 합계 6GiB. 로그 파일 10MB×3으로 컨테이너별 제한.
+
+### 실제 확인
+- 현재 Apple Silicon Mac의 Docker 29.9.3에서 이미지 빌드, 4개 서비스 기동, executor 2개 등록 및 양쪽 작업 실행 로그 확인.
+- 실제 HTTP 집계: BTC-KRW 2건/150.30000000/수수료0.15000000, ETH-KRW 2건/500.00000000/수수료0.50000000.
+- 공통 crate만 사용하는 예제를 별도로 빌드하고 실제 클러스터에서 total=30 확인.
+- 경로 검증 단위 검사 1개, Rust fmt, workspace 테스트/예제 빌드 통과.
+- 실제 HTTP: 경로 침범400, 없는 데이터셋404, 중복ID422, 음수422, 이후 정상 요청200 확인.
+- stop → up 재실행 후 executor 등록/Decimal 결과 확인 재통과. 기존 agentflow-mysql은 계속 실행 중이며 시작 시각 유지.
+- 모듈 소스 목록/설명/교육 텍스트 일치, 셸 문법 확인. runtime 결과·바이너리·빌드 캐시는 Git 제외.
+
+### 제한과 후속
+- 같은 Mac의 여러 컨테이너 실습이며, 새 빈 PC 최초 설치/독립 호스트 HA/대용량 처리량은 검증하지 않았습니다.
+- CSV 기반 읽기 전용 분석입니다. 원본은 실행 중 불변이어야 합니다. Parquet/S3 입력·자동 수집은 후속 개발입니다.
+- 영구 작업 대장·결과 보관·작업 취소 API·자동 재시도·운영 인증·ELK 연결은 아직 없습니다.
+- 120초는 HTTP 응답 제한이며 계산 취소를 뜻하지 않습니다. 계산이 계속되면 슬롯도 유지합니다.
+- [설계](rust-analytics.md), [모듈 설명](../../learning/modules/rust-analytics.md), [교육 텍스트](../../learning/rust-analytics.txt), [설치](../environment/05-rust-analytics.md).
+
+
 ## 새 Mac 최초 설치와 시작 안내 (2026-11-27)
 
 - 구현: `dev/setup.sh`가 없는 Homebrew·Git·Python·OpenSSL·curl·Java 25·Docker Desktop을 설치하고 기존 통합 실행기로 연결합니다. IntelliJ는 선택 설치입니다. 계획만 보기/설치 점검/base/full 옵션을 제공합니다.

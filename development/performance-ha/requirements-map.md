@@ -252,3 +252,7 @@ Kafka 7일·ClickHouse 90일을 기본으로 하며 보관량·상태 크기·�
 월별 파티션/커서 조회에 더해 물리 읽기 복제, 고객별 이력 DB 분산, BRIN·GIN 측정, 통계 유지와 보관/복원 경로를 구현했습니다. 운영 경험 평가는 제외하며, 독립 서버 처리량·장애 보장은 별도 검증입니다.
 
 [구조·실행·측정과 제한](large-data.md) / [초보 교육](../../learning/database-large-data.txt).
+
+## 추가 요청: 독립 Rust Ballista 애플리케이션 (2026-12-02)
+
+기존 Rust 수수료 커널 비교와 별도로 분산 분석 앱을 추가합니다. Java 앱/Streams에 합치지 않고 독립 Cargo workspace로 실행합니다. 공통 모듈·로컬 클러스터·교육은 [설명](rust-analytics.md), 실제 검증은 progress.md를 따릅니다. 대규모 성능과 운영 HA 완료로 대체하지 않습니다.

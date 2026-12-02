@@ -819,5 +819,26 @@
       "src/main/java/com/titanexchange/history/TradeHistoryReads.java"
     ],
     "roles": []
+  },
+  {
+    "module": "rust-analytics",
+    "title": "독립 Rust Ballista 분석",
+    "package": "",
+    "sources": [
+      "applications/rust-analytics/crates/cluster-runtime/src/bin/executor.rs",
+      "applications/rust-analytics/crates/cluster-runtime/src/bin/scheduler.rs",
+      "applications/rust-analytics/crates/compute-ballista/examples/reuse.rs",
+      "applications/rust-analytics/crates/compute-ballista/src/lib.rs",
+      "applications/rust-analytics/crates/market-analysis/src/lib.rs",
+      "applications/rust-analytics/crates/analytics-api/src/main.rs"
+    ],
+    "roles": [
+      "applications/rust-analytics/crates/cluster-runtime/src/bin/executor.rs",
+      "applications/rust-analytics/crates/cluster-runtime/src/bin/scheduler.rs",
+      "applications/rust-analytics/crates/compute-ballista/examples/reuse.rs",
+      "applications/rust-analytics/crates/compute-ballista/src/lib.rs",
+      "applications/rust-analytics/crates/market-analysis/src/lib.rs",
+      "applications/rust-analytics/crates/analytics-api/src/main.rs"
+    ]
   }
 ]

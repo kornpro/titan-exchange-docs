@@ -523,3 +523,13 @@ V46 관계 정의 보존 → FK 제거 → 업무 사전 검증/앱 역할 제�
 ### Docker 업데이트와 로그 공유 보완 (2026-11-30)
 
 단일 앱 로그 파일 대신 로그 전용 디렉터리를 Filebeat에 공유합니다. 기존 app.log 경로는 링크로 유지하며 비밀값이 있는 runtime 전체는 공유하지 않습니다. 최초 준비 및 기존 파일 충돌 처리는 prepare-app-log.sh에서 담당합니다. 실제 결과는 환경 시작 안내의 Docker 업데이트 항목을 참고하세요.
+
+## 2026-12-02: 독립 Rust Ballista 분석 앱
+
+기존 Kafka Streams와 분리된 applications/rust-analytics를 추가합니다.
+HTTP → Rust API → market-analysis → compute-ballista → scheduler → executor 2개 → HTTP 결과입니다.
+공통 계산 모듈은 거래소 업무 클래스를 의존하지 않습니다. Java JVM에 JNI로 넣지 않습니다.
+고정 CSV 입력을 읽고 Decimal 합계를 반환합니다. 입력은 모든 컨테이너에 읽기 전용 공유합니다.
+동시 계산 1개, 결과 시장 최대 1000개, HTTP 응답 대기 120초; 대기는 취소를 보장하지 않습니다.
+새 프로세스의 장애는 거래소 쓰기 경로와 분리합니다. 영구 작업 저장/복구는 후속 범위입니다.
+[설계와 쉬운 모듈 교육](rust-analytics.md). 로컬 여러 컨테이너와 독립 서버 검증을 구분합니다.
