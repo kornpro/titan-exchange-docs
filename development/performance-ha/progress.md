@@ -1,5 +1,14 @@
 # 현재 어디까지 했나요?
 
+## 새 PC 데이터 이전 안내 (2026-12-04)
+
+- [DB·지갑·분석 결과 백업/복원 절차](../environment/06-move-computer.md)를 추가하고 환경 교육 텍스트·인수인계에 연결했습니다.
+- 실제 Compose/실행 코드와 Docker 볼륨 이름을 읽어 대조했습니다. DB와 cold tablespace, 인증, Kafka/Streams, ClickHouse, Bitcoin regtest, Rust SQLite와 입력 사본을 함께 다룹니다.
+- 동일 CPU/이미지 버전의 정지 복사와 다른 플랫폼의 논리 이전을 구분하고 기존 볼륨 덮어쓰기를 차단하는 예제를 제공했습니다. Elasticsearch 인덱스는 별도 스냅샷 대상입니다.
+- 문서 명령 문법·링크·교육 텍스트 일치를 확인했습니다. 실제 데이터 백업, 서비스 중단, 새 PC 복원은 실행하지 않았습니다.
+- 조회 당시 Rust executor 2개가 Restarting이었습니다. 이번 문서 작업에서 재시작/수리하지 않았으며, 이전 전 확인 대상입니다.
+
+
 ## Rust 분석 2차: 대량 Parquet·작업·결과 저장 (2026-12-02)
 
 ### 구현

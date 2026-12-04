@@ -92,3 +92,6 @@ IntelliJ 실행 구성에는 RAMP_API_ENABLED, RAMP_WORKER_ENABLED, RAMP_PROVIDE
 켜기: `./dev/env.sh up --profile full`. 끄기: `./dev/env.sh stop --profile full`. 켠 뒤 터미널을 닫아도 앱이 유지됩니다. 컴퓨터 재부팅 뒤에는 다시 켜야 합니다. 상세 상태·실패 확인은 [매일 사용](04-troubleshooting.md)을 보세요.
 
 별도 앱: [Rust Ballista 분석 환경](05-rust-analytics.md). 기존 금융/Streams 환경과 독립 실행합니다.
+
+
+기존 PC의 데이터를 살려 옮길 때는 [DB·지갑·분석 결과 이사 안내](06-move-computer.md)를 먼저 읽으세요. 새 환경 생성과 기존 데이터 복원은 서로 다릅니다.
