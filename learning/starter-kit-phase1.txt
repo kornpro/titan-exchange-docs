@@ -1,0 +1,56 @@
+프리랜서용 Spring Boot 스타터 실습
+
+작업 메모 두 건을 입력하고 페이지당 한 건씩 읽어 보세요.
+번호 페이지는 전체 몇 페이지인지 알려 줍니다.
+커서 페이지는 보고서처럼 앞에서부터 이어서 읽을 때 씁니다.
+마지막으로 받은 프로젝트 ID가 11이면 다음 요청의 after는 11입니다.
+
+1. 폴더만 복사해서 실제 DB로 시작하기
+
+backend-spring 폴더 전체를 새 위치에 복사합니다.
+Java 25, Docker Compose를 준비하고 .env.example을 .env로 복사합니다.
+STARTER_DB_PASSWORD와 로컬 계정 두 값을 입력하고 환경에 적용합니다.
+docker compose up -d --wait postgres로 PostgreSQL을 올립니다.
+./gradlew clean test :sample-app:bootJar로 테스트하고 ./run.sh로 시작합니다.
+테스트는 PostgreSQL에 일회용 스키마를 만들어 사용한 뒤 정리합니다.
+
+2. 로그인과 저장소 구분하기
+
+GET /api/auth/csrf로 받은 세션 쿠키와 토큰을 POST /api/auth/login에 보냅니다.
+로그인에 성공하면 쿠키를 갱신하고 쓰기 API 전에 CSRF 토큰을 다시 받습니다.
+GET /api/auth/me는 로그인 사용자를 반환합니다. 세션은 앱의 HttpSession에 있습니다.
+프로젝트·작업 메모·처리 이벤트는 PostgreSQL에 저장됩니다.
+
+JPA 프로젝트는 ProjectController → ProjectRepository → projects 순서입니다.
+MyBatis 작업 메모는 WorkNoteController → WorkNoteDao → WorkNoteMapper.xml 순서입니다.
+SQL을 쓰는 팀은 CrudMapper를 상속하고 XML에 CRUD와 조건 검색을 둡니다.
+다중 행 INSERT와 JPA 저장은 같은 쓰기 트랜잭션에 넣을 수 있습니다.
+
+3. 쓰기 DB와 조회 DB를 두는 경우
+
+먼저 PostgreSQL 한 대로 기능을 확인합니다. 읽기 엔드포인트가 준비되면
+STARTER_READ_DB_ENABLED와 읽기 DB 환경변수를 설정합니다.
+Flyway와 쓰기 트랜잭션은 쓰기 연결만 사용합니다. 읽기 전용 트랜잭션은
+읽기 풀이 설정되어 있으면 그 풀에서 연결을 선택합니다.
+쓰기 직후 같은 고객이 방금 만든 결과를 읽어야 하면 쓰기 경로에서 읽습니다.
+별도 읽기 인스턴스는 복제 지연 가능성을 고려해 화면과 업무를 선택합니다.
+
+4. 파일과 외부 연동 붙이기
+
+작업 파일은 POST /api/uploads의 multipart file로 보냅니다.
+사진은 POST /api/uploads/thumbnail에서 PNG/JPEG를 확인하고 썸네일을 저장합니다.
+다른 서비스가 파일을 읽어야 한다면 S3 Bean과 DB 파일 메타데이터를 연결합니다.
+RestClient, Redis, Kafka, RabbitMQ, SMTP, AWS S3/SQS/SNS, MongoDB,
+Elasticsearch, SFTP는 .env.example의 원하는 설정만 켭니다.
+OAuth2 Client Credentials가 필요한 파트너 REST는 등록 이름을 추가합니다.
+
+5. 문의 대응과 재요청 처리
+
+API 응답의 X-Request-ID를 로그에서 검색하면 HTTP와 메시지 발행을 따라갈 수 있습니다.
+작업을 별도 스레드로 넘길 때 starterWorkExecutor는 대기열이 가득 차면 거절합니다.
+소비한 이벤트의 키는 ProcessedEventStore와 업무 저장을 같은 트랜잭션에 넣습니다.
+처리 뒤 확인을 보내고, 확인이 유실되어 같은 이벤트가 오면 이미 처리한 키가 확인됩니다.
+Flyway V2 마이그레이션과 중복·롤백 테스트를 같이 복사합니다.
+
+코드 위치는 learning/modules/starter-kit.md를 참고합니다.
+상세 실행과 복사 예시는 소스 starter-kit/backend-spring/README.md 및 docs 폴더에 있습니다.

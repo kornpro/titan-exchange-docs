@@ -1,5 +1,8 @@
 # 더 빨리 처리하고, 고장 나도 이어서 처리하기
 
+독립 Spring Boot 스타터의 Phase 1은 별도 작업으로 추적합니다. 실행, 복사·응용과 검증 위치는 모듈 및 교육자료에서 확인할 수 있습니다. [프리랜서용 스타터 모듈 안내](../../learning/modules/starter-kit.md) · [Starter Kit 교육 텍스트](../../learning/starter-kit-phase1.txt)
+
+
 기능 개발 전 환경 준비는 [IntelliJ 설치·실행 안내](../environment/README.md)를 따릅니다. Redis는 선택 설치·실행 대상으로 추가했습니다. Kafka도 선택 실행 대상으로 추가했습니다. Rust는 7단계 비교 실습에서 설치하며 기본 앱 실행에는 필요하지 않습니다.
 
 기술의 배경부터 배우려면 [8개 장의 교육서](../../learning/handbook/README.md)를 읽으세요. Rust·매칭·지갑·GC·Atomic/Disruptor·복구·VASP를 숫자와 장애 사례로 설명합니다.

@@ -1,5 +1,10 @@
 # 전체 개발 계획
 
+## 독립 프리랜서 스타터
+
+Phase 1은 Spring Boot 백엔드, 실제 PostgreSQL, 선택형 읽기 풀과 외부 연동 예제까지 다룹니다. Phase 2–5는 후속 범위입니다. [프리랜서용 스타터 모듈 안내](../../learning/modules/starter-kit.md)
+
+
 ## 새 PC의 첫 실행 경로
 
 [초보 시작 안내](../environment/00-first-start.md)를 기본 진입점으로 사용합니다. macOS에서는 `setup.sh --install --start`로 도구 설치 → 준비 검사 → 기존 full 시작을 연결합니다. 개발자가 개별 서비스 설치 순서를 외울 필요가 없도록 하되 OS 승인·인증서 신뢰와 실행 결과 확인은 명시합니다. 새 OS 실제 설치 검증과 기존 PC 점검은 구분합니다.

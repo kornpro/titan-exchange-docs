@@ -59,6 +59,19 @@ if rust_item:
     listed = set(rust_item['sources'])
     if actual != listed:
         errors.append(f'Rust 소스 범위 불일치: 추가={sorted(actual-listed)}, 삭제={sorted(listed-actual)}')
+# Starter Kit은 Titan 제품과 별도로 복사할 수 있는 Gradle 프로젝트입니다.
+starter_item = next((item for item in items if item['module'] == 'starter-kit'), None)
+if starter_item:
+    java_roots = sorted((source / 'starter-kit/backend-spring').glob('*/src/main/java'))
+    actual = {p.relative_to(source).as_posix() for root in java_roots for p in root.rglob('*.java')
+              if p.name != 'package-info.java'}
+    listed = set(starter_item['sources'])
+    if actual != listed:
+        errors.append(f'Starter Kit 범위 불일치: 추가={sorted(actual-listed)}, 삭제={sorted(listed-actual)}')
+    for directory in {p.parent for root in java_roots for p in root.rglob('*.java')}:
+        info = directory / 'package-info.java'
+        if not info.exists() or 'learning/modules/starter-kit.md' not in info.read_text(encoding='utf-8'):
+            errors.append(f'{directory}: Starter Kit 패키지 설명/문서 링크 없음')
 root_files = {p.name for p in java.glob('*.java')}
 if root_files != {'TitanExchangeApplication.java'}:
     errors.append(f'루트 진입점 설명 확인 필요: {sorted(root_files)}')
