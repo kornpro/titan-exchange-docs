@@ -1,0 +1,39 @@
+Campus BI 소수 데이터 교육자료 — 2026-12-05
+
+[업무 예시]
+평가 점수 4.10 + 4.20 = 8.30, 두 점수 평균은 4.15입니다.
+설명용 예제이며 실제 학교의 평균/가중치/반올림 기준은 별도 합의합니다.
+
+[용어]
+BigDecimal은 Java의 십진수 계산 타입입니다.
+DECIMAL(p,s)는 MySQL 저장 타입으로 전체 p자리 중 소수 s자리를 사용합니다.
+계산·저장·표시 자릿수는 각각 정합니다. 인원수는 정수 타입을 유지합니다.
+
+[실제 동작 기준]
+검증한 십진 문자열 → BigDecimal → 지표별 계산/반올림 → MyBatis → DECIMAL.
+new BigDecimal(double)이나 브라우저 Number 계산값을 정확한 입력으로 쓰지 않습니다.
+나눗셈의 자릿수와 반올림을 명시하고 분모 0·null·범위 초과를 구분합니다.
+MyBatis는 BigDecimal과 DECIMAL을 매핑하고 DB 자동 반올림에 의존하지 않습니다.
+API 업무 소수 필드는 문자열 계약을 기본으로 하되 해당 필드에 명시합니다.
+차트에 필요한 값만 렌더링 경계에서 근삿값으로 바꾸고 정확한 표시값은 별도로 유지합니다.
+Excel 저장 전에 잃은 정밀도는 BigDecimal로 복구할 수 없습니다.
+
+[코드와 수정 위치]
+campus-bi/docs/design/11-development-standard.md 11.10이 원본 기준입니다.
+SampleCourseLayout/CourseRow/ParsedDataset: 현 양식은 코드·이름 두 문자열입니다.
+DatasetProcessor.logDuration: 성능 측정값이라 부동소수 연산을 유지합니다.
+ExcelWorker: POI 압축률 보안 설정 double은 업무 수치가 아니므로 유지합니다.
+수치 기능 추가 시 DTO·파서·Mapper XML·새 Flyway 마이그레이션·API·화면을 함께 변경합니다.
+공통 모듈에 미정인 학교 지표/반올림을 숨기지 않습니다. 새 계산 모듈은 이번에 추가하지 않았습니다.
+
+[실패 처리와 검증]
+잘못된 표기·자릿수·범위 초과는 검증 오류로 안내하고 임의로 0을 넣지 않습니다.
+수치 기능 추가 시 반올림 경계·순환소수·분모 0·MySQL 왕복·API 문자열을 시험합니다.
+2026-12-05 점검 결과 바꿀 업무 소수 필드/컬럼은 없었습니다.
+Java 21 ./gradlew test --rerun-tasks 56건 통과. 이번에 MySQL 수치 왕복을 시험한 것은 아닙니다.
+현재 스키마와 런타임 동작은 유지하며 새 수치 계약은 향후 업무 구현에 적용합니다.
+
+[저장소 구분]
+이 문서는 별도 문서 저장소 교육자료 유지 요청에 따른 Campus BI 자료입니다.
+Titan 거래소 업무 모델·성능/HA 진행 단계를 변경하는 작업이 아닙니다.
+BI 소스/표준: https://github.com/kornpro/campus-bi/tree/feature/decimal-standard

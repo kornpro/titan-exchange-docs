@@ -147,3 +147,7 @@ Titan Exchange 프로젝트를 이어서 작업하려고 합니다.
 ## 데이터 이전 안내 추가
 
 [DB·지갑·분석 결과 이사 절차](development/environment/06-move-computer.md)를 읽으세요. 동일 CPU/이미지 버전의 오프라인 복사와 다른 플랫폼의 논리 이전을 구분합니다. 문서 작성만 완료했으며 실제 데이터 백업·새 PC 복원은 실행하지 않았습니다. Elasticsearch 검색 인덱스는 별도 스냅샷 대상입니다.
+
+## 별도 Campus BI 교육자료 (2026-12-05)
+
+독립 campus-bi 프로젝트의 소수 기준은 [교육자료](learning/campus-bi-decimals.txt)에 정리했습니다. Java BigDecimal / MySQL DECIMAL 기준이며 업무 수치 필드는 아직 없습니다. BI의 상세 구현·검증 상태는 해당 저장소 AI-HANDOFF.md와 docs/progress.md를 따릅니다. 이번 교육 문서 브랜치는 feature/campus-bi-decimal-standard이며 Titan 성능/HA 구현 단계나 기준 브랜치를 변경한 것이 아닙니다.
