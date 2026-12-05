@@ -1,10 +1,5 @@
 # 아키텍처 — 주문 한 건이 어디로 가나요?
 
-## 독립 스타터의 연결 구조
-
-`starter-kit/backend-spring`의 JPA·MyBatis는 공유 트랜잭션 매니저와 기본 DataSource를 사용합니다. Flyway는 쓰기 풀에 연결합니다. 조회 전용 트랜잭션은 선택형 읽기 풀로 보내며, 일반 쓰기와 쓰기 중 조회는 쓰기 풀을 유지합니다. 요청 추적, 처리 키, 저장소와 외부 연동 경로는 별도 예제에서 다룹니다. API 오류는 MVC 예외 처리와 Security에서 반환하며, 서블릿 컨테이너의 내부 오류 디스패치도 같은 JSON 계약을 사용합니다. [프리랜서용 스타터 모듈 안내](../../learning/modules/starter-kit.md)
-
-
 ## 설치 도구와 실행 도구의 역할
 
 새 Mac은 `dev/setup.sh` → `dev/env.sh` → `dev/environment.py` 순서로 준비됩니다. setup은 없는 호스트 도구만 설치하고, environment가 컨테이너·DB 준비·백그라운드 앱·작업자 수명을 관리합니다. 두 스크립트가 별도의 실행 방식을 만들지 않습니다. 로컬 계정은 기존 runtime 파일을 사용하며 accounts.py의 기본 출력에는 비밀번호를 넣지 않습니다. [첫 시작 안내](../environment/00-first-start.md)에서 설치와 화면 확인을 함께 설명합니다.

@@ -1,32 +1,5 @@
 # 현재 어디까지 했나요?
 
-## 독립 스타터의 서블릿 오류 응답 통일 (2026-12-05)
-
-### 구현
-
-- 컨테이너가 `/error`로 전달한 요청은 원래 HTTP 상태와 공통 `ApiResponse` JSON을 반환합니다. MVC의 예외 처리와 서블릿 오류 처리가 공통 HTTP 상태 매핑을 사용합니다. Security는 지정된 오류 경로의 내부 ERROR 디스패치를 통과시킵니다.
-- 복사 가이드와 교육 텍스트에 오류 처리 적용·실패 재현 순서를 추가했습니다. OpenAPI·Vue 계약, 회사별 데이터 권한·변경 이력, 등록 멱등성·Outbox, 실제 서비스 테스트·운영 점검을 후속 우선순위로 기록했습니다. [오류 복사 가이드](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/starter-kit/backend-spring/docs/ERROR_HANDLING.md) · [후속 레퍼런스](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/starter-kit/backend-spring/docs/NEXT_REFERENCES.md)
-
-### 실제 검증
-
-- `./gradlew --no-daemon clean test :sample-app:bootJar`로 실제 PostgreSQL·Redis 환경에서 전체 60개 테스트를 실행했습니다. 실패와 건너뜀이 없었습니다.
-- 새 HTTP 테스트 11개는 내장 Tomcat의 실제 포트에 요청을 보내 400·401·403·404·409·413·415·418·500·503, JSON 형식과 내부 세부 정보 비노출을 확인했습니다. 일반 API와 오류 경로 직접 호출에는 인증 규칙이 적용되는지 확인했습니다.
-
-## 독립 Spring Boot 스타터 Phase 1 (2026-12-05)
-
-### 구현
-
-- `starter-kit/backend-spring`에 독립 Gradle Wrapper, PostgreSQL Compose, 공통 API와 유틸리티, JPA·MyBatis DAO, 세션 인증, 번호·커서 페이징, 파일 업로드와 이미지 썸네일을 추가했습니다.
-- 읽기·쓰기 풀 선택과 인터페이스 프로젝트에서 참고한 요청 추적, 제한 작업 풀, 중복 이벤트 처리 키를 반영했습니다. 선택형 연동은 Redis·Kafka·RabbitMQ·SMTP·RestClient/OAuth2·S3/SQS/SNS·MongoDB·Elasticsearch·SFTP를 다룹니다.
-- Phase 2–5는 후속 범위입니다. [프리랜서용 스타터 모듈 안내](../../learning/modules/starter-kit.md) · [Starter Kit 교육 텍스트](../../learning/starter-kit-phase1.txt)
-
-### 실제 검증
-
-- Java 25로 `./gradlew --no-daemon clean test :sample-app:bootJar` 실행 결과 49개 테스트가 통과했습니다. 실제 PostgreSQL 18.1 두 인스턴스로 JPA·MyBatis 읽기/쓰기 선택과 트랜잭션 롤백을 확인했고, Redis 7.2.5로 TTL·조회·삭제를 확인했습니다.
-- 백엔드 폴더 독립 복사와 PostgreSQL Compose, 실행 JAR의 CSRF·로그인·현재 사용자 응답을 확인했습니다. Docker Hub 인증 오류로 Redis 실행 확인에는 로컬에 있던 이미지를 사용했습니다.
-- 그 외 외부 서비스는 연동 코드와 단위 테스트 범위입니다. PostgreSQL 스트리밍 복제, 서비스 장애 전환과 운영 성능은 별도 검증 범위입니다.
-
-
 ## 새 PC 데이터 이전 안내 (2026-12-04)
 
 - [DB·지갑·분석 결과 백업/복원 절차](../environment/06-move-computer.md)를 추가하고 환경 교육 텍스트·인수인계에 연결했습니다.

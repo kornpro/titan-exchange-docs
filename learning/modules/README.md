@@ -26,7 +26,6 @@ logging / alert / admin     : 사람이 어떻게 추적하고 조치하는가?
 
 | 모듈 | 쉽게 읽는 설명 |
 |---|---|
-| `starter-kit` | [프리랜서용 Spring Boot 스타터](starter-kit.md) |
 | `history` | [대용량 이력 분산 조회](history.md) |
 | `api` | [고객 API와 페이징](api.md) |
 | `trading` | [거래 엔진·잔고·원장](trading.md) |
