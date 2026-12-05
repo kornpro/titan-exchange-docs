@@ -58,7 +58,7 @@
 
 ## 5. 현재 상태와 최근 작업
 
-독립 프리랜서용 Spring Boot 스타터의 Phase 1을 추가했습니다. 코드 위치는 소스 저장소 `starter-kit/backend-spring`입니다. Java 25와 실제 PostgreSQL로 폴더 단독 실행과 JPA·MyBatis, 세션, 페이징, 파일, 선택형 연동을 실습할 수 있습니다. [모듈 안내](learning/modules/starter-kit.md)와 [교육 텍스트](learning/starter-kit-phase1.txt)를 먼저 읽으세요. 검증 결과는 [진행표](development/performance-ha/progress.md)에 있습니다.
+독립 프리랜서용 Spring Boot 스타터의 Phase 1을 추가했습니다. 코드 위치는 소스 저장소 `starter-kit/backend-spring`입니다. Java 25와 실제 PostgreSQL로 폴더 단독 실행과 JPA·MyBatis, 세션, 페이징, 파일, 선택형 연동을 실습할 수 있습니다. [모듈 안내](learning/modules/starter-kit.md)와 [교육 텍스트](learning/starter-kit-phase1.txt)를 먼저 읽으세요. 서블릿 오류 경로도 공통 JSON 응답을 사용하며 실제 Tomcat으로 HTTP 상태와 오류 코드를 검증했습니다. 검증 결과는 [진행표](development/performance-ha/progress.md)에 있습니다. [오류 응답 복사 가이드](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/starter-kit/backend-spring/docs/ERROR_HANDLING.md) · [후속 레퍼런스](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/starter-kit/backend-spring/docs/NEXT_REFERENCES.md)
 
 거래소에는 주문·체결·잔고·원장, 고객·관리자 화면, 입출금 regtest, 로그 수집, 분석 수집과 조회, DB 대량 이력 및 복구 실습 기반이 있습니다. 모든 기능이 운영 준비 완료라는 뜻은 아닙니다. 기능별 실제 검증은 진행표 및 development/full-feature-audit.md를 확인합니다.
 

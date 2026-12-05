@@ -54,3 +54,23 @@ Flyway V2 마이그레이션과 중복·롤백 테스트를 같이 복사합니�
 
 코드 위치는 learning/modules/starter-kit.md를 참고합니다.
 상세 실행과 복사 예시는 소스 starter-kit/backend-spring/README.md 및 docs 폴더에 있습니다.
+
+6. API 응답을 서블릿 오류에도 적용하기
+
+프로젝트가 없으면 프론트엔드는 HTTP 404와 NOT_FOUND를 받습니다.
+MVC에서 예외가 처리되는 경우와 Tomcat이 /error로 전달하는 경우 모두
+ApiResponse의 success, data, error 구조를 사용합니다.
+
+다른 Spring Boot 4 프로젝트에는 ApiErrorController와 공통 오류 클래스를
+복사합니다. Spring Security에서 내부 ERROR 디스패치만 오류 경로로
+통과하도록 설정하고, MVC와 서블릿 오류가 같은 상태 매핑을 사용하게 합니다.
+실제 포트 테스트는 ./gradlew :sample-app:test --tests dev.starterkit.ApiErrorHttpTest
+명령으로 실행합니다. 상세 설명은 소스의 docs/ERROR_HANDLING.md에 있습니다.
+
+7. 다음에 확장할 순서
+
+1) OpenAPI에 오류·로그인·페이징 계약을 정의하고 Vue 타입을 생성합니다.
+2) 회사별 목록·상세·수정·파일 권한을 서비스에서 확인하고 변경을 기록합니다.
+3) 등록 요청의 중복을 막고 Outbox로 저장 후 발행을 재시도합니다.
+4) Kafka·RabbitMQ 실제 컨테이너 테스트와 Actuator 운영 점검을 추가합니다.
+각 항목의 공식 자료와 활용 예는 소스의 docs/NEXT_REFERENCES.md에 있습니다.

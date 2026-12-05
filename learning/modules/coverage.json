@@ -914,6 +914,7 @@
       "starter-kit/backend-spring/persistence-mybatis/src/main/java/dev/starterkit/mybatis/BaseDao.java",
       "starter-kit/backend-spring/persistence-mybatis/src/main/java/dev/starterkit/mybatis/CrudMapper.java",
       "starter-kit/backend-spring/sample-app/src/main/java/dev/starterkit/StarterApplication.java",
+      "starter-kit/backend-spring/sample-app/src/main/java/dev/starterkit/sample/ApiErrorController.java",
       "starter-kit/backend-spring/sample-app/src/main/java/dev/starterkit/sample/ApiPages.java",
       "starter-kit/backend-spring/sample-app/src/main/java/dev/starterkit/sample/DataSourceConfiguration.java",
       "starter-kit/backend-spring/sample-app/src/main/java/dev/starterkit/sample/SampleAccounts.java",
@@ -934,6 +935,7 @@
       "starter-kit/backend-spring/persistence-jpa/src/main/java/dev/starterkit/jpa/ProcessedEventStore.java",
       "starter-kit/backend-spring/persistence-mybatis/src/main/java/dev/starterkit/mybatis/AbstractMyBatisDao.java",
       "starter-kit/backend-spring/sample-app/src/main/java/dev/starterkit/StarterApplication.java",
+      "starter-kit/backend-spring/sample-app/src/main/java/dev/starterkit/sample/ApiErrorController.java",
       "starter-kit/backend-spring/sample-app/src/main/java/dev/starterkit/sample/DataSourceConfiguration.java",
       "starter-kit/backend-spring/security-session/src/main/java/dev/starterkit/security/SessionSecurityConfiguration.java"
     ]

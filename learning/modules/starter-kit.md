@@ -13,7 +13,7 @@
 
 ## 실제 처리 순서
 
-1. 요청 ID 필터 → Spring Security 세션·CSRF 검사 → 컨트롤러의 `@Valid` 검증 → 공통 응답.
+1. 요청 ID 필터 → Spring Security 세션·CSRF 검사 → 컨트롤러의 `@Valid` 검증 → 공통 응답. 서블릿 컨테이너가 오류를 다시 전달하면 `ApiErrorController`가 같은 응답 형식과 원래 HTTP 상태를 반환합니다.
 2. JPA 또는 MyBatis → 트랜잭션의 읽기 전용 상태에 따라 첫 SQL에서 커넥션 선택. Flyway는 쓰기 연결 사용.
 3. 업무 서비스에서 필요할 때 연동 Bean 호출. 메시지를 소비하면 처리 키와 업무 쓰기를 함께 확정한 후 브로커에 확인.
 4. 파일은 UUID로 저장합니다. 이미지 요청은 PNG/JPEG 및 픽셀 수를 검사한 뒤 PNG 썸네일을 생성합니다.
@@ -22,7 +22,7 @@
 
 | 코드 | 맡은 일 |
 | --- | --- |
-| `ApiResponse`, `GlobalExceptionHandler`, `BaseTimeEntity` | HTTP 응답 모양·검증 오류·JPA 시각 |
+| `ApiResponse`, `GlobalExceptionHandler`, `ApiErrorController`, `BaseTimeEntity` | HTTP 응답 모양·검증 오류·서블릿 오류 디스패치·JPA 시각 |
 | `PageRequestDto`, `PageResponseDto`, `CursorRequestDto`, `CursorResponseDto` | 0 기반 페이지와 커서 경계 |
 | `DataSourceConfiguration`, `JpaPersistenceConfiguration`, `BaseJpaRepository`, `JpaPages` | 읽기·쓰기 풀, JPA와 MyBatis가 참여하는 트랜잭션, JPA Repository와 페이지 변환 |
 | `BaseDao`, `CrudMapper`, `AbstractMyBatisDao`, `WorkNoteMapper` | MyBatis 공통 CRUD·카운트·페이지와 도메인 SQL |
@@ -37,7 +37,7 @@ SQL 조건, 이벤트 키, 의료·결제 등 고객사의 권한과 업무 규�
 
 ## 고장 나거나 중복 요청이 오면
 
-- 잘못된 요청은 오류 코드를 반환합니다. 세션은 해당 프로세스의 `HttpSession`에서 관리합니다.
+- 잘못된 요청은 오류 코드를 반환합니다. 서블릿의 `/error`는 원래 상태를 보존하며 공개 오류 메시지를 사용합니다. 세션은 해당 프로세스의 `HttpSession`에서 관리합니다.
 - 읽기 엔드포인트를 켠 경우 복제 지연이 허용되는 조회에 사용합니다. 쓰기 트랜잭션 안의 조회는 쓰기 풀을 유지합니다.
 - MyBatis 배치가 두 번째 청크에서 실패하면 첫 청크와 같은 트랜잭션의 JPA 쓰기도 롤백됩니다. 사건 키는 업무 트랜잭션이 롤백될 때 함께 지워집니다.
 - 대기열이 차면 새 작업 요청을 거절합니다. 외부 서비스의 처리 여부가 모호하면 업무 식별자로 이전 상태를 조회한 뒤 재시도합니다.
@@ -46,9 +46,11 @@ SQL 조건, 이벤트 키, 의료·결제 등 고객사의 권한과 업무 규�
 
 Gradle Wrapper, 모듈 빌드 설정, `.env.example`, `compose.yml`을 함께 복사합니다. `SampleAccounts`와 Flyway 샘플 스키마를 업무에 맞게 교체합니다. 패키지 변경 시 Mapper XML의 위치와 namespace를 같이 갱신합니다. [독립 실행 안내](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/starter-kit/backend-spring/README.md) · [페이징·파일·유틸리티 실습](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/starter-kit/backend-spring/docs/USAGE_GUIDE.md) · [외부 연동 안내](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/starter-kit/backend-spring/docs/INTEGRATIONS.md)
 
+오류 처리 클래스와 보안 설정을 복사하는 순서, 오류의 재현 방법, 후속 레퍼런스 네 가지를 확인할 수 있습니다. [서블릿 오류 응답 복사 가이드](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/starter-kit/backend-spring/docs/ERROR_HANDLING.md) · [후속 레퍼런스 우선순위](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/starter-kit/backend-spring/docs/NEXT_REFERENCES.md)
+
 ## 검증 범위
 
-실행과 애플리케이션 통합 테스트는 실제 PostgreSQL을 사용합니다. Redis도 전용 컨테이너로 TTL, 조회, 삭제를 확인합니다. Kafka, RabbitMQ, SMTP, AWS, MongoDB, Elasticsearch, SFTP 등 나머지 외부 서비스는 단위 테스트와 호출 계약 범위에서 확인합니다. 검증용 PostgreSQL 인스턴스 사이의 복제 설정은 별도 배포 작업입니다.
+실행과 애플리케이션 통합 테스트는 실제 PostgreSQL을 사용합니다. Redis도 전용 컨테이너로 TTL, 조회, 삭제를 확인합니다. `ApiErrorHttpTest`는 실제 Tomcat 포트에서 `sendError`와 미처리 서블릿 예외를 재현하고 원래 HTTP 상태와 오류 코드를 확인합니다. Kafka, RabbitMQ, SMTP, AWS, MongoDB, Elasticsearch, SFTP 등 나머지 외부 서비스는 단위 테스트와 호출 계약 범위에서 확인합니다. 검증용 PostgreSQL 인스턴스 사이의 복제 설정은 별도 배포 작업입니다.
 
 ## Java 소스 범위
 
@@ -109,6 +111,7 @@ Gradle Wrapper, 모듈 빌드 설정, `.env.example`, `compose.yml`을 함께 �
 - [starter-kit/backend-spring/persistence-mybatis/src/main/java/dev/starterkit/mybatis/BaseDao.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/starter-kit/backend-spring/persistence-mybatis/src/main/java/dev/starterkit/mybatis/BaseDao.java)
 - [starter-kit/backend-spring/persistence-mybatis/src/main/java/dev/starterkit/mybatis/CrudMapper.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/starter-kit/backend-spring/persistence-mybatis/src/main/java/dev/starterkit/mybatis/CrudMapper.java)
 - [starter-kit/backend-spring/sample-app/src/main/java/dev/starterkit/StarterApplication.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/starter-kit/backend-spring/sample-app/src/main/java/dev/starterkit/StarterApplication.java)
+- [starter-kit/backend-spring/sample-app/src/main/java/dev/starterkit/sample/ApiErrorController.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/starter-kit/backend-spring/sample-app/src/main/java/dev/starterkit/sample/ApiErrorController.java)
 - [starter-kit/backend-spring/sample-app/src/main/java/dev/starterkit/sample/ApiPages.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/starter-kit/backend-spring/sample-app/src/main/java/dev/starterkit/sample/ApiPages.java)
 - [starter-kit/backend-spring/sample-app/src/main/java/dev/starterkit/sample/DataSourceConfiguration.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/starter-kit/backend-spring/sample-app/src/main/java/dev/starterkit/sample/DataSourceConfiguration.java)
 - [starter-kit/backend-spring/sample-app/src/main/java/dev/starterkit/sample/SampleAccounts.java](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/starter-kit/backend-spring/sample-app/src/main/java/dev/starterkit/sample/SampleAccounts.java)

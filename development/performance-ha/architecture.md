@@ -2,7 +2,7 @@
 
 ## 독립 스타터의 연결 구조
 
-`starter-kit/backend-spring`의 JPA·MyBatis는 공유 트랜잭션 매니저와 기본 DataSource를 사용합니다. Flyway는 쓰기 풀에 연결합니다. 조회 전용 트랜잭션은 선택형 읽기 풀로 보내며, 일반 쓰기와 쓰기 중 조회는 쓰기 풀을 유지합니다. 요청 추적, 처리 키, 저장소와 외부 연동 경로는 별도 예제에서 다룹니다. [프리랜서용 스타터 모듈 안내](../../learning/modules/starter-kit.md)
+`starter-kit/backend-spring`의 JPA·MyBatis는 공유 트랜잭션 매니저와 기본 DataSource를 사용합니다. Flyway는 쓰기 풀에 연결합니다. 조회 전용 트랜잭션은 선택형 읽기 풀로 보내며, 일반 쓰기와 쓰기 중 조회는 쓰기 풀을 유지합니다. 요청 추적, 처리 키, 저장소와 외부 연동 경로는 별도 예제에서 다룹니다. API 오류는 MVC 예외 처리와 Security에서 반환하며, 서블릿 컨테이너의 내부 오류 디스패치도 같은 JSON 계약을 사용합니다. [프리랜서용 스타터 모듈 안내](../../learning/modules/starter-kit.md)
 
 
 ## 설치 도구와 실행 도구의 역할

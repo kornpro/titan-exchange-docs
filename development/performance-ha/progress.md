@@ -1,5 +1,17 @@
 # 현재 어디까지 했나요?
 
+## 독립 스타터의 서블릿 오류 응답 통일 (2026-12-05)
+
+### 구현
+
+- 컨테이너가 `/error`로 전달한 요청은 원래 HTTP 상태와 공통 `ApiResponse` JSON을 반환합니다. MVC의 예외 처리와 서블릿 오류 처리가 공통 HTTP 상태 매핑을 사용합니다. Security는 지정된 오류 경로의 내부 ERROR 디스패치를 통과시킵니다.
+- 복사 가이드와 교육 텍스트에 오류 처리 적용·실패 재현 순서를 추가했습니다. OpenAPI·Vue 계약, 회사별 데이터 권한·변경 이력, 등록 멱등성·Outbox, 실제 서비스 테스트·운영 점검을 후속 우선순위로 기록했습니다. [오류 복사 가이드](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/starter-kit/backend-spring/docs/ERROR_HANDLING.md) · [후속 레퍼런스](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/starter-kit/backend-spring/docs/NEXT_REFERENCES.md)
+
+### 실제 검증
+
+- `./gradlew --no-daemon clean test :sample-app:bootJar`로 실제 PostgreSQL·Redis 환경에서 전체 60개 테스트를 실행했습니다. 실패와 건너뜀이 없었습니다.
+- 새 HTTP 테스트 11개는 내장 Tomcat의 실제 포트에 요청을 보내 400·401·403·404·409·413·415·418·500·503, JSON 형식과 내부 세부 정보 비노출을 확인했습니다. 일반 API와 오류 경로 직접 호출에는 인증 규칙이 적용되는지 확인했습니다.
+
 ## 독립 Spring Boot 스타터 Phase 1 (2026-12-05)
 
 ### 구현

@@ -2,7 +2,7 @@
 
 ## 독립 프리랜서 스타터
 
-Phase 1은 Spring Boot 백엔드, 실제 PostgreSQL, 선택형 읽기 풀과 외부 연동 예제까지 다룹니다. Phase 2–5는 후속 범위입니다. [프리랜서용 스타터 모듈 안내](../../learning/modules/starter-kit.md)
+Phase 1은 Spring Boot 백엔드, 실제 PostgreSQL, 선택형 읽기 풀과 외부 연동 예제까지 다룹니다. Phase 2–5는 후속 범위입니다. 우선순위표에서 OpenAPI·Vue, 회사별 권한·변경 이력, 등록 멱등성·Outbox, 실제 서비스 테스트·운영 점검을 추적합니다. [후속 백엔드 레퍼런스](https://github.com/kornpro/titan-exchange/blob/codex/low-latency-ha/starter-kit/backend-spring/docs/NEXT_REFERENCES.md) · [프리랜서용 스타터 모듈 안내](../../learning/modules/starter-kit.md)
 
 
 ## 새 PC의 첫 실행 경로
