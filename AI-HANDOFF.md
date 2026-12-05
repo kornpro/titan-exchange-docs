@@ -151,3 +151,7 @@ Titan Exchange 프로젝트를 이어서 작업하려고 합니다.
 ## 별도 Campus BI 교육자료 (2026-12-05)
 
 독립 campus-bi 프로젝트의 소수 기준은 [교육자료](learning/campus-bi-decimals.txt)에 정리했습니다. Java BigDecimal / MySQL DECIMAL 기준이며 업무 수치 필드는 아직 없습니다. BI의 상세 구현·검증 상태는 해당 저장소 AI-HANDOFF.md와 docs/progress.md를 따릅니다. 이번 교육 문서 브랜치는 feature/campus-bi-decimal-standard이며 Titan 성능/HA 구현 단계나 기준 브랜치를 변경한 것이 아닙니다.
+
+Campus BI 후속으로 합성 엑셀→BigDecimal→실제 MySQL DECIMAL 계약 시험을 추가했습니다. [교육자료 후속 절](learning/campus-bi-decimals.txt)과 BI의 docs/verification/decimal-roundtrip-2026-12-05.md를 참고합니다. 문서 브랜치는 feature/campus-bi-decimal-roundtrip입니다. 테스트용 계산을 검증한 것이며 학교 운영 양식 구현은 아닙니다.
+
+해당 BI 후속 시험은 최종 104건 통과(Java 56 + 실제 MySQL 48, 신규 소수 계약 6 포함), 임시 DB 정리까지 확인했습니다. 운영 업로드에 점수 양식을 연결한 검증은 아닙니다.

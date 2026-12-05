@@ -37,3 +37,20 @@ Java 21 ./gradlew test --rerun-tasks 56건 통과. 이번에 MySQL 수치 왕복
 이 문서는 별도 문서 저장소 교육자료 유지 요청에 따른 Campus BI 자료입니다.
 Titan 거래소 업무 모델·성능/HA 진행 단계를 변경하는 작업이 아닙니다.
 BI 소스/표준: https://github.com/kornpro/campus-bi/tree/feature/decimal-standard
+
+[2026-12-05 후속: 합성 엑셀과 실제 MySQL 검증]
+이전 절의 “수치 왕복 미시험” 이후 테스트 전용 연결 검증을 추가했습니다.
+samples.xlsx의 실제 숫자 셀과 텍스트 셀을 BigDecimal로 읽고 MyBatis DECIMAL 저장 후 커밋된 값을 조회합니다.
+0.1+0.2는 0.3000, 평균 0.1500, 1/3은 소수 8자리 HALF_UP으로 0.33333333입니다.
+4.10495는 저장 시 4.1050. 표시 2자리는 HALF_UP 4.11, HALF_EVEN 4.10이며 저장값은 유지됩니다.
+원본 4.12345는 소수 4자리 입력에 부적합해 반려하고 앞서 저장한 행까지 롤백합니다.
+0.10000처럼 값 변화 없는 뒤쪽 0은 0.1000으로 정규화할 수 있습니다.
+DB STRICT 모드에 직접 넣으면 4.12345가 4.1235로 반올림될 수 있어 Java 입력 검증이 필요합니다.
+분모 0·음수·빈 셀·수식·범위 초과도 검증합니다.
+수치 기능이 운영 웹 업로드/보안 파서/게시/API에 연결됐다는 뜻은 아닙니다. 시험용 점수 범위와 자릿수는 학교 합의가 아닙니다.
+재현: Java 21과 Docker 준비 후 campus-bi에서 python3 scripts/test_decimals.py. 임시 DB 자동 생성/정리.
+위치: src/test/java/edu/campus/bi/persistence/DecimalFixture.java, DecimalFixtureMapper.java, DecimalRoundTripTest.java.
+전체 결과: campus-bi/docs/verification/decimal-roundtrip-2026-12-05.md.
+브랜치: feature/decimal-roundtrip (BI), feature/campus-bi-decimal-roundtrip (교육자료).
+최종 실행 결과: Java 56건 + 실제 MySQL 48건(새 소수 시험 6건 포함), 총 104건 통과.
+실패/오류/건너뜀 0. 임시 DB 제거 확인. 상세 요약 JSON도 BI 검증 문서에 보관합니다.
