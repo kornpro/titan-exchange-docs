@@ -392,3 +392,7 @@ HTTP → Rust API → market-analysis → compute-ballista → scheduler → exe
 QUEUED→RUNNING→SUCCEEDED/FAILED; 재시작 시 RUNNING→INTERRUPTED, 명시적 재실행은 같은 사본으로 합니다.
 결과와 성공 상태를 함께 저장합니다. 원격 계산의 exactly-once와 운영 HA는 보장하지 않습니다.
 [현재 설계와 후속](rust-analytics.md). 이전 1차 기록의 “영구 작업 없음”은 이 단계에서 보완됐습니다.
+
+## 2026-12-06: 로컬 잠자기 대응
+
+Rust 분석의 up/restart에 선택형 --keep-awake를 추가합니다. macOS caffeinate -i를 별도 수명 관리 프로세스가 소유하며 앱 종료·시작 실패 때 해제합니다. 기본 실행은 잠자기 허용입니다. scheduler/executor heartbeat60초·장애 판정180초와 재시작 정책은 유지합니다. 등록 개수 대신 기대 호스트·신호 최신성을 검사합니다. HTTP/금융 처리/작업 저장 스키마 변경은 없습니다. [실행과 설명](../environment/05-rust-analytics.md).
