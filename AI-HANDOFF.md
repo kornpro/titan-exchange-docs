@@ -161,3 +161,7 @@ Campus BI 후속으로 합성 엑셀→BigDecimal→실제 MySQL DECIMAL 계약 
 ## Rust 로컬 잠자기 대응
 
 executor 재시작의 최근 직접 원인은 heartbeat 만료 후 scheduler 종료 요청이었습니다. Mac 잠자기 복귀와 맞물렸습니다. up/restart --keep-awake를 선택하면 자동 잠자기를 막고 stop/시작 실패 때 해제합니다. 기본은 잠자기 허용이며 최근 신호가 있는 두 호스트를 검사합니다. 실제 검증 결과는 progress.md를 확인하세요.
+
+## Campus BI 브라우저 연결 후속 (2026-12-06)
+
+feature/campus-bi-decimal-e2e에서 교육자료를 갱신했습니다. BI feature/decimal-e2e는 선택형 합성 소수 업로드→ClamAV→격리 Java 파서→실제 MySQL→API 문자열→Chrome 표시까지 통과했습니다. 평균 원값 5자리 보존·화면 1회 반올림과 오류 파일 거부·게시 유지 확인. Java 61 + MySQL 48 + Node 8 통과, 실제 Chrome 흐름 별도. 학교 양식·대학 서버 검수는 미완료. learning/campus-bi-decimals.txt 및 BI 종단 검증 문서를 읽으세요. Titan 성능/HA 브랜치·진행 상태 변경은 없습니다.
