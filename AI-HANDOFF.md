@@ -155,3 +155,5 @@ Titan Exchange 프로젝트를 이어서 작업하려고 합니다.
 Campus BI 후속으로 합성 엑셀→BigDecimal→실제 MySQL DECIMAL 계약 시험을 추가했습니다. [교육자료 후속 절](learning/campus-bi-decimals.txt)과 BI의 docs/verification/decimal-roundtrip-2026-12-05.md를 참고합니다. 문서 브랜치는 feature/campus-bi-decimal-roundtrip입니다. 테스트용 계산을 검증한 것이며 학교 운영 양식 구현은 아닙니다.
 
 해당 BI 후속 시험은 최종 104건 통과(Java 56 + 실제 MySQL 48, 신규 소수 계약 6 포함), 임시 DB 정리까지 확인했습니다. 운영 업로드에 점수 양식을 연결한 검증은 아닙니다.
+
+2026-12-06 BI 소수 API/표시 계약 검증: Java 57 + Node 8 통과. 테스트 MVC 응답→정확한 문자열 반올림, 원본 불변을 확인했습니다. 운영 화면 연결·실제 브라우저 시험은 별도입니다. 교육자료 후속 절 참고. 문서 브랜치 feature/campus-bi-decimal-display.

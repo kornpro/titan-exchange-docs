@@ -54,3 +54,12 @@ DB STRICT 모드에 직접 넣으면 4.12345가 4.1235로 반올림될 수 있�
 브랜치: feature/decimal-roundtrip (BI), feature/campus-bi-decimal-roundtrip (교육자료).
 최종 실행 결과: Java 56건 + 실제 MySQL 48건(새 소수 시험 6건 포함), 총 104건 통과.
 실패/오류/건너뜀 0. 임시 DB 제거 확인. 상세 요약 JSON도 BI 검증 문서에 보관합니다.
+
+[2026-12-06 API와 표시 후속]
+테스트 Spring MVC가 BigDecimal.toPlainString()을 사용한 String DTO를 JSON으로 출력합니다.
+실제 출력 파일을 Node가 JSON.parse한 뒤 decimal-display.js로 표시합니다. 임의 JSON 대체가 아닙니다.
+표시 함수는 Number 대신 문자열과 BigInt를 사용하고 textContent에 넣으며 원본은 유지합니다.
+HALF_UP/HALF_EVEN, 음수·0·null·큰 수·자릿수·잘못된 입력을 검사했습니다.
+4.10495 직접 2자리 표시는 4.10, 저장용 4.1050에서 표시는 4.11입니다. 어느 값을 표시할지 지표 정책이 필요합니다.
+Java 57 + Node 8 = 65건 통과. MySQL 재시험·실제 브라우저·운영 점수 API 연결은 이번 범위가 아닙니다.
+BI docs/verification/decimal-display-2026-12-06.md 참고. 브랜치 feature/decimal-display.
