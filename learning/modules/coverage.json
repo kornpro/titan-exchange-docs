@@ -849,7 +849,13 @@
       "applications/rust-analytics/crates/job-store/src/lib.rs",
       "applications/rust-analytics/crates/market-analysis/src/bin/sample-generator.rs",
       "applications/rust-analytics/crates/market-analysis/src/lib.rs",
-      "applications/rust-analytics/crates/job-store/src/schema.sql"
+      "applications/rust-analytics/crates/job-store/src/schema.sql",
+      "applications/rust-analytics/scripts/keep_awake.py",
+      "applications/rust-analytics/scripts/executor_health.py",
+      "applications/rust-analytics/scripts/verify.py",
+      "applications/rust-analytics/scripts/test_executor_health.py",
+      "applications/rust-analytics/scripts/test_keep_awake_runtime.py",
+      "applications/rust-analytics/scripts/verify_executor_recovery.py"
     ]
   }
 ]
