@@ -330,3 +330,6 @@ Keycloak·Kafka/Streams·ClickHouse도 각 제품의 지원되는 export/backup�
 - Elasticsearch 인덱스는 파일 복사 대신 Snapshot/Restore를 사용합니다: https://www.elastic.co/docs/deploy-manage/tools/snapshot-and-restore
 
 후속(2026-12-06): executor 반복 재시작의 heartbeat 만료와 Mac 잠자기 복귀 관계를 조사하고 선택형 --keep-awake 및 신호 최신성 검사를 추가했습니다. 이전의 Restarting 발견 기록은 당시 상태로 남깁니다. 이전 전 [Rust 상태 점검 안내](05-rust-analytics.md)에 따라 다시 확인하세요.
+
+
+Rust 분석 데이터는 이제 [백업·격리 복원 자동화](07-rust-backup-restore.md)로 보관·비교할 수 있습니다. 거래 DB·지갑 통합 백업과는 별개입니다.

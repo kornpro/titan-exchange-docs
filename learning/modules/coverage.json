@@ -855,7 +855,10 @@
       "applications/rust-analytics/scripts/verify.py",
       "applications/rust-analytics/scripts/test_executor_health.py",
       "applications/rust-analytics/scripts/test_keep_awake_runtime.py",
-      "applications/rust-analytics/scripts/verify_executor_recovery.py"
+      "applications/rust-analytics/scripts/verify_executor_recovery.py",
+      "applications/rust-analytics/scripts/backup_files.py",
+      "applications/rust-analytics/scripts/backup.py",
+      "applications/rust-analytics/scripts/test_backup.py"
     ]
   }
 ]

@@ -95,3 +95,6 @@ IntelliJ 실행 구성에는 RAMP_API_ENABLED, RAMP_WORKER_ENABLED, RAMP_PROVIDE
 
 
 기존 PC의 데이터를 살려 옮길 때는 [DB·지갑·분석 결과 이사 안내](06-move-computer.md)를 먼저 읽으세요. 새 환경 생성과 기존 데이터 복원은 서로 다릅니다.
+
+
+Rust 분석 데이터는 이제 [백업·격리 복원 자동화](07-rust-backup-restore.md)로 보관·비교할 수 있습니다. 거래 DB·지갑 통합 백업과는 별개입니다.
