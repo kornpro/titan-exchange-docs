@@ -56,7 +56,7 @@
 
 로그는 UUID로 흐름을 찾고 실행별 sequence로 정렬합니다. 비동기·재실행에는 별도 UUID와 부모 관계를 씁니다. 여러 병렬 실행의 순번을 하나의 전역 실행 순서로 해석하지 않습니다.
 
-독립 React 게시판 스튜디오는 소스 `applications/board-studio`에서 실행합니다. [구조·교육 자료](development/board-studio/README.md)가 시작점입니다.
+독립 React 게시판 스튜디오는 소스 `applications/board-studio`에서 실행합니다. 기존 포털 계정을 연결하는 Spring Boot 예제는 그 아래 `examples/spring-host`에 있습니다. [구조·교육 자료](development/board-studio/README.md)가 시작점입니다.
 
 ## 5. 현재 상태와 최근 작업
 
