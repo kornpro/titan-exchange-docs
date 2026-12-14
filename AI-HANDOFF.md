@@ -165,3 +165,6 @@ executor 재시작의 최근 직접 원인은 heartbeat 만료 후 scheduler 종
 실제10개 작업·10개 결과 비교와 복원본100만건 Parquet 재계산 통과. 단위8개 통과. 다른 PC 실물 이전·암호화·외부 업로드·주기 백업은 별도입니다. 원본 백업과 실행 후 변경되는 복원 폴더를 구분합니다.
 
 [다음 PC에서 백업·복원하는 법](development/environment/07-rust-backup-restore.md).
+
+
+로그인 사용성 갱신(2026-12-14): 고객 시작 /trade/login, 관리자 시작 /admin/login. 로컬 Keycloak 테마는 dev/keycloak/themes이며 기존 DB 적용은 dev/customer_web_setup.py --login-theme-only입니다. 계정 변경 링크와 기존 인증 권한을 유지합니다.

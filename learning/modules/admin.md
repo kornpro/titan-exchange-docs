@@ -147,3 +147,6 @@ AdminNavigationAdvice가 설정을 읽어 adminFeatures로 전달하고, layout.
 ## V46 이후 참조 정합성
 
 AdminCapacityController는 reference_audit_state의 상태만 읽어 관계 점검 목록을 표시합니다. 전체 이력 스캔을 화면 요청에서 실행하지 않습니다. PENDING/SCANNING/OK/BROKEN/ERROR와 마지막 전체 순회 완료 시각을 구분합니다.
+
+
+로그인 진입은 /admin/login입니다. 고객 전용 /trade/login과 구분하며, 관리자 인증은 기존 고객 SSO만으로 건너뛰지 않도록 다시 로그인합니다. 이전 계정이 표시되면 계정 변경 링크를 사용합니다. 자세한 시작 방법·테마·검사는 customer.md의 고객과 관리자 로그인 시작하기를 참고하세요.
