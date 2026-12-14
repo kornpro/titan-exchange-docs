@@ -168,3 +168,6 @@ executor 재시작의 최근 직접 원인은 heartbeat 만료 후 scheduler 종
 
 
 로그인 사용성 갱신(2026-12-14): 고객 시작 /trade/login, 관리자 시작 /admin/login. 로컬 Keycloak 테마는 dev/keycloak/themes이며 기존 DB 적용은 dev/customer_web_setup.py --login-theme-only입니다. 계정 변경 링크와 기존 인증 권한을 유지합니다.
+
+
+화면 정리(2026-12-14): 고객은 customer/layout.html 공통 메뉴, 관리자는 admin/layout.html 업무별 메뉴와 navigation.js를 사용합니다. 고객·관리자 화면 읽기 자료는 learning/customer-admin-screens.txt입니다. 화면 검사는 소스 dev/screen_navigation_smoke.py이며 금융 변경 작업을 하지 않습니다.

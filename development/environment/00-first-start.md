@@ -351,3 +351,7 @@ python3 dev/customer_web_setup.py --login-theme-only
 python3 dev/login_navigation_smoke.py는 안내 화면·계정별 테마·고객→관리자→고객 전환을 확인합니다. python3 dev/withdrawal-security/login_smoke.py는 보안 화면 복귀와 관리자 접근403을 확인합니다. 두 검사 모두 주문·출금·OTP 설정을 변경하지 않습니다.
 
 테마 방식 참고: https://www.keycloak.org/ui-customization/themes
+
+
+## 로그인 다음에는 어디를 보나요?
+고객은 /trade의 거래·내 자산·입출금·계정 보안 메뉴를 사용합니다. 관리자는 /admin의 업무 카드와 접기 메뉴를 사용합니다. [처음 읽는 화면 안내](../../learning/customer-admin-screens.txt)에 예시와 메뉴 읽는 순서를 정리했습니다. 별도 프론트 설치는 필요 없습니다.
